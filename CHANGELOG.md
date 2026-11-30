@@ -10,44 +10,27 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
-## a0.1.22
+## a0.1.17
 
-- Vyhľadávanie v Knižnici otvára predvolene **číselnú klávesnicu**.
-  Tlačidlo **ABC** vedľa poľa ju prepne na plnú (tlačidlo sa zmení na
-  **123** a vráti číselnú).
+**Štart a stĺpec SET**
 
-## a0.1.21
-
-- V Knižnici v ľavom stĺpci zmizol vysvetľujúci text o priečinku s
-  piesňami nad tlačidlom *Načítať priečinok*.
-
-## a0.1.20
-
-- V Knižnici zostáva vyhľadávacie pole stále na svojom mieste hore –
-  posúva sa len zoznam piesní pod ním.
-
-## a0.1.19
-
+- Keď je set pri spustení aplikácie prázdny, aplikácia sa otvorí
+  v **Knižnici** (s pripraveným alebo obnoveným setom ostáva Premietanie).
+- Zelený okraj premietanej piesne v stĺpci SET je teraz vnútri políčka –
+  nepresahuje do strán a neprekrýva susedné piesne.
 - Piesne v stĺpci SET nad vybranou piesňou už nie sú stlmené – všetky sa
   zobrazujú rovnako. Odlíši sa len vybraná (oranžová) a premietaná
   (zelený okraj).
 
-## a0.1.18
+**Knižnica**
 
-- Zelený okraj premietanej piesne v stĺpci SET je teraz vnútri políčka –
-  nepresahuje do strán a neprekrýva susedné piesne. Premietaná pieseň
-  nie je stlmená, ani keď je v sete pred vybranou.
-
-## a0.1.17
-
-- Keď je set pri spustení aplikácie prázdny, aplikácia sa otvorí
-  v **Knižnici** (s pripraveným alebo obnoveným setom ostáva Premietanie).
-
-**Známe chyby (opravené vo verzii a0.1.18)**
-
-- Zelený obrys premietanej piesne v stĺpci SET (od a0.1.12) bol nakreslený
-  mimo políčka – stĺpec ho po stranách orezával a prekrýval sa so susednými
-  vecami. Premietaná pieseň pred vybranou bola navyše stlmená ako odohraná.
+- Vyhľadávacie pole zostáva stále na svojom mieste hore – posúva sa len
+  zoznam piesní pod ním.
+- Vyhľadávanie otvára predvolene **číselnú klávesnicu**. Tlačidlo **ABC**
+  vedľa poľa ju prepne na plnú (tlačidlo sa zmení na **123** a vráti
+  číselnú).
+- V ľavom stĺpci zmizol vysvetľujúci text o priečinku s piesňami nad
+  tlačidlom *Načítať priečinok*.
 
 ## a0.1.16
 
@@ -58,6 +41,12 @@ overená.
 - Texty v hlavičke sú o 1 px väčšie (tlačidlá 17 px, čas 23 px).
 - Na užšej obrazovke (tablet na výšku) sa pri „Číslo piesne“ ukazuje len
   ikonka 123, aby sa hlavička zmestila.
+
+**Známe chyby (opravené vo verzii a0.1.17)**
+
+- Zelený obrys premietanej piesne v stĺpci SET (od a0.1.12) bol nakreslený
+  mimo políčka – stĺpec ho po stranách orezával a prekrýval sa so susednými
+  vecami.
 
 ## a0.1.15
 

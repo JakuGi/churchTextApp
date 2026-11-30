@@ -2474,7 +2474,7 @@ async function syncSongsToFolder(present) {
 /** Vysvetlivka, kam sa dajú nahrať piesne z počítača. */
 function renderSongsFolderHint() {
   if (!isNative) return;
-  // Vysvetľujúci text nad tlačidlami bol na želanie odstránený (a0.1.21) –
+  // Vysvetľujúci text nad tlačidlami bol na želanie odstránený (a0.1.17) –
   // ostáva len prepínanie medzi veľkým a malým tlačidlom.
   // Keď je priečinok potvrdený, číta sa sám pri každom spustení a veľké
   // tlačidlo netreba – zostane len malé na opätovné načítanie.
