@@ -64,12 +64,12 @@ code { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; }
 
 /* „123 Číslo piesne“ – aktívne len v premietaní */
 .numicon {
-  font-size: 13px; font-weight: 800; letter-spacing: .02em; line-height: 1;
+  font-size: 14px; font-weight: 800; letter-spacing: .02em; line-height: 1;
   padding: 3px 6px; border: 2px solid currentColor; border-radius: 6px;
 }
 .tab:disabled { opacity: .35; cursor: default; }
 .topbar .tab, .topbar .btn { white-space: nowrap; }
-.topbar .btn { min-height: 48px; padding: 0 14px; font-size: 17px; display: inline-flex; align-items: center; gap: 8px; }
+.topbar .btn { min-height: 48px; padding: 0 14px; font-size: 19px; display: inline-flex; align-items: center; gap: 8px; }
 /* Ikonky v hlavičke (Knižnica, Set, Premietanie, Okno na TV) */
 .tab__icon { width: 22px; height: 22px; flex: none; }
 #jumpToggle.is-open { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
@@ -97,14 +97,14 @@ code { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; }
 .tab {
   min-height: 48px; padding: 0 18px; border: 1px solid var(--line);
   background: var(--panel-2); color: var(--fg); border-radius: var(--radius);
-  font-size: 17px; font-weight: 600; cursor: pointer;
+  font-size: 19px; font-weight: 600; cursor: pointer;
   display: inline-flex; align-items: center; gap: 8px;
 }
 .tab.is-active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
 .pill {
   background: rgba(255,255,255,.14); border-radius: 999px;
-  padding: 2px 10px; font-size: 15px; font-weight: 700;
+  padding: 2px 10px; font-size: 16px; font-weight: 700;
 }
 .tab.is-active .pill { background: rgba(0,0,0,.18); }
 .btn--pos { min-width: 110px; font-weight: 700; }
@@ -281,12 +281,11 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .songbar__number { color: var(--accent); font-size: 20px; font-weight: 800; white-space: nowrap; }
 .songbar__name { font-size: 20px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .songbar .iconbtn { width: 52px; height: 52px; }
-/* Prepínač rozloženia textu (pôvodné / najväčší text) */
-.layoutbtn { min-height: 52px; padding: 0 12px; gap: 8px; display: inline-flex; align-items: center;
-  font-size: 15px; font-weight: 700; white-space: nowrap; flex: none; }
-.layoutbtn__icon { font-size: 22px; font-weight: 900; line-height: 1; }
+/* Prepínač „Najväčší text“ v hlavičke: malé A vzadu, veľké A vpredu */
+.layoutbtn svg text { fill: currentColor; font-family: inherit; }
+.layoutbtn__back { opacity: .45; }
 .layoutbtn.is-max { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.layoutbtn.is-max .layoutbtn__icon { font-size: 26px; }
+.layoutbtn.is-max .layoutbtn__back { opacity: .6; }
 
 /* Stĺpec so setom vľavo – zbierka a číslo, hraná pieseň zvýraznená */
 .setwrap { flex: 0 0 116px; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -492,9 +491,13 @@ body.is-live .toast { bottom: auto; top: 88px; }
   .bigbtn { min-height: 88px; }
   .btn--nav { min-height: 64px; }
 }
+@media (max-width: 1100px) {
+  /* Na tablete na šírku (1000 px) sa nápis „Organista“ nezmestí vedľa
+     prepínača Najväčší text – ostane len ikonka aplikácie. */
+  .topbar__brand span { display: none; }
+}
 @media (max-width: 860px) {
   .sidebar { width: 190px; }
-  .topbar__brand span { display: none; }
   .tab { padding: 0 12px; }
   .bigbtn { min-height: 96px; }
   .bigbtn__label { font-size: 16px; }
@@ -521,14 +524,15 @@ body.is-live .toast { bottom: auto; top: 88px; }
 /* Na výšku je hlavička užšia – text „Číslo piesne“ ustúpi ikonke 123. */
 @media (max-width: 900px) {
   .jumptoggle__text { display: none; }
-  .topbar .tab { padding: 0 12px; }
+  .topbar .tab { padding: 0 8px; }
 }
 @media (max-width: 700px) {
   .topbar { gap: 6px; padding-left: 8px; padding-right: 8px; }
   .tabs { gap: 4px; }
   .topbar .tab { padding: 0 6px; gap: 5px; }
   .statusbar { padding-left: 6px; }
-  .tab__icon { width: 20px; height: 20px; }
+  /* Na výšku (600 px) sa zmestia len texty záložiek – ikonky ustúpia. */
+  .tab__icon { display: none; }
   .topbar__brand { display: none; }
   .topbar__right { gap: 4px; }
   .tab { padding: 0 10px; }

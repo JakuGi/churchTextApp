@@ -10,6 +10,18 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.18
+
+- Prepínač **Najväčší text** sa presunul z premietania do hlavičky vedľa
+  *Čísla piesne*. Je to len ikonka – malé A vzadu, veľké A vpredu; keď je
+  Najväčší text zapnutý, svieti oranžovo.
+- Aby sa hlavička zmestila: na tablete na šírku sa skryje nápis
+  „Organista“ (ostane ikonka), na výšku ikonky záložiek Knižnica / Set /
+  Premietanie.
+- Texty v hlavičke sú väčšie (Knižnica, Set, Premietanie, Číslo piesne:
+  19 px namiesto 17 px); pod 900 px šírky sú tlačidlá užšie, aby sa to
+  zmestilo.
+
 ## a0.1.17
 
 **Štart a stĺpec SET**

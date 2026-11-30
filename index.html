@@ -28,6 +28,13 @@
     <button class="tab" id="jumpToggle" title="Rýchly výber piesne podľa čísla (v premietaní)">
       <b class="numicon">123</b><span class="jumptoggle__text">Číslo piesne</span>
     </button>
+    <button class="iconbtn layoutbtn" id="layoutToggle" type="button" aria-pressed="false"
+            title="Najväčší text na obrazovke (zapnuté / vypnuté)" aria-label="Najväčší text">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <text class="layoutbtn__back" x="1.5" y="11" font-size="10" font-weight="700">A</text>
+        <text class="layoutbtn__front" x="7" y="21.5" font-size="19" font-weight="900">A</text>
+      </svg>
+    </button>
     <span class="badge only-web" id="netStatus" hidden>Obrazovka cez sieť</span>
     <button class="btn only-web" id="openDisplay" title="Otvorí okno s textom, ktoré prenesieš na TV"><svg class="tab__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Okno na TV</button>
     <button class="iconbtn dispstat only-native" id="displayStatus" title="Druhá obrazovka">
@@ -110,10 +117,6 @@
               <span class="songbar__number" id="liveNumber"></span>
               <span class="songbar__name" id="liveTitle">Bez piesne</span>
             </div>
-            <button class="btn layoutbtn" id="layoutToggle" type="button"
-                    title="Rozloženie textu na obrazovke: pôvodné / čo najväčší text">
-              <span class="layoutbtn__icon" aria-hidden="true">A</span><span id="layoutLabel">Pôvodný</span>
-            </button>
             <button class="iconbtn" id="liveEdit" title="Upraviť text piesne" aria-label="Upraviť pieseň">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
