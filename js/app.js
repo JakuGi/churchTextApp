@@ -99,15 +99,18 @@ function toast(message, kind = 'info') {
   }, 3200);
 }
 
+const JUMP_VIEWS = ['live', 'library', 'set'];
+
 function setView(view) {
   state.view = view;
   $$('.view').forEach((node) => node.classList.toggle('is-active', node.dataset.view === view));
   // Hlavička je rovnaká vo všetkých režimoch – zvýrazní sa ten, v ktorom sme.
   $$('[data-goto]').forEach((node) => node.classList.toggle('is-active', node.dataset.goto === view));
   document.body.classList.toggle('is-live', view === 'live');
-  // Rýchly výber čísla patrí k premietaniu – inde je tlačidlo neaktívne.
-  $('#jumpToggle').disabled = view !== 'live';
-  if (view !== 'live') toggleJumpPanel(false);
+  // Rýchly výber čísla: v premietaní skočí na pieseň, v knižnici a v sete ju
+  // pridá do setu. V nastaveniach a v editore je tlačidlo neaktívne.
+  $('#jumpToggle').disabled = !JUMP_VIEWS.includes(view);
+  toggleJumpPanel(false);
   if (view === 'live') enableWakeLock();
   else releaseWakeLock();
   // Premietanie sa prepnutím na inú záložku nezastaví – text na televízore
@@ -1212,7 +1215,7 @@ function renderQuickResults(boxId, value, onPick) {
   for (const song of matches.slice(0, 8)) {
     const button = document.createElement('button');
     button.className = 'quickhit';
-    const mark = state.view === 'set' && isInSet(song.id) ? '<span class="quickhit__in">✓ v sete</span>' : '';
+    const mark = state.view !== 'live' && isInSet(song.id) ? '<span class="quickhit__in">✓ v sete</span>' : '';
     button.innerHTML = `<span class="quickhit__num">${songLabel(song) || '—'}</span>
       <span class="quickhit__title">${song.title}</span>${mark}<span class="quickhit__folder">${song.folder}</span>`;
     button.onclick = () => onPick(song);
@@ -1355,6 +1358,7 @@ function toggleJumpPanel(force) {
   const open = force === undefined ? panel.hidden : force;
   panel.hidden = !open;
   $('#jumpToggle').classList.toggle('is-open', open);
+  document.body.classList.toggle('is-jumping', open);
   if (open) {
     $('#jumpValue').textContent = '';
     $('#jumpResults').innerHTML = '';
@@ -1381,7 +1385,22 @@ function jumpToSong(song) {
 
 function renderJump() {
   const query = `${jump.system} ${$('#jumpValue').textContent}`.trim();
-  renderQuickResults('#jumpResults', query, jumpToSong);
+  renderQuickResults('#jumpResults', query, pickFromJump);
+}
+
+/**
+ * Výber z číselnej klávesnice: v premietaní skok na pieseň, v knižnici
+ * a v sete pridanie do setu. Panel tam zostane otvorený a vyprázdni sa,
+ * aby sa dalo hneď zadať ďalšie číslo.
+ */
+function pickFromJump(song) {
+  if (state.view === 'live') {
+    jumpToSong(song);
+    return;
+  }
+  addToSet(song.id);
+  $('#jumpValue').textContent = '';
+  $('#jumpResults').innerHTML = '';
 }
 
 // --------------------------------- stĺpec so setom v premietaní (vľavo)
@@ -2040,16 +2059,11 @@ function bindEvents() {
     state.query = event.target.value;
     renderSongList();
   };
-  // Klávesnica pri vyhľadávaní: predvolene číselná, tlačidlom sa prepne na
-  // plnú a späť. Android zmení klávesnicu až pri novom zameraní poľa.
-  $('#searchKbd').addEventListener('pointerdown', (event) => event.preventDefault());
+  // „123“ pri vyhľadávaní otvorí tú istú číselnú klávesnicu ako v premietaní
+  // (pieseň pridá do setu); pole samo má plnú klávesnicu na hľadanie názvu.
   $('#searchKbd').onclick = () => {
-    const input = $('#searchInput');
-    const numeric = input.inputMode !== 'numeric';
-    input.inputMode = numeric ? 'numeric' : 'search';
-    $('#searchKbd').textContent = numeric ? 'ABC' : '123';
-    input.blur();
-    setTimeout(() => input.focus(), 60);
+    $('#searchInput').blur();
+    toggleJumpPanel(true);
   };
   $('#searchClear').onclick = () => {
     state.query = '';

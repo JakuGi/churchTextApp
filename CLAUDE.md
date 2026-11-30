@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.21`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.22`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -111,7 +111,9 @@ Podpisovanie: ak sú nastavené tajomstvá `ORGANISTA_KEYSTORE_BASE64`,
 `ORGANISTA_KEYSTORE_PASSWORD`, `ORGANISTA_KEY_ALIAS`, `ORGANISTA_KEY_PASSWORD`,
 APK sa podpíše vlastným kľúčom. **Bez nich má každé zostavenie iný podpis
 a aktualizácia bez odinštalovania nefunguje.** Kľúč sa nikdy nesmie dostať do
-repozitára. (Toto je stále otvorené – tajomstvá zatiaľ nie sú nastavené.)
+repozitára. **Tajomstvá sú nastavené od 30. 11. 2026**, prvá podpísaná
+verzia je a0.1.22 (kľúč `organista.jks`, alias `organista`, SHA-256
+odtlačok certifikátu začína `DC:30:C4:28`; záloha kľúča je u používateľa).
 
 Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 55
 testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
@@ -185,8 +187,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **Premietanie je hlavná stránka a hlavička je jednotná** (od a0.1.12,
   dizajn odsúhlasený cez HTML náhľad, kópie v projekte `dizajn/`).
   Hlavička: `Knižnica · Set · Premietanie` (`[data-goto]`, aktívne
-  `is-active`), vpravo `#jumpToggle` (123 Číslo piesne – `disabled` mimo
-  premietania), `#displayStatus` (len natívne, ikonka `.dispstat.is-on/is-off`,
+  `is-active`), vpravo `#jumpToggle` (123 Číslo piesne – od a0.1.22 aktívny v premietaní, knižnici aj sete; `disabled` mimo
+  nich), `#displayStatus` (len natívne, ikonka `.dispstat.is-on/is-off`,
   ťuknutie = `openDisplaySettings`), ⚙ nastavenia (`.iconbtn[data-goto=settings]`)
   a úplne vpravo `.statusbar` (čas veľký, batéria pod ním). Záložky majú
   ikonky `svg.tab__icon` (od a0.1.16; písmo 22 px od a0.1.20, do 1100 px 20 px, do 900 px 19 px); pod 900 px šírky sa
@@ -367,9 +369,15 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   pri spustení a pred inštaláciou aktualizácie (`autoBackup()`) zostáva.
 - **Vyhľadávanie v Knižnici stojí na mieste** (od a0.1.17): `.content`
   knižnice má `overflow: hidden` a posúva sa len `#songList`
-  (`overflow-y: auto`). Pole má predvolene `inputmode="numeric"`,
-  `#searchKbd` (ABC/123) prepína na `search` a späť; Android klávesnicu
-  vymení až po `blur()` + `focus()` (od a0.1.17).
+  (`overflow-y: auto`). Od a0.1.22 má pole plnú klávesnicu a `#searchKbd`
+  („123“) otvorí číselnú klávesnicu `#jumpPanel` (predtým prepínal
+  `inputmode` numeric/search).
+- **Číselná klávesnica `#jumpPanel` je spoločná** (od a0.1.22 mimo
+  `section` premietania, za `</main>`, `position: fixed`): `#jumpToggle`
+  je aktívny v `JUMP_VIEWS` (premietanie, knižnica, set), pri prepnutí
+  záložky sa panel zavrie. `pickFromJump`: v premietaní `jumpToSong`,
+  inde `addToSet` a panel ostane otvorený s prázdnym číslom. Pri otvorenom
+  paneli má `body` triedu `is-jumping` a toast ide nahor.
 - **Vyhľadávanie v knižnici sa vyprázdňuje** (`clearLibrarySearch()`) pri
   prepnutí zbierky a pri pridaní nájdenej piesne do setu – inak filtrovalo
   knižnicu podľa starého textu aj potom, čo už nebol dôvod.
@@ -472,8 +480,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 ## 8. Otvorené veci pre používateľa
 
 1. Prepnúť predvolenú vetvu repozitára na `main`.
-2. Nastaviť tajomstvá s podpisovacím kľúčom, aby sa dala aplikácia
-   aktualizovať bez odinštalovania.
+2. ~~Nastaviť tajomstvá s podpisovacím kľúčom~~ – hotové (a0.1.22).
 3. Ak sa aplikácia inštaluje nanovo (odinštalovať + inštalovať), knižnica sa
    po spustení obnoví z automatickej zálohy v `Stiahnuté/Organista/autosave/`.
    Čítanie tejto zálohy po preinštalovaní závisí od toho, či Android nechá
