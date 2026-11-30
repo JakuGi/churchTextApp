@@ -10,6 +10,11 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.17
+
+- Keď je set pri spustení aplikácie prázdny, aplikácia sa otvorí
+  v **Knižnici** (s pripraveným alebo obnoveným setom ostáva Premietanie).
+
 ## a0.1.16
 
 **Hlavička**

@@ -866,6 +866,15 @@ let setBackupReady = false;
 // Počas načítania priečinka s piesňami pri štarte – set je už vtedy
 // obnovený, len niektoré jeho piesne ešte nemusia byť načítané.
 let songsLoading = false;
+/** Kým organista sám neprepne záložku, úvodnú stránku vyberá appka podľa setu. */
+let startViewAuto = true;
+
+/** Úvodná stránka: s pripraveným setom Premietanie, s prázdnym Knižnica. */
+function showStartView() {
+  if (!startViewAuto) return;
+  setView(state.set.items.length ? 'live' : 'library');
+  renderLive();
+}
 
 /**
  * Rozpracovaný set sa priebežne zálohuje medzi uložené sety pod pevným id –
@@ -1984,6 +1993,7 @@ function bindEvents() {
 
   $$('[data-goto]').forEach((node) => {
     node.onclick = () => {
+      startViewAuto = false;
       if (state.view === 'editor' && editor.isDirty()
         && !confirm('Máš neuložené zmeny v piesni. Naozaj odísť bez uloženia?')) return;
       setView(node.dataset.goto);
@@ -2626,9 +2636,8 @@ async function main() {
     await net.probe();
   }
   await reloadLibrary();
-  // Hlavná stránka je premietanie (set sa doň načíta, hneď ako je k dispozícii).
-  setView('live');
-  renderLive();
+  // Hlavná stránka je premietanie; keď je set prázdny, appka začne v Knižnici.
+  showStartView();
   publish();
   startStatusBar();
 
@@ -2637,6 +2646,9 @@ async function main() {
   songsLoading = isNative && !!call('hasSongsFolder');
   await loadSetsFolderAtStart();
   restoreCurrentSetBackup();
+  // Rozpracovaný set sa práve mohol obnoviť – úvodná stránka podľa neho.
+  showStartView();
+  startViewAuto = false;
   // Priečinok s piesňami je úložisko – načíta sa pri každom spustení.
   try {
     await loadSongsFolderAtStart();
