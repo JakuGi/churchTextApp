@@ -18,7 +18,13 @@ const THEMES = {
   sepia: { bg: '#1b1408', fg: '#ffe9c2', meta: 'rgba(255,233,194,.55)' },
 };
 
-export function createDisplay(root) {
+/**
+ * @param {HTMLElement} root
+ * @param {{ onFit?: (percent: number | null) => void }} [options]
+ *   onFit – po každom prepočte dostane veľkosť písma v % výšky plochy s textom
+ *   (rovnaká jednotka ako „Najmenšie / Najväčšie písmo“ v nastaveniach).
+ */
+export function createDisplay(root, options = {}) {
   root.classList.add('screen-host');
   root.innerHTML = `
     <div class="screen" id="screen">
@@ -135,7 +141,27 @@ export function createDisplay(root) {
     return true;
   }
 
+  let reported;
+  /** Ohlási veľkosť písma (onFit) – len keď sa zmenila. */
+  function report() {
+    if (!options.onFit) return;
+    let percent = null;
+    const box = textBox.clientHeight;
+    const size = parseFloat(linesBox.style.fontSize);
+    if (current && !current.blank && current.lines.length && box >= 8 && size > 0) {
+      percent = Math.round((size / Math.floor(box * 0.99)) * 1000) / 10;
+    }
+    if (percent === reported) return;
+    reported = percent;
+    options.onFit(percent);
+  }
+
   function fit() {
+    fitText();
+    report();
+  }
+
+  function fitText() {
     if (!current || current.blank || !current.lines.length) return;
     const box = textBox.clientHeight;
     const width = textBox.clientWidth;

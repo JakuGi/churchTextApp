@@ -1603,6 +1603,11 @@ function verseScreensKey(song) {
   return JSON.stringify([song.id, song.verses.map((verse) => verse.lines.join('|')), look]);
 }
 
+/** 12.3 → „12,3“, 12 → „12“ (slovenská desatinná čiarka). */
+function formatPercent(value) {
+  return String(Math.round(value * 10) / 10).replace('.', ',');
+}
+
 /**
  * Sloha po slohe ako malé obrazovky pod sebou. Ťuknutím sa sloha premietne,
  * práve premietaná má červený rámik.
@@ -1628,9 +1633,17 @@ function renderVerseScreens() {
     const label = verse.type === 'chorus' ? 'R' : verse.label;
     const name = VERSE_TYPES[verse.type] ? VERSE_TYPES[verse.type].label : 'Sloha';
     item.setAttribute('aria-label', `${name} ${verse.label}`);
-    item.innerHTML = `<div class="vscreen__label">${label}</div>
+    item.innerHTML = `<div class="vscreen__label">${label}<span class="vscreen__size"></span></div>
       <div class="vscreen__frame"><div class="vscreen__screen"></div></div>`;
-    const display = createDisplay(item.querySelector('.vscreen__screen'));
+    // Pod číslom slohy veľkosť použitého písma – v % výšky plochy s textom,
+    // rovnako ako „Najmenšie / Najväčšie písmo“ v nastaveniach.
+    const sizeBox = item.querySelector('.vscreen__size');
+    const display = createDisplay(item.querySelector('.vscreen__screen'), {
+      onFit: (percent) => {
+        sizeBox.textContent = percent == null ? '' : `${formatPercent(percent)} %`;
+        sizeBox.title = 'Veľkosť písma v % výšky plochy s textom';
+      },
+    });
     display.render(displayState({
       song, verse, blank: false, settings: state.settings, position: '',
     }));

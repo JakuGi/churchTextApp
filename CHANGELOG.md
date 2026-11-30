@@ -10,6 +10,14 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.20
+
+- V premietaní je pod číslom slohy (vedľa malej obrazovky) malým písmom
+  **veľkosť písma** použitého v slohe – v % výšky plochy s textom, teda
+  v tej istej jednotke ako *Najmenšie / Najväčšie písmo* v nastaveniach.
+- Texty v hlavičke sú ešte väčšie (22 px). Na užšom tablete (do 1100 px
+  šírky) 20 px, na výšku 19 px, aby sa hlavička zmestila.
+
 ## a0.1.19
 
 **Oprava: aplikácia padala, keď sa pripojil televízor**

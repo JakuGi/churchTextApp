@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.19`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.20`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -175,6 +175,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   na šírku to bolo ~2,3:1). Rámik má navyše `aspect-ratio: 16/9`, aby mal
   výšku aj vtedy, keď riadok pevnú výšku nemá (tablet na výšku) – size
   containment by ho inak zrazil na nulu.
+  Pod číslom slohy je `.vscreen__size` – veľkosť písma v % výšky plochy
+  s textom (od a0.1.20; `createDisplay(root, { onFit })` ju ohlási po
+  každom prepočte, `formatPercent` s desatinnou čiarkou).
   Z premietania sa dá pieseň rovno upraviť (ceruzka `#liveEdit`,
   `editCurrentSong`, návrat cez `editorReturn`).
 - **Premietanie je hlavná stránka a hlavička je jednotná** (od a0.1.12,
@@ -184,7 +187,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   premietania), `#displayStatus` (len natívne, ikonka `.dispstat.is-on/is-off`,
   ťuknutie = `openDisplaySettings`), ⚙ nastavenia (`.iconbtn[data-goto=settings]`)
   a úplne vpravo `.statusbar` (čas veľký, batéria pod ním). Záložky majú
-  ikonky `svg.tab__icon` (od a0.1.16; písmo 19 px od a0.1.18); pod 900 px šírky sa
+  ikonky `svg.tab__icon` (od a0.1.16; písmo 22 px od a0.1.20, do 1100 px 20 px, do 900 px 19 px); pod 900 px šírky sa
   skryje text „Číslo piesne“, pod 700 px sa zmenšia odstupy – natívna
   hlavička sa tak zmestí aj do 600 px (tablet na výšku). Štart:
   `showStartView()` – Premietanie, ale s prázdnym setom Knižnica (od
