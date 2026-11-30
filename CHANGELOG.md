@@ -12,6 +12,11 @@ overená.
 
 ## a0.1.22
 
+**Prvá verzia podpísaná vlastným kľúčom.** Túto verziu treba ešte raz
+nainštalovať s odinštalovaním starej (mení sa podpis). Všetky ďalšie verzie
+už pôjdu ako bežná aktualizácia – knižnica, súpis piesní, nastavenia aj
+povolenia zostanú.
+
 **Číselná klávesnica z premietania aj v Knižnici a v Sete**
 
 - Tlačidlo **123 Číslo piesne** v hlavičke funguje aj v Knižnici a v Sete.

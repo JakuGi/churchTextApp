@@ -111,7 +111,9 @@ Podpisovanie: ak sú nastavené tajomstvá `ORGANISTA_KEYSTORE_BASE64`,
 `ORGANISTA_KEYSTORE_PASSWORD`, `ORGANISTA_KEY_ALIAS`, `ORGANISTA_KEY_PASSWORD`,
 APK sa podpíše vlastným kľúčom. **Bez nich má každé zostavenie iný podpis
 a aktualizácia bez odinštalovania nefunguje.** Kľúč sa nikdy nesmie dostať do
-repozitára. (Toto je stále otvorené – tajomstvá zatiaľ nie sú nastavené.)
+repozitára. **Tajomstvá sú nastavené od 30. 11. 2026**, prvá podpísaná
+verzia je a0.1.22 (kľúč `organista.jks`, alias `organista`, SHA-256
+odtlačok certifikátu začína `DC:30:C4:28`; záloha kľúča je u používateľa).
 
 Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 55
 testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
@@ -478,8 +480,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 ## 8. Otvorené veci pre používateľa
 
 1. Prepnúť predvolenú vetvu repozitára na `main`.
-2. Nastaviť tajomstvá s podpisovacím kľúčom, aby sa dala aplikácia
-   aktualizovať bez odinštalovania.
+2. ~~Nastaviť tajomstvá s podpisovacím kľúčom~~ – hotové (a0.1.22).
 3. Ak sa aplikácia inštaluje nanovo (odinštalovať + inštalovať), knižnica sa
    po spustení obnoví z automatickej zálohy v `Stiahnuté/Organista/autosave/`.
    Čítanie tejto zálohy po preinštalovaní závisí od toho, či Android nechá
