@@ -161,6 +161,7 @@ class MainActivity : ComponentActivity() {
         hideSystemBars()
 
         presentations = PresentationController(this, assetLoader) { name -> notifyDisplay(name) }
+        PresentationService.onDisplayChange = { name -> notifyDisplay(name) }
         webView.loadUrl("${WebApp.BASE_URL}index.html")
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -172,16 +173,29 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        presentations?.start()
+        if (PresentationService.allowed(this)) {
+            // Premietanie na pozadí: okno na TV drží služba, nie táto obrazovka.
+            presentations?.stop()
+            runCatching { PresentationService.start(this) }
+                .onFailure { presentations?.start() }
+        } else {
+            PresentationService.stop(this)
+            presentations?.start()
+        }
+        notifyDisplay(currentDisplayName())
     }
 
     override fun onStop() {
+        // Služba (ak beží) premieta ďalej aj s aplikáciou na pozadí.
         presentations?.stop()
         super.onStop()
     }
 
     override fun onDestroy() {
         presentations?.stop()
+        if (PresentationService.onDisplayChange != null) PresentationService.onDisplayChange = null
+        // Aplikácia sa zatvára (Späť) – premietanie na pozadí končí tiež.
+        if (isFinishing) PresentationService.stop(this)
         webView.destroy()
         super.onDestroy()
     }
@@ -204,10 +218,37 @@ class MainActivity : ComponentActivity() {
     // ------------------------------------------------------- druhá obrazovka
 
     fun publishState(stateJson: String) {
-        runOnUiThread { presentations?.publish(stateJson) }
+        runOnUiThread {
+            PresentationService.lastState = stateJson
+            presentations?.publish(stateJson)
+            PresentationService.instance?.publish(stateJson)
+        }
     }
 
-    fun currentDisplayName(): String? = presentations?.displayName
+    fun currentDisplayName(): String? =
+        PresentationService.displayName ?: presentations?.displayName
+
+    /** Má aplikácia povolenie premietať aj na pozadí („Zobrazovať cez iné aplikácie“)? */
+    fun canPresentInBackground(): Boolean = PresentationService.allowed(this)
+
+    /** Otvorí systémové nastavenie „Zobrazovať cez iné aplikácie“ pre Organistu. */
+    fun requestOverlayPermission() {
+        runOnUiThread {
+            val intents = listOf(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION),
+            )
+            for (intent in intents) {
+                try {
+                    startActivity(intent)
+                    return@runOnUiThread
+                } catch (error: ActivityNotFoundException) {
+                    continue
+                }
+            }
+            toast("Nastavenie sa nepodarilo otvoriť.")
+        }
+    }
 
     fun openDisplaySettings() {
         runOnUiThread {

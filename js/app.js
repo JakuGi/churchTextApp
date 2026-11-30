@@ -97,49 +97,26 @@ function toast(message, kind = 'info') {
   }, 3200);
 }
 
-// Aktívne, keď editor bol otvorený priamo z premietania (editCurrentSong) –
-// televízor vtedy ukazuje pôvodný text ďalej, kým sa pieseň opravuje.
-let presentingInBackground = false;
-
-function setView(view, opts = {}) {
-  const previous = state.view;
-  const leavingLiveDirectly = previous === 'live' && view !== 'live';
-  // Keď organista z editora (otvoreného cez editCurrentSong) odíde inam než
-  // späť na premietanie, berie sa to ako skutočné ukončenie premietania.
-  const abandoningBackgroundEdit = presentingInBackground && previous === 'editor' && view !== 'live';
-
+function setView(view) {
   state.view = view;
   $$('.view').forEach((node) => node.classList.toggle('is-active', node.dataset.view === view));
-  $$('.tab').forEach((node) => node.classList.toggle('is-active', node.dataset.goto === view));
+  // Hlavička je rovnaká vo všetkých režimoch – zvýrazní sa ten, v ktorom sme.
+  $$('[data-goto]').forEach((node) => node.classList.toggle('is-active', node.dataset.goto === view));
   document.body.classList.toggle('is-live', view === 'live');
+  // Rýchly výber čísla patrí k premietaniu – inde je tlačidlo neaktívne.
+  $('#jumpToggle').disabled = view !== 'live';
+  if (view !== 'live') toggleJumpPanel(false);
   if (view === 'live') enableWakeLock();
   else releaseWakeLock();
-
-  if (view === 'live') {
-    presentingInBackground = false;
-  } else if (leavingLiveDirectly && opts.keepPresenting) {
-    presentingInBackground = true;
-  } else if (leavingLiveDirectly || abandoningBackgroundEdit) {
-    // Skutočný odchod z premietania hneď zhasne televízor; po návrate sa
-    // text neobjaví skôr, než ho organista sám zapne.
-    state.live.blank = true;
-    presentingInBackground = false;
-    publish();
-  }
+  // Premietanie sa prepnutím na inú záložku nezastaví – text na televízore
+  // svieti ďalej, kým organista sám neťukne „Zastaviť“ (čierna obrazovka).
   updatePresentingIndicator();
 }
 
-/** Vrchný panel sa sfarbí, keď premietanie beží ďalej mimo záložky Naživo. */
+/** Červená bodka na „Premietanie“, keď text ide na TV a organista je inde. */
 function updatePresentingIndicator() {
-  const active = presentingInBackground && !state.live.blank && state.live.songs.length > 0;
-  document.body.classList.toggle('is-presenting-bg', active);
-  const badge = $('#presentingBadge');
-  if (!badge) return;
-  badge.hidden = !active;
-  if (active) {
-    const song = currentSong();
-    badge.textContent = `🔴 Premieta sa${song ? `: ${song.title}` : ''}`;
-  }
+  const active = state.view !== 'live' && !state.live.blank && state.live.songs.length > 0;
+  $('#liveDot').hidden = !active;
 }
 
 async function enableWakeLock() {
@@ -762,16 +739,16 @@ function addPsalmToSet() {
 /** Odkiaľ sa editor otvoril – po uložení sa tam vrátime. */
 let editorReturn = 'library';
 
-function openEditor(song, from = 'library', opts = {}) {
+function openEditor(song, from = 'library') {
   editorReturn = from;
   editor.open(song || null);
-  setView('editor', opts);
+  setView('editor');
 }
 
 /**
  * Úprava piesne priamo z premietania: keď je v texte chyba, dá sa opraviť
  * hneď a natrvalo. Premietanie sa počas úpravy neruší – televízor ukazuje
- * ďalej pôvodný text, len sa sfarbí vrchný panel (updatePresentingIndicator).
+ * ďalej pôvodný text a na „Premietanie“ svieti červená bodka.
  * Po uložení sa premietanie vráti na tú istú pieseň.
  */
 function editCurrentSong() {
@@ -784,7 +761,7 @@ function editCurrentSong() {
     toast('Túto pieseň (žalm) najprv ulož do knižnice.', 'warn');
     return;
   }
-  openEditor(song, 'live', { keepPresenting: true });
+  openEditor(song, 'live');
 }
 
 /** Po úprave z premietania nahradí pieseň v zozname jej novou podobou. */
@@ -990,39 +967,130 @@ function renderSetList() {
   if (!state.set.items.length) {
     box.innerHTML = `<div class="empty">
       <h3>Set je prázdny</h3>
-      <p>Pridaj piesne z knižnice alebo rýchlo zadaj číslo JKS/LS nižšie.</p></div>`;
+      <p>Pridaj piesne v Knižnici tlačidlom „+ Do setu“.</p></div>`;
+    syncSetToLive();
     return;
   }
 
+  const playing = state.live.fromSet ? currentSong() : null;
   state.set.items.forEach((id, index) => {
     const song = songById(id);
     const row = document.createElement('div');
     row.className = 'setrow';
+    row.dataset.id = id;
+    row.classList.toggle('is-active', !!(playing && playing.id === id));
     const missingTitle = songsLoading ? 'Načítavam pieseň…' : 'Pieseň sa nenašla';
     const sub = song
-      ? [songLabel(song), pluralVerses(song.verses.length), song.temporary ? 'neuložený (len v sete)' : '']
+      ? [song.folder, pluralVerses(song.verses.length), song.temporary ? 'neuložený (len v sete)' : '']
         .filter(Boolean).join(' · ')
       : id;
     row.innerHTML = `
+      <div class="draghandle" title="Chyť a presuň" aria-hidden="true">⠿</div>
       <div class="setrow__pos">${index + 1}</div>
+      <div class="song__num">${song && song.number ? songLabel(song) : '—'}</div>
       <div class="setrow__body">
-        <div class="song__title">${song ? song.title : missingTitle}</div>
-        <div class="song__sub">${sub}</div>
+        <div class="song__title"></div>
+        <div class="song__sub"></div>
       </div>
       <div class="setrow__tools">
         <button class="btn btn--icon" data-up title="Hore">▲</button>
         <button class="btn btn--icon" data-down title="Dole">▼</button>
         <button class="btn btn--icon btn--danger" data-del title="Odobrať">✕</button>
       </div>`;
+    $('.song__title', row).textContent = song ? song.title : missingTitle;
+    $('.song__sub', row).textContent = sub;
     $('[data-up]', row).onclick = () => moveInSet(index, -1);
     $('[data-down]', row).onclick = () => moveInSet(index, 1);
     $('[data-del]', row).onclick = () => removeFromSet(index);
+    $('.draghandle', row).addEventListener('pointerdown', (event) => startSetDrag(event, row));
     row.onclick = (event) => {
-      if (event.target.closest('button')) return;
-      if (song) startLive(state.set.items, index);
+      if (event.target.closest('button, .draghandle')) return;
+      if (!song) return;
+      // Ťuknutie na pieseň = premietať ju (bežiaci set sa neprerušuje).
+      if (state.live.fromSet && state.live.songs.length) {
+        const liveIndex = state.live.songs.findIndex((item) => item.id === id);
+        if (liveIndex >= 0 && liveIndex !== state.live.songIndex) {
+          state.live.songIndex = liveIndex;
+          state.live.verseIndex = 0;
+        }
+        setView('live');
+        renderLive();
+      } else {
+        startLive(state.set.items, index);
+      }
     };
     box.appendChild(row);
   });
+  syncSetToLive();
+}
+
+/**
+ * Presúvanie piesne v sete prstom – chytí sa za úchyt ⠿ vľavo. Riadok ide
+ * za prstom, ostatné sa odsúvajú (presúva sa priamo DOM uzol, aby sa
+ * ťahanie neprerušilo prekreslením). Poradie sa zapíše až po pustení.
+ */
+function startSetDrag(event, row) {
+  event.preventDefault();
+  const box = $('#setList');
+  const startY = event.clientY;
+  let offset = 0;
+  row.classList.add('is-dragging');
+  const move = (moveEvent) => {
+    const others = [...box.children].filter((item) => item !== row);
+    const before = others.find((item) => {
+      const rect = item.getBoundingClientRect();
+      return moveEvent.clientY < rect.top + rect.height / 2;
+    }) || null;
+    if (row.nextElementSibling !== before) {
+      const oldTop = row.offsetTop;
+      box.insertBefore(row, before);
+      offset += row.offsetTop - oldTop;
+    }
+    row.style.transform = `translateY(${moveEvent.clientY - startY - offset}px)`;
+  };
+  const end = () => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', end);
+    window.removeEventListener('pointercancel', end);
+    row.classList.remove('is-dragging');
+    row.style.transform = '';
+    const order = [...box.children].map((item) => item.dataset.id).filter(Boolean);
+    if (order.join('|') !== state.set.items.join('|')) state.set.items = order;
+    renderSetList();
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+}
+
+/**
+ * Premietanie je hlavná stránka a ukazuje pripravený set. Každá zmena setu
+ * (pridanie z knižnice, poradie, odobratie, načítanie uloženého setu) sa
+ * hneď prenesie aj do premietania – hraná pieseň pritom zostane vybraná.
+ * Keď sa premieta niečo mimo setu (žalm „Premietať teraz“), set to neprepíše.
+ */
+function syncSetToLive() {
+  if (state.live.songs.length && !state.live.fromSet) return;
+  const songs = state.set.items.map(songById).filter(Boolean);
+  const ids = songs.map((song) => song.id).join('|');
+  if (state.live.fromSet && ids === state.live.songs.map((song) => song.id).join('|')) return;
+  const current = currentSong();
+  const wasEmpty = !state.live.songs.length;
+  let index = current ? songs.findIndex((song) => song.id === current.id) : -1;
+  state.live.songs = songs;
+  state.live.fromSet = true;
+  if (wasEmpty) {
+    // Nový set sa začína čiernou obrazovkou – text sa objaví, až keď chce organista.
+    state.live.blank = true;
+    index = 0;
+  }
+  if (index < 0) {
+    index = Math.min(state.live.songIndex, songs.length - 1);
+    state.live.verseIndex = 0;
+  }
+  state.live.songIndex = Math.max(0, index);
+  if (!songs.length) state.live.verseIndex = 0;
+  renderLive();
 }
 
 function renderSavedSets() {
@@ -1234,6 +1302,7 @@ function toggleJumpPanel(force) {
   const panel = $('#jumpPanel');
   const open = force === undefined ? panel.hidden : force;
   panel.hidden = !open;
+  $('#jumpToggle').classList.toggle('is-open', open);
   if (open) {
     $('#jumpValue').textContent = '';
     $('#jumpResults').innerHTML = '';
@@ -1263,121 +1332,61 @@ function renderJump() {
   renderQuickResults('#jumpResults', query, jumpToSong);
 }
 
-// ------------------------------------- set počas premietania (bez prerušenia)
+// --------------------------------- stĺpec so setom v premietaní (vľavo)
 
-/** Prepne na inú pieseň priamo v bežiacom sete – premietanie neprestane. */
-function jumpToLiveSong(index) {
-  if (index >= 0 && index < state.live.songs.length && index !== state.live.songIndex) {
-    state.live.songIndex = index;
-    state.live.verseIndex = 0;
-    renderLive();
-  }
-  $('#liveSetDialog').close();
-}
-
-/**
- * Pridá nájdenú pieseň do bežiaceho setu bez toho, aby prerušila premietanie
- * (na rozdiel od jumpToSong nepreskočí na ňu – len pribudne na koniec, aby sa
- * nezastavila práve hraná pieseň).
- */
-function addToLiveSet(song) {
-  if (state.live.songs.some((item) => item.id === song.id)) {
-    toast(`„${song.title}“ už v sete je.`, 'warn');
-    return;
-  }
-  state.live.songs.push(song);
-  syncLiveToSet(song);
-  toast(`Pridané do setu: ${song.title}`, 'ok');
-  $('#liveSetSearch').value = '';
-  $('#liveSetResults').innerHTML = '';
-  renderLiveSetList();
-  renderLive();
-}
-
-function renderLiveSetList() {
-  const box = $('#liveSetList');
+/** Zbierka a číslo každej piesne bežiaceho setu; hraná je zvýraznená. */
+function renderSetColumn() {
+  const box = $('#setCol');
   if (!box) return;
   box.innerHTML = '';
   if (!state.live.songs.length) {
-    box.innerHTML = '<div class="empty"><h3>Set je prázdny</h3></div>';
+    box.innerHTML = '<div class="setcol__empty">Prázdny</div>';
     return;
   }
   state.live.songs.forEach((song, index) => {
-    const row = document.createElement('div');
-    row.className = `setrow${index === state.live.songIndex ? ' is-active' : ''}`;
-    row.innerHTML = `
-      <div class="setrow__pos">${index + 1}</div>
-      <div class="setrow__body">
-        <div class="song__title">${song.title}</div>
-        <div class="song__sub">${[songLabel(song), pluralVerses(song.verses.length)].filter(Boolean).join(' · ')}</div>
-      </div>
-      <div class="setrow__tools">
-        <button class="btn btn--icon" data-up title="Hore" ${index === 0 ? 'disabled' : ''}>▲</button>
-        <button class="btn btn--icon" data-down title="Dole" ${index === state.live.songs.length - 1 ? 'disabled' : ''}>▼</button>
-        <button class="btn btn--icon btn--danger" data-del title="Odobrať zo setu" ${state.live.songs.length < 2 ? 'disabled' : ''}>✕</button>
-      </div>`;
-    $('[data-up]', row).onclick = () => moveInLiveSet(index, -1);
-    $('[data-down]', row).onclick = () => moveInLiveSet(index, 1);
-    $('[data-del]', row).onclick = () => removeFromLiveSet(index);
-    row.onclick = (event) => {
-      if (event.target.closest('button')) return;
-      jumpToLiveSong(index);
+    const item = document.createElement('button');
+    item.type = 'button';
+    const current = index === state.live.songIndex;
+    item.className = 'setitem';
+    item.classList.toggle('is-current', current);
+    item.classList.toggle('is-onair', current && !state.live.blank);
+    item.classList.toggle('is-done', index < state.live.songIndex);
+    item.title = song.title;
+    const sys = document.createElement('span');
+    sys.className = 'setitem__sys';
+    const num = document.createElement('span');
+    num.className = 'setitem__num';
+    if (song.number) {
+      sys.textContent = song.system || song.folder || '';
+      num.textContent = String(song.number);
+    } else {
+      sys.textContent = song.folder || '';
+      num.textContent = song.title;
+      num.classList.add('setitem__num--text');
+    }
+    item.append(sys, num);
+    item.onclick = () => {
+      if (index === state.live.songIndex) return;
+      state.live.songIndex = index;
+      state.live.verseIndex = 0;
+      renderLive();
     };
-    box.appendChild(row);
+    box.appendChild(item);
   });
-}
-
-/**
- * Presunie pieseň v bežiacom sete. Práve premietaná pieseň zostáva tá istá
- * (posunie sa len jej poradie), takže premietanie sa nepreruší.
- */
-function moveInLiveSet(index, delta) {
-  const target = index + delta;
-  const songs = state.live.songs;
-  if (target < 0 || target >= songs.length) return;
-  const current = songs[state.live.songIndex];
-  const [item] = songs.splice(index, 1);
-  songs.splice(target, 0, item);
-  state.live.songIndex = songs.indexOf(current);
-  syncLiveToSet();
-  renderLiveSetList();
-  renderLive();
-}
-
-/**
- * Odoberie pieseň z bežiaceho setu (aj z pripraveného setu). Práve
- * premietaná pieseň sa odoberie až po potvrdení – premietanie potom prejde
- * na pieseň, ktorá bola za ňou.
- */
-function removeFromLiveSet(index) {
-  const songs = state.live.songs;
-  if (songs.length < 2 || index < 0 || index >= songs.length) return;
-  const removingCurrent = index === state.live.songIndex;
-  if (removingCurrent && !confirm(`„${songs[index].title}“ sa práve premieta. Odobrať ju zo setu? `
-    + 'Premietanie prejde na ďalšiu pieseň.')) return;
-  const [removed] = songs.splice(index, 1);
-  if (index < state.live.songIndex) {
-    state.live.songIndex -= 1;
-  } else if (removingCurrent) {
-    state.live.songIndex = Math.min(index, songs.length - 1);
-    state.live.verseIndex = 0;
-  }
-  syncLiveToSet();
-  toast(`Odobraté zo setu: ${removed.title}`, 'ok');
-  renderLiveSetList();
-  renderLive();
+  const current = box.children[state.live.songIndex];
+  if (current && state.view === 'live') current.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 function renderLive() {
   const song = currentSong();
   const verse = currentVerse();
 
-  $('#liveTitle').textContent = song ? song.title : 'Bez piesne';
+  $('#liveTitle').textContent = song ? song.title
+    : 'Set je prázdny – pridaj piesne v Knižnici';
   $('#liveNumber').textContent = song ? songLabel(song) : '';
-  // Pozícia v sete sa ukazuje priamo na tlačidle, ktoré set aj otvára.
-  $('#liveSetBtn').textContent = state.live.songs.length > 1
-    ? `Set ${state.live.songIndex + 1}/${state.live.songs.length}`
-    : 'Set';
+  $('#liveEdit').disabled = !song;
+  $('#blankBtn').disabled = !song;
+  renderSetColumn();
   $('#prevSong').disabled = state.live.songIndex === 0;
   $('#nextSong').disabled = state.live.songIndex >= state.live.songs.length - 1;
   $('#prevSongLabel').textContent = state.live.songIndex > 0
@@ -1450,11 +1459,12 @@ function renderVerseScreens() {
 
   song.verses.forEach((verse, index) => {
     const item = document.createElement('button');
-    item.className = 'vscreen';
+    item.className = `vscreen vscreen--${verse.type}`;
     item.type = 'button';
     const label = verse.type === 'chorus' ? 'R' : verse.label;
     const name = VERSE_TYPES[verse.type] ? VERSE_TYPES[verse.type].label : 'Sloha';
-    item.innerHTML = `<div class="vscreen__label">${label}<small>${name}</small></div>
+    item.setAttribute('aria-label', `${name} ${verse.label}`);
+    item.innerHTML = `<div class="vscreen__label">${label}</div>
       <div class="vscreen__frame"><div class="vscreen__screen"></div></div>`;
     const display = createDisplay(item.querySelector('.vscreen__screen'));
     display.render(displayState({
@@ -1494,11 +1504,10 @@ function updateVerseScreens() {
 // ------------------------------------------------------------- publikovanie
 
 function publish() {
-  const presenting = state.view === 'live' || presentingInBackground;
   const payload = displayState({
     song: currentSong(),
     verse: currentVerse(),
-    blank: state.live.blank || !presenting,
+    blank: state.live.blank || !state.live.songs.length,
     settings: state.settings,
     position: state.live.songs.length > 1 ? `${state.live.songIndex + 1}/${state.live.songs.length}` : '',
   });
@@ -1509,6 +1518,7 @@ function publish() {
   nativeBus.send(payload);
   cast.send(payload);
   updateVerseScreens();
+  updatePresentingIndicator();
 }
 
 // -------------------------------------------- hodiny a batéria (vrchný panel)
@@ -1555,15 +1565,14 @@ function startStatusBar() {
 
 function renderDisplayStatus({ connected, name }) {
   state.display = { connected, name };
-  const badge = $('#displayStatus');
-  badge.hidden = !isNative;
-  badge.textContent = connected
+  // V hlavičke len ikonka: zelená = pripojená, červená preškrtnutá = nie je.
+  const icon = $('#displayStatus');
+  icon.classList.toggle('is-on', connected);
+  icon.classList.toggle('is-off', !connected);
+  icon.title = connected
     ? `Druhá obrazovka: ${name || 'pripojená'}`
-    : 'Druhá obrazovka: nepripojená';
-  badge.className = connected ? 'badge badge--ok' : 'badge badge--warn';
-
-  const button = $('#displayBtn');
-  if (button) button.hidden = !isNative || connected;
+    : 'Druhá obrazovka nie je pripojená – ťukni pre nastavenia zobrazenia';
+  icon.setAttribute('aria-label', icon.title);
 
   const hint = $('#displayHint');
   const detail = $('#displayDetail');
@@ -1581,6 +1590,15 @@ function renderDisplayStatus({ connected, name }) {
     detail.className = 'badge badge--warn';
   }
   publish();
+}
+
+/** Stav povolenia „Zobrazovať cez iné aplikácie“ (premietanie na pozadí). */
+function renderBackgroundPresenting() {
+  const allowed = !!call('canPresentInBackground');
+  const badge = $('#bgPresentStatus');
+  badge.textContent = allowed ? 'Povolené – premieta sa aj na pozadí' : 'Nepovolené – len kým je appka otvorená';
+  badge.className = allowed ? 'badge badge--ok' : 'badge badge--warn';
+  $('#bgPresentAllow').textContent = allowed ? 'Zmeniť povolenie' : 'Povoliť premietanie na pozadí';
 }
 
 function renderNetStatus(status) {
@@ -1679,6 +1697,26 @@ function renderFontLimits() {
   $('#fontMax').value = String(state.settings.fontMax);
   $('#fontMinValue').textContent = `${state.settings.fontMin} %`;
   $('#fontMaxValue').textContent = `${state.settings.fontMax} %`;
+}
+
+/**
+ * Verzia aplikácie v nastaveniach. V Androide ju dá natívna časť
+ * (versionName), v prehliadači sa prečíta z package.json – číslo sa tak
+ * nezapisuje na ďalšie, štvrté miesto.
+ */
+async function renderAppVersion() {
+  const node = $('#appVersion');
+  if (!node) return;
+  let version = isNative ? call('version') : '';
+  if (!version) {
+    try {
+      const response = await fetch('package.json', { cache: 'no-store' });
+      if (response.ok) version = (await response.json()).version || '';
+    } catch {
+      version = '';
+    }
+  }
+  node.textContent = version || 'neznáma';
 }
 
 function renderSettings() {
@@ -1799,6 +1837,10 @@ function bindEvents() {
       if (state.view === 'editor' && editor.isDirty()
         && !confirm('Máš neuložené zmeny v piesni. Naozaj odísť bez uloženia?')) return;
       setView(node.dataset.goto);
+      if (node.dataset.goto === 'live') {
+        syncSetToLive();
+        renderLive();
+      }
       if (node.dataset.goto === 'settings') {
         renderSettings();
         net.probe();
@@ -1856,21 +1898,6 @@ function bindEvents() {
     else $('#folderInput').click();
   };
   $('#liveEdit').onclick = editCurrentSong;
-  $('#liveSetBtn').onclick = () => {
-    renderLiveSetList();
-    $('#liveSetSearch').value = '';
-    $('#liveSetResults').innerHTML = '';
-    $('#liveSetDialog').showModal();
-    // Dialóg sám neponúka vyhľadávanie – klávesnica sa má otvoriť, až keď
-    // do poľa ťukne používateľ, nie hneď pri otvorení (showModal() vie
-    // niekedy sám presunúť fokus na prvý ovládací prvok v ňom).
-    if (document.activeElement && document.activeElement !== document.body) {
-      document.activeElement.blur();
-    }
-  };
-  $('#liveSetSearch').oninput = (event) => {
-    renderQuickResults('#liveSetResults', event.target.value, addToLiveSet);
-  };
   $('#pickFiles').onclick = () => $('#fileInput').click();
   const handleFiles = async (files, folderName) => {
     if (!files || !files.length) return;
@@ -1917,28 +1944,6 @@ function bindEvents() {
     renderSetList();
     renderSongList();
   };
-  $('#startSet').onclick = () => startLive(state.set.items, 0);
-
-  $('#quickAdd').oninput = (event) => {
-    renderQuickResults('#quickAddResults', event.target.value, (song) => {
-      if (addToSet(song.id)) {
-        $('#quickAdd').value = '';
-        $('#quickAddResults').innerHTML = '';
-      }
-    });
-  };
-  $('#quickAdd').onkeydown = (event) => {
-    if (event.key !== 'Enter') return;
-    const matches = quickMatches(event.target.value);
-    if (matches.length) {
-      if (addToSet(matches[0].id)) {
-        event.target.value = '';
-        $('#quickAddResults').innerHTML = '';
-      }
-    } else {
-      toast('Pieseň s týmto číslom sa nenašla.', 'warn');
-    }
-  };
 
   // živý režim
   $('#prevVerse').onclick = () => stepVerse(-1);
@@ -1946,23 +1951,7 @@ function bindEvents() {
   $('#blankBtn').onclick = () => toggleBlank();
   $('#prevSong').onclick = () => stepSong(-1);
   $('#nextSong').onclick = () => stepSong(1);
-  $('#exitLive').onclick = () => {
-    setView(state.set.items.length ? 'set' : 'library');
-    publish();
-  };
   $('#openDisplay').onclick = openDisplayWindow;
-  // Skratka z knižnice (aj set/nastavenia) rovno do premietania – bez
-  // toho, aby bolo treba prejsť cez záložku Set. Bežiace premietanie sa
-  // len znovu otvorí, nové sa spustí z aktuálneho setu.
-  $('#goLive').onclick = () => {
-    if (state.live.songs.length) {
-      setView('live');
-      renderLive();
-      return;
-    }
-    startLive(state.set.items, 0);
-  };
-
   // rýchly skok na pieseň podľa čísla počas hrania
   $('#jumpToggle').onclick = () => toggleJumpPanel();
   $('#jumpClose').onclick = () => toggleJumpPanel(false);
@@ -2448,10 +2437,13 @@ async function main() {
   setupEditor();
   bindEvents();
   renderSettings();
+  renderAppVersion();
   if (isNative) {
     document.body.classList.add('is-native');
     renderDisplayStatus({ connected: !!call('displayName'), name: call('displayName') || '' });
-    $('#displayBtn').onclick = () => call('openDisplaySettings');
+    $('#displayStatus').onclick = () => call('openDisplaySettings');
+    renderBackgroundPresenting();
+    $('#bgPresentAllow').onclick = () => call('requestOverlayPermission');
     $('#displaySettingsBtn').onclick = () => call('openDisplaySettings');
     renderSongsFolderHint();
     renderSongsDir();
@@ -2465,6 +2457,7 @@ async function main() {
     // Po preinštalovaní appka prístup ešte nemá – sety aj piesne z priečinka
     // sa preto načítajú až vtedy, keď sa používateľ vráti s povolením.
     document.addEventListener('visibilitychange', async () => {
+      if (!document.hidden) renderBackgroundPresenting();
       if (document.hidden || !call('hasFileAccess')) return;
       if (!state.songs.length) {
         renderSongsDir();
@@ -2483,7 +2476,9 @@ async function main() {
     await net.probe();
   }
   await reloadLibrary();
-  setView('library');
+  // Hlavná stránka je premietanie (set sa doň načíta, hneď ako je k dispozícii).
+  setView('live');
+  renderLive();
   publish();
   startStatusBar();
 

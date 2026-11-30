@@ -27,6 +27,16 @@ class WebBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun displayName(): String = activity.currentDisplayName() ?: ""
 
+    /** Smie aplikácia premietať aj na pozadí (povolenie na prekrytie)? */
+    @JavascriptInterface
+    fun canPresentInBackground(): Boolean = activity.canPresentInBackground()
+
+    /** Otvorí systémové nastavenie „Zobrazovať cez iné aplikácie“. */
+    @JavascriptInterface
+    fun requestOverlayPermission() {
+        activity.requestOverlayPermission()
+    }
+
     /** Otvorí systémové nastavenia zrkadlenia obrazovky. */
     @JavascriptInterface
     fun openDisplaySettings() {
@@ -173,5 +183,5 @@ class WebBridge(private val activity: MainActivity) {
 
 /** Verzia aplikácie bez potreby generovaného BuildConfig. */
 object BuildConfigCompat {
-    const val versionName: String = "a0.1.11"
+    const val versionName: String = "a0.1.13"
 }

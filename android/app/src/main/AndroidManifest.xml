@@ -7,6 +7,13 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Na otvorenie stiahnutej aktualizácie v inštalátore Androidu. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Premietanie aj s aplikáciou na pozadí: okno na televízore drží služba
+         (PresentationService) ako prekrytie. Povolenie „Zobrazovať cez iné
+         aplikácie“ zapína používateľ sám v nastaveniach; bez neho sa premieta
+         len vtedy, keď je aplikácia na obrazovke. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Priečinok s piesňami (Stiahnuté/Organista/piesne) je bežný priečinok
          v tablete, aby sa doň dalo nakopírovať súbory z počítača. Aplikácia
          doň potrebuje čítať aj zapisovať. Na Androide 11+ to umožní jediné
@@ -42,6 +49,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <service
+            android:name=".PresentationService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Premietanie textov piesní na pripojený televízor (druhý displej)" />
+        </service>
         <!-- Sprístupní stiahnuté APK inštalátoru; nič iné sa nezdieľa. -->
         <provider
             android:name="androidx.core.content.FileProvider"

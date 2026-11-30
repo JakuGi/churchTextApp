@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.11`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.13`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -164,22 +164,65 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **Živý režim ukazuje slohy ako malé obrazovky pod sebou**
   (`renderVerseScreens`), ťuknutím sa premietnu, premietaná má zelený rámik
   (`.vscreen.is-live`). Dva pôvodné náhľady sú preč. Riadky majú výšku
-  `flex: 0 0 calc(50% - 5px)`, aby ich bolo pri scrollovaní vidno vždy dve.
+  `flex: 0 0 calc(50% - 4px)`, aby ich bolo pri scrollovaní vidno vždy dve.
   Obrazovka je v `.vscreen__frame` (`container-type: size`) a má rozmery
   `min(100cqw, 100cqh*16/9)` × `min(100cqh, 100cqw*9/16)` – vždy presne
   16:9. Samotné `aspect-ratio` pri `flex: 1` nefungovalo (šírka vyhrala,
   na šírku to bolo ~2,3:1). Rámik má navyše `aspect-ratio: 16/9`, aby mal
   výšku aj vtedy, keď riadok pevnú výšku nemá (tablet na výšku) – size
   containment by ho inak zrazil na nulu.
-  Z premietania sa dá pieseň rovno upraviť (`editCurrentSong`, návrat cez
-  `editorReturn`).
-- **Tlačidlo „Set“ v premietaní** (`liveSetDialog`) nahradilo číselnú polohu
-  – ukáže celý bežiaci set (`state.live.songs`), ťuknutím na pieseň sa naň
-  preskočí (`jumpToLiveSong`) bez zastavenia premietania. Vyhľadávanie v tom
-  istom okne pridáva pieseň na koniec (`addToLiveSet`) – nepreskakuje na ňu,
-  aby nezastavilo práve hranú pieseň. ▲ ▼ menia poradie (`moveInLiveSet`),
-  ✕ odoberá (`removeFromLiveSet`; premietaná až po potvrdení, potom sa ide
-  na ďalšiu, posledná sa odobrať nedá).
+  Z premietania sa dá pieseň rovno upraviť (ceruzka `#liveEdit`,
+  `editCurrentSong`, návrat cez `editorReturn`).
+- **Premietanie je hlavná stránka a hlavička je jednotná** (od a0.1.12,
+  dizajn odsúhlasený cez HTML náhľad, kópie v projekte `dizajn/`).
+  Hlavička: `Knižnica · Set · Premietanie` (`[data-goto]`, aktívne
+  `is-active`), vpravo `#jumpToggle` (123 Číslo piesne – `disabled` mimo
+  premietania), `#displayStatus` (len natívne, ikonka `.dispstat.is-on/is-off`,
+  ťuknutie = `openDisplaySettings`), ⚙ nastavenia (`.iconbtn[data-goto=settings]`)
+  a úplne vpravo `.statusbar` (čas veľký, batéria pod ním). Štart:
+  `setView('live')`. Prepnutie záložky **premietanie nezastaví** –
+  `publish()` posiela `blank` len podľa `state.live.blank`; `#liveDot`
+  (červená bodka na „Premietanie“) svieti, keď ide text na TV a organista
+  je inde (`updatePresentingIndicator`). Okno `liveSetDialog` a tlačidlo
+  „Set“ v premietaní sú preč, rovnako `presentingInBackground`, `#goLive`,
+  `#exitLive`, `#startSet`, `#quickAdd`.
+- **Stĺpec SET v premietaní** (`renderSetColumn`, `.setwrap/.setcol/.setitem`):
+  zbierka + číslo (bez čísla zbierka + skrátený názov), hraná `is-current`
+  (oranžová), `is-onair` zelený obrys, odohraté `is-done`. Na výšku je to
+  vodorovný pás.
+- **Set ↔ premietanie** (`syncSetToLive`, volá ho `renderSetList` po každej
+  zmene setu): keď premietanie ukazuje set (`state.live.fromSet`) alebo je
+  prázdne, `state.live.songs` sa prestavia podľa `state.set.items` a hraná
+  pieseň (podľa id) zostane vybraná. Prvé naplnenie začína čiernou
+  obrazovkou. Premietanie mimo setu (žalm „Premietať teraz“, `fromSet:
+  false`) sa neprepisuje – späť na set sa ide ťuknutím na pieseň v sete.
+  Opačný smer (rýchly výber čísla) robí ďalej `syncLiveToSet`.
+- **Presúvanie v sete prstom** (`startSetDrag`): úchyt `.draghandle`
+  (`touch-action: none`), presúva sa priamo DOM uzol (prekreslenie by
+  prerušilo ťahanie), listenery na `window`, poradie sa zapíše po pustení.
+- **Šírka stĺpca s náhľadmi bez JS:** `.live__body` je `container-type: size`
+  a `.live__left` má šírku `52px + 4px + ((100cqh - 8px)/2 - 12px)*16/9 + 14px`
+  (max 62cqw) – box je presne taký široký ako obrazovka 16:9 v riadku
+  s polovičnou výškou + číslo slohy (`.vscreen__label`, 34 px). Pri zmene
+  paddingov `.vscreen` treba upraviť aj tento vzorec.
+- **Premietanie aj s aplikáciou na pozadí** (od a0.1.13, `PresentationService.kt`):
+  okno `Presentation` patrí k obrazovke aktivity a Android ho pri `onStop`
+  schová. Keď má appka povolenie „Zobrazovať cez iné aplikácie“
+  (`Settings.canDrawOverlays`), `MainActivity.onStart` spustí službu v
+  popredí (`specialUse`, notifikácia s „Ukončiť“), ktorá má vlastný
+  `PresentationController(overlay = true)` – okno dostane typ
+  `TYPE_APPLICATION_OVERLAY`. Stav ide cez `publishState` do oboch
+  (`PresentationService.lastState`/`instance`). Služba končí pri „Ukončiť“,
+  `onTaskRemoved` a pri `finish()` aktivity. Bez povolenia ide všetko po
+  starom (kontrolér aktivity). JS: `canPresentInBackground`,
+  `requestOverlayPermission`, `renderBackgroundPresenting()` v nastaveniach.
+  **Overené len kompiláciou v CI** – reálne správanie na tablete treba
+  vyskúšať.
+- **Build pri pull requeste** (`pull_request` v `android.yml`): len zostaví
+  APK a uloží artefakt, kroky so zverejnením vydania sa preskočia.
+- **Tablet na šírku s menšou CSS plochou** (2000×1200 pri hustote 2× =
+  1000×600): stĺpce v premietaní zostávajú vedľa seba – skladanie pod seba
+  je len `(orientation: portrait) and (max-width: 1024px)`.
 - **Zmeny počas premietania sa prenášajú do setu** (`syncLiveToSet`): keď
   premietanie vzniklo z pripraveného setu (`state.live.fromSet`, t. j.
   `startLive(state.set.items, …)`), po každej zmene (rýchly výber čísla
@@ -220,14 +263,6 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   Skratka `text-wrap` nastavuje aj `text-wrap-mode` – preto sa nastavuje
   až **po** `white-space` a len pri zalamovaní (v režime `pre` by inak
   zapla zalamovanie a rozbila riadky slôh).
-- **Úprava piesne počas premietania beží na pozadí** (`app.js`,
-  `setView`/`updatePresentingIndicator`): `editCurrentSong()` volá
-  `openEditor(song, 'live', { keepPresenting: true })`, čo nastaví
-  `presentingInBackground = true` a nevypína premietanie (`publish()` berie
-  do úvahy aj tento flag, nielen `state.view === 'live'`). Vrchný panel
-  dostane triedu `is-presenting-bg` (červený nádych, `css/app.css`) a odznak
-  `#presentingBadge`. Odchod z úpravy inam než späť do živého režimu
-  (`abandoningBackgroundEdit`) premietanie až vtedy vypne (čierna obrazovka).
 - **Ukladanie piesne bez prekreslenia celej knižnice** (`onSave` v
   `setupEditor()`): namiesto `store.putSongs` + `store.putFolder` +
   `reloadLibrary()` (čo pri veľkej zbierke znamená viacnásobné čítanie a
@@ -301,11 +336,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   obnova rozpracovaného setu → až potom priečinok s piesňami (môže trvať).
   Kým beží, `songsLoading` ukazuje chýbajúce piesne setu ako „Načítavam
   pieseň…“ namiesto „Pieseň sa nenašla“.
-- **Dialóg so sety počas premietania neotvára klávesnicu hneď**
-  (`liveSetBtn` po `showModal()` odfokusuje, čo si prehliadač/WebView sám
-  zafokusoval) a keď sa klávesnica otvorí ťuknutím do poľa, otvorený dialóg
-  sa cez `visualViewport.resize`/`scroll` posunie k vrchu viditeľnej plochy
-  a skráti, aby bol celý nad klávesnicou vidno.
+- **Otvorený dialóg sa pri otvorenej klávesnici posunie nad ňu**
+  (`visualViewport.resize`/`scroll` v `bindEvents()`).
 
 ## 6. Na čo si dať pozor (naučené po tvrdom)
 
