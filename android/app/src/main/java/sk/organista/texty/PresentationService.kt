@@ -36,7 +36,7 @@ class PresentationService : Service() {
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
-        val next = PresentationController(this, loader, overlay = true) { name ->
+        val next = PresentationController(this, loader, overlay = true, onFailure = ::fail) { name ->
             displayName = name
             onDisplayChange?.invoke(name)
         }
@@ -73,6 +73,16 @@ class PresentationService : Service() {
 
     fun publish(stateJson: String) {
         controller?.publish(stateJson)
+    }
+
+    /**
+     * Prekrytie sa na tomto zariadení otvoriť nedá – služba skončí a okno
+     * na TV otvorí znova obrazovka aplikácie (ako bez povolenia).
+     */
+    private fun fail() {
+        failed = true
+        onFailure?.invoke()
+        stopSelf()
     }
 
     private fun startInForeground() {
@@ -130,11 +140,21 @@ class PresentationService : Service() {
         /** Posledný stav, aby ho služba vedela ukázať hneď po štarte. */
         var lastState: String = "null"
 
+        /** Prekrytie sa nepodarilo otvoriť – do reštartu aplikácie sa už neskúša. */
+        var failed = false
+            private set
+
+        /** MainActivity: služba to vzdala, premietať má znova aktivita. */
+        var onFailure: (() -> Unit)? = null
+
         /** MainActivity sa sem prihlási, aby sa dozvedela o pripojení/odpojení TV. */
         var onDisplayChange: ((String?) -> Unit)? = null
 
         /** Má aplikácia povolenie kresliť cez iné aplikácie? */
         fun allowed(context: Context): Boolean = Settings.canDrawOverlays(context)
+
+        /** Má sa premietať zo služby? (povolenie je a prekrytie predtým nezlyhalo) */
+        fun usable(context: Context): Boolean = allowed(context) && !failed
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, Intent(context, PresentationService::class.java))

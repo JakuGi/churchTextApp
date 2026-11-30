@@ -162,6 +162,10 @@ class MainActivity : ComponentActivity() {
 
         presentations = PresentationController(this, assetLoader) { name -> notifyDisplay(name) }
         PresentationService.onDisplayChange = { name -> notifyDisplay(name) }
+        PresentationService.onFailure = {
+            // Prekrytie sa nedalo otvoriť – premieta obrazovka aplikácie.
+            if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) presentations?.start()
+        }
         webView.loadUrl("${WebApp.BASE_URL}index.html")
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -173,7 +177,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (PresentationService.allowed(this)) {
+        if (PresentationService.usable(this)) {
             // Premietanie na pozadí: okno na TV drží služba, nie táto obrazovka.
             presentations?.stop()
             runCatching { PresentationService.start(this) }
@@ -194,6 +198,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         presentations?.stop()
         if (PresentationService.onDisplayChange != null) PresentationService.onDisplayChange = null
+        PresentationService.onFailure = null
         // Aplikácia sa zatvára (Späť) – premietanie na pozadí končí tiež.
         if (isFinishing) PresentationService.stop(this)
         webView.destroy()
