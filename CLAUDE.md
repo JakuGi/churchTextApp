@@ -113,7 +113,7 @@ APK sa podpíše vlastným kľúčom. **Bez nich má každé zostavenie iný pod
 a aktualizácia bez odinštalovania nefunguje.** Kľúč sa nikdy nesmie dostať do
 repozitára. (Toto je stále otvorené – tajomstvá zatiaľ nie sú nastavené.)
 
-Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 53
+Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 55
 testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 
 ## 5. Dôležité rozhodnutia a prečo
@@ -288,12 +288,15 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **Rozloženie „Najväčší text“** (`js/textfit.js`, od a0.1.17, nastavenie
   `layout: 'classic' | 'max'`, prepínač `#layoutToggle` v premietaní pri
   názve piesne). Pôvodné rozloženie (`fit()` vyššie) je nezmenené. V režime
-  `max` `bestLayout()` rozdelí slohu na slová a pre každý počet riadkov k
-  nájde dynamickým programovaním rozdelenie s najkratším najdlhším riadkom;
-  písmo = min(strop `fontMax`, výška / (k × riadkovanie), šírka / najdlhší
-  riadok). Zlom mimo konca pôvodného riadku „stojí“ veľkosť (za
-  interpunkciou 3 %, inak 8 % – `PUNCT_BREAK_COST`, `PLAIN_BREAK_COST`),
-  pri zhode do 1 % vyhrá rozloženie bližšie k pôvodným riadkom. Šírky slov
+  `max` `bestLayout()` ide v **dvoch krokoch** (na želanie používateľa:
+  „ak pomôže zlúčiť / preniesť slová, urob to, ak nie, nechaj logické
+  riadky“): 1) veľkosť – slohu rozdelí na slová a pre každý počet riadkov k
+  nájde DP rozdelenie s najkratším najdlhším riadkom; písmo = min(strop
+  `fontMax`, výška / (k × riadkovanie), šírka / najdlhší riadok), najväčšie
+  je cieľ (bez ohľadu na logiku); 2) logika – pri cieli (tolerancia
+  `TOLERANCE` 1,5 %) DP vyberie medzi rozloženiami, ktoré sa zmestia,
+  to s najmenšou cenou (`COST`: zlom na konci pôvodného riadku 0, za
+  interpunkciou 1, uprostred vety 3, spojenie pôvodných riadkov 0,5). Šírky slov
   meria canvas (`measurer()` v `display-core.js`, rovnaké písmo, pri
   veľkých písmenách `toLocaleUpperCase`), na záver DOM poistka zmenší písmo,
   keby text pretiekol. Prázdne `.meta` (vypnutý názov / číslo slohy) sa

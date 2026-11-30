@@ -27,8 +27,10 @@ overená.
 - V premietaní pri názve piesne pribudol prepínač **A Pôvodný / Najväčší**.
   Pôvodné rozloženie zostáva bez zmeny.
 - *Najväčší* poskladá riadky slohy nanovo tak, aby bolo písmo čo najväčšie
-  (so stropom z nastavení – najväčšie písmo). Krátke riadky spojí, dlhé
-  rozdelí; zlom radšej robí na konci pôvodného riadku alebo za čiarkou.
+  (so stropom z nastavení – najväčšie písmo). Keď pomôže spojiť riadky
+  alebo preniesť slová z dlhého riadku do ďalšieho, urobí to; keď to písmo
+  nezväčší, nechá pôvodné riadky. Zlomy radšej robí na konci pôvodného
+  riadku alebo za čiarkou.
 - Keď je vypnutý názov piesne alebo číslo slohy, ich prázdne miesto využije
   text.
 

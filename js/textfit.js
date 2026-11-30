@@ -2,34 +2,39 @@
 //
 // Pôvodné rozloženie berie riadky zo súboru a hľadá najväčšie písmo, pri
 // ktorom sa zmestia (dlhé riadky prípadne zalomí). Toto rozloženie riadky
-// skladá nanovo: slohu rozdelí na slová a pre každý možný počet riadkov k
-// nájde rozdelenie s najkratším najdlhším riadkom (dynamické programovanie).
-// Písmo pre k riadkov je potom najmenšie z troch obmedzení:
+// skladá nanovo v dvoch krokoch:
 //
-//   • výška:  k riadkov × riadkovanie sa musí zmestiť na výšku plochy,
-//   • šírka:  najdlhší riadok sa musí zmestiť na šírku plochy,
-//   • strop:  najväčšie písmo z nastavení (fontMax).
+// 1. Veľkosť. Slohu rozdelí na slová a pre každý možný počet riadkov k nájde
+//    rozdelenie s najkratším najdlhším riadkom (dynamické programovanie).
+//    Písmo pre k riadkov je najmenšie z troch obmedzení – výška (k riadkov
+//    × riadkovanie), šírka (najdlhší riadok) a strop z nastavení (fontMax).
+//    Najväčšie z nich je cieľová veľkosť. Tu sa na logiku textu neprihliada:
+//    ak presun slova na ďalší riadok (alebo spojenie riadkov) písmo zväčší,
+//    urobí sa.
 //
-// Vyhrá k s najväčším písmom. Aby sa text dobre čítal, zlom mimo konca
-// pôvodného riadku „stojí“ kúsok veľkosti (riadok sa pri výbere počíta
-// o trochu dlhší): za interpunkciou málo, uprostred vety viac. Keď dve
-// rozloženia vyjdú takmer rovnako veľké, vyhrá to, ktoré sa viac drží
-// pôvodných riadkov.
+// 2. Logika. Pri cieľovej veľkosti (s toleranciou TOLERANCE) sa spomedzi
+//    všetkých rozložení, ktoré sa zmestia, vyberie to najlogickejšie:
+//    zlom na konci pôvodného riadku nestojí nič, za interpunkciou málo,
+//    uprostred vety najviac a spojenie dvoch pôvodných riadkov trochu.
+//    Keď teda zmena riadkovania nepomôže, zostanú pôvodné riadky.
 //
 // Modul nemá závislosti na DOM – šírky slov dodá volajúci (measure), takže
 // sa dá testovať aj v Node.
 
-/** Koľko veľkosti „stojí“ zlom za interpunkciou (nie na konci riadku zo súboru). */
-export const PUNCT_BREAK_COST = 0.03;
-/** Koľko veľkosti „stojí“ zlom uprostred vety. */
-export const PLAIN_BREAK_COST = 0.08;
-/** Rozdiel vo veľkosti, ktorý sa ešte považuje za rovnaký (1 %). */
-const TIE = 0.01;
+/** O koľko menšie písmo ešte berieme ako „rovnako veľké“ (kvôli logickým zlomom). */
+export const TOLERANCE = 0.015;
+/** Ceny pri výbere logického rozloženia (krok 2). */
+export const COST = {
+  lineEnd: 0,    // zlom na konci pôvodného riadku
+  punct: 1,      // zlom za interpunkciou
+  plain: 3,      // zlom uprostred vety
+  merge: 0.5,    // pôvodný koniec riadku, kde sa nezlomí (riadky sa spoja)
+};
 /** Ďalej ako po toľko riadkov sa nehľadá (ochrana pred veľmi dlhým textom). */
 const MAX_LINES = 40;
 
 /**
- * Slová slohy so značkou, aký zlom je za nimi prirodzený.
+ * Slová slohy so značkou, či za nimi končí pôvodný riadok / je interpunkcia.
  * @param {string[]} lines riadky slohy zo súboru
  */
 export function tokenize(lines) {
@@ -41,7 +46,7 @@ export function tokenize(lines) {
       words.push({
         text,
         lineEnd,
-        cost: lineEnd ? 0 : (/[,.;:!?…–—)]$/.test(text) ? PUNCT_BREAK_COST : PLAIN_BREAK_COST),
+        breakCost: lineEnd ? COST.lineEnd : (/[,.;:!?…–—)]$/.test(text) ? COST.punct : COST.plain),
       });
     });
   });
@@ -69,64 +74,78 @@ export function bestLayout(lines, opts) {
   const cap = Math.max(1, opts.cap || Infinity);
   const space = opts.measure(' ') || ref * 0.25;
   const widths = words.map((word) => opts.measure(word.text));
+  const maxK = Math.min(n, MAX_LINES);
 
-  // prefix[i] = súčet šírok slov 0..i-1 (bez medzier)
   const prefix = [0];
   widths.forEach((w, i) => { prefix[i + 1] = prefix[i] + w; });
+  /** Šírka riadku zo slov from..to-1 pri písme ref. */
   const lineWidth = (from, to) => prefix[to] - prefix[from] + space * (to - from - 1);
-  // „Efektívna“ šírka riadku from..to-1: zlom za posledným slovom môže stáť niečo.
-  const effWidth = (from, to) => lineWidth(from, to) * (1 + (to === n ? 0 : words[to - 1].cost));
+  const heightFont = (k) => opts.height / (k * lineHeight);
+  const widthFont = (w) => (opts.width * ref) / w;
 
-  // best[i] pre aktuálne k: najmenšia najväčšia efektívna šírka pre prvých i slov
+  // ---- 1. krok: najväčšie dosiahnuteľné písmo -------------------------------
+  let target = 0;
   let prev = new Array(n + 1).fill(Infinity);
   prev[0] = 0;
-  const choices = [];
-  let winner = null;
-
-  for (let k = 1; k <= Math.min(n, MAX_LINES); k += 1) {
-    const heightFont = opts.height / (k * lineHeight);
-    // Ďalší riadok už písmo len zmenší – dlhšie sa hľadať nemusí.
-    if (winner && heightFont < winner.score * (1 - TIE)) break;
+  for (let k = 1; k <= maxK; k += 1) {
+    if (heightFont(k) <= target) break;            // ďalší riadok už len zmenšuje
     const cur = new Array(n + 1).fill(Infinity);
-    const from = new Array(n + 1).fill(-1);
     for (let i = k; i <= n; i += 1) {
       for (let m = k - 1; m < i; m += 1) {
         if (prev[m] === Infinity) continue;
-        const value = Math.max(prev[m], effWidth(m, i));
+        const value = Math.max(prev[m], lineWidth(m, i));
+        if (value < cur[i]) cur[i] = value;
+      }
+    }
+    prev = cur;
+    if (cur[n] < Infinity) target = Math.max(target, Math.min(cap, heightFont(k), widthFont(cur[n])));
+  }
+  if (!target) return null;
+
+  // ---- 2. krok: najlogickejšie rozloženie pri tejto veľkosti -----------------
+  const goal = target * (1 - TOLERANCE);
+  const limit = (opts.width * ref) / goal;          // najdlhší povolený riadok
+  // Cena zlomu za slovom i (posledné slovo nie je zlom) a cena spojenia.
+  const breakCost = (i) => words[i].breakCost;
+  const keepCost = (from, to) => {
+    let cost = 0;
+    for (let i = from; i < to - 1; i += 1) if (words[i].lineEnd) cost += COST.merge;
+    return cost;
+  };
+
+  let winner = null;
+  let costPrev = new Array(n + 1).fill(Infinity);
+  costPrev[0] = 0;
+  const froms = [];
+  for (let k = 1; k <= maxK && heightFont(k) >= goal; k += 1) {
+    const cur = new Array(n + 1).fill(Infinity);
+    const from = new Array(n + 1).fill(-1);
+    for (let i = k; i <= n; i += 1) {
+      for (let m = i - 1; m >= k - 1; m -= 1) {
+        if (lineWidth(m, i) > limit) break;          // dlhší riadok sa nezmestí
+        if (costPrev[m] === Infinity) continue;
+        const value = costPrev[m] + keepCost(m, i) + (i < n ? breakCost(i - 1) : 0);
         if (value < cur[i]) {
           cur[i] = value;
           from[i] = m;
         }
       }
     }
-    choices.push(from);
-    prev = cur;
+    froms.push(from);
+    costPrev = cur;
     if (cur[n] === Infinity) continue;
-
-    // Rozdelenie pre k riadkov (spätne podľa „from“).
     const breaks = [];
     let i = n;
     for (let line = k - 1; line >= 0; line -= 1) {
-      const start = choices[line][i];
+      const start = froms[line][i];
       breaks.unshift([start, i]);
       i = start;
     }
     const realMax = Math.max(...breaks.map(([a, b]) => lineWidth(a, b)));
-    const font = Math.min(cap, heightFont, (opts.width * ref) / realMax);
-    const score = Math.min(cap, heightFont, (opts.width * ref) / cur[n]);
-    // Ako veľmi sa rozloženie odkláňa od riadkov zo súboru: zlomy mimo konca
-    // riadku + spojené pôvodné riadky.
-    const breakSet = new Set(breaks.slice(0, -1).map(([, b]) => b - 1));
-    let drift = 0;
-    words.forEach((word, index) => {
-      if (index === n - 1) return;
-      if (breakSet.has(index) !== word.lineEnd) drift += 1;
-    });
-    const candidate = { k, breaks, font, score, drift };
-    if (!winner
-      || candidate.score > winner.score * (1 + TIE)
-      || (candidate.score >= winner.score * (1 - TIE) && candidate.drift < winner.drift)) {
-      winner = candidate;
+    const font = Math.min(cap, heightFont(k), widthFont(realMax));
+    if (!winner || cur[n] < winner.cost - 1e-9
+      || (Math.abs(cur[n] - winner.cost) < 1e-9 && font > winner.font)) {
+      winner = { breaks, font, cost: cur[n] };
     }
   }
   if (!winner) return null;
