@@ -25,7 +25,7 @@
     </button>
   </nav>
   <div class="topbar__right">
-    <button class="tab" id="jumpToggle" title="Rýchly výber piesne podľa čísla (v premietaní)">
+    <button class="tab" id="jumpToggle" title="Rýchly výber piesne podľa čísla">
       <b class="numicon">123</b><span class="jumptoggle__text">Číslo piesne</span>
     </button>
     <button class="iconbtn layoutbtn" id="layoutToggle" type="button" aria-pressed="false"
@@ -74,10 +74,10 @@
 
     <div class="content">
       <div class="searchbar">
-        <input class="input input--search" id="searchInput" type="search" inputmode="numeric"
+        <input class="input input--search" id="searchInput" type="search"
                placeholder="Hľadaj podľa čísla alebo názvu (napr. 342, JKS 342, LS 12)" autocomplete="off">
         <button class="btn kbdtoggle" id="searchKbd" type="button"
-                title="Prepnúť klávesnicu: číselná / plná">ABC</button>
+                title="Číselná klávesnica – pridať pieseň do setu podľa čísla">123</button>
         <button class="btn" id="searchClear">Vymazať</button>
         <span class="hint" id="songCount"></span>
       </div>
@@ -143,33 +143,6 @@
         <button class="bigbtn" id="nextVerse">
           <span class="bigbtn__icon">▶</span><span class="bigbtn__label">ĎALŠIA SLOHA</span>
         </button>
-      </div>
-
-      <div class="jumppanel" id="jumpPanel" hidden>
-        <div class="jumppanel__head">
-          <div id="jumpSystem" class="chips">
-            <button class="chip is-active" data-system="">JKS/LS</button>
-            <button class="chip" data-system="JKS">JKS</button>
-            <button class="chip" data-system="LS">LS</button>
-          </div>
-          <div class="jumpvalue" id="jumpValue"></div>
-          <button class="btn btn--icon" id="jumpClose" title="Zavrieť">✕</button>
-        </div>
-        <div class="quickresults quickresults--live" id="jumpResults"></div>
-        <div class="keypad" id="keypad">
-          <button class="key" data-key="1">1</button>
-          <button class="key" data-key="2">2</button>
-          <button class="key" data-key="3">3</button>
-          <button class="key" data-key="4">4</button>
-          <button class="key" data-key="5">5</button>
-          <button class="key" data-key="6">6</button>
-          <button class="key" data-key="7">7</button>
-          <button class="key" data-key="8">8</button>
-          <button class="key" data-key="9">9</button>
-          <button class="key key--alt" data-key="clr">C</button>
-          <button class="key" data-key="0">0</button>
-          <button class="key key--alt" data-key="del">⌫</button>
-        </div>
       </div>
     </div>
   </section>
@@ -416,6 +389,35 @@
   </div>
 </section>
 </main>
+
+<!-- Rýchly výber piesne podľa čísla – v premietaní, v knižnici aj v sete. -->
+<div class="jumppanel" id="jumpPanel" hidden>
+  <div class="jumppanel__head">
+    <div id="jumpSystem" class="chips">
+      <button class="chip is-active" data-system="">JKS/LS</button>
+      <button class="chip" data-system="JKS">JKS</button>
+      <button class="chip" data-system="LS">LS</button>
+    </div>
+    <div class="jumpvalue" id="jumpValue"></div>
+    <button class="btn btn--icon" id="jumpClose" title="Zavrieť">✕</button>
+  </div>
+  <div class="quickresults quickresults--live" id="jumpResults"></div>
+  <div class="keypad" id="keypad">
+    <button class="key" data-key="1">1</button>
+    <button class="key" data-key="2">2</button>
+    <button class="key" data-key="3">3</button>
+    <button class="key" data-key="4">4</button>
+    <button class="key" data-key="5">5</button>
+    <button class="key" data-key="6">6</button>
+    <button class="key" data-key="7">7</button>
+    <button class="key" data-key="8">8</button>
+    <button class="key" data-key="9">9</button>
+    <button class="key key--alt" data-key="clr">C</button>
+    <button class="key" data-key="0">0</button>
+    <button class="key key--alt" data-key="del">⌫</button>
+  </div>
+</div>
+
 
 <dialog id="savedSetsDialog" class="dialog">
   <h3>Uložené sety</h3>

@@ -10,6 +10,19 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.22
+
+**Číselná klávesnica z premietania aj v Knižnici a v Sete**
+
+- Tlačidlo **123 Číslo piesne** v hlavičke funguje aj v Knižnici a v Sete.
+  Otvorí tú istú veľkú číselnú klávesnicu ako v premietaní; ťuknutím na
+  nájdenú pieseň sa pridá do setu. Klávesnica zostane otvorená a hneď sa
+  dá zadať ďalšie číslo; piesne, ktoré už v sete sú, majú „✓ v sete“.
+- Tlačidlo **123** pri vyhľadávaní v Knižnici otvára tiež túto klávesnicu.
+  Samotné pole na hľadanie má teraz plnú klávesnicu (na hľadanie názvu).
+- Správa „Pridané: …“ sa pri otvorenej klávesnici ukáže hore, aby
+  nezakryla tlačidlá.
+
 ## a0.1.21
 
 - **Najväčší text** je predvolené rozloženie. Po aktualizácii sa zapne

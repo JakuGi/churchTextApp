@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.21`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.22`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -367,9 +367,15 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   pri spustení a pred inštaláciou aktualizácie (`autoBackup()`) zostáva.
 - **Vyhľadávanie v Knižnici stojí na mieste** (od a0.1.17): `.content`
   knižnice má `overflow: hidden` a posúva sa len `#songList`
-  (`overflow-y: auto`). Pole má predvolene `inputmode="numeric"`,
-  `#searchKbd` (ABC/123) prepína na `search` a späť; Android klávesnicu
-  vymení až po `blur()` + `focus()` (od a0.1.17).
+  (`overflow-y: auto`). Od a0.1.22 má pole plnú klávesnicu a `#searchKbd`
+  („123“) otvorí číselnú klávesnicu `#jumpPanel` (predtým prepínal
+  `inputmode` numeric/search).
+- **Číselná klávesnica `#jumpPanel` je spoločná** (od a0.1.22 mimo
+  `section` premietania, za `</main>`, `position: fixed`): `#jumpToggle`
+  je aktívny v `JUMP_VIEWS` (premietanie, knižnica, set), pri prepnutí
+  záložky sa panel zavrie. `pickFromJump`: v premietaní `jumpToSong`,
+  inde `addToSet` a panel ostane otvorený s prázdnym číslom. Pri otvorenom
+  paneli má `body` triedu `is-jumping` a toast ide nahor.
 - **Vyhľadávanie v knižnici sa vyprázdňuje** (`clearLibrarySearch()`) pri
   prepnutí zbierky a pri pridaní nájdenej piesne do setu – inak filtrovalo
   knižnicu podľa starého textu aj potom, čo už nebol dôvod.
