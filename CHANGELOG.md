@@ -10,6 +10,21 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.15
+
+**Premietaná sloha sa mení len ťuknutím na slohu**
+
+- Na televízore zostáva premietaná sloha, kým neťukneš na inú – na náhľad
+  slohy alebo na jej číselné tlačidlo (prípadne **Predošlá / Ďalšia sloha**).
+- Prepnutie piesne (stĺpec SET, šípky piesní, *Číslo piesne*, ťuknutie
+  v Sete) ani zmena setu – vrátane odobratia práve premietanej piesne –
+  premietanie nezmení. Na TV ide ďalej posledná sloha.
+- V práve vybranej piesni je zvýraznená len sloha, ktorá je na TV; keď je
+  na TV iná pieseň, nie je zvýraznené nič. V stĺpci SET má zelený obrys
+  pieseň, ktorá je na TV, oranžová je vybraná.
+- **Ďalšia sloha** v piesni, ktorá ešte nie je na TV, premietne jej prvú
+  slohu.
+
 ## a0.1.14
 
 **Presúvanie piesní v stĺpci SET v premietaní**

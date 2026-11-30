@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.14`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.15`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -207,6 +207,17 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `setColumnDrag.justDropped` zahodí klik po pustení. Na výšku (`.setcol`
   má `flex-direction: row`) sa ťahá vodorovne. `reorderLiveSongs` prestaví
   `state.live.songs` podľa id, hraná pieseň ostane, potom `syncLiveToSet`.
+- **Premietaná sloha je oddelená od výberu** (od a0.1.15): `state.live.air`
+  (`{ song, verseIndex }` alebo `null`) je to, čo ide na TV; `songIndex` /
+  `verseIndex` je len výber. `air` mení iba `putOnAir()` – volá ho
+  `selectVerse` (náhľad, číselné tlačidlo, klávesy čísel), `stepVerse`
+  a prvé „Zobraziť text“ (`toggleBlank`, keď `air` je ešte `null`).
+  Prepnutie piesne, číslo piesne, zmena / vyprázdnenie setu ani zmazanie
+  premietanej piesne `air` nemenia (drží si objekt piesne; `airSong()`
+  vezme novšiu podobu z `state.live.songs` podľa id, napr. po úprave).
+  `publish()` posiela `airSong()`, `screenBlank()` = `blank || !air`.
+  Zvýraznenie slohy (`is-active`, `is-selected`, `is-live`) = `isOnAir`.
+  „Ďalšia sloha“ v piesni, ktorá nie je na TV, premietne vybranú (prvú).
 - **Šírka stĺpca s náhľadmi bez JS:** `.live__body` je `container-type: size`
   a `.live__left` má šírku `52px + 4px + ((100cqh - 8px)/2 - 12px)*16/9 + 14px`
   (max 62cqw) – box je presne taký široký ako obrazovka 16:9 v riadku
