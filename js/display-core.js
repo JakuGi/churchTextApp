@@ -20,7 +20,7 @@ const THEMES = {
 
 /**
  * @param {HTMLElement} root
- * @param {{ onFit?: (percent: number | null) => void }} [options]
+ * @param {{ onFit?: (percent: number | null, px1080: number | null) => void }} [options]
  *   onFit – po každom prepočte dostane veľkosť písma v % výšky plochy s textom
  *   (rovnaká jednotka ako „Najmenšie / Najväčšie písmo“ v nastaveniach).
  */
@@ -146,14 +146,20 @@ export function createDisplay(root, options = {}) {
   function report() {
     if (!options.onFit) return;
     let percent = null;
+    let px1080 = null;
     const box = textBox.clientHeight;
     const size = parseFloat(linesBox.style.fontSize);
     if (current && !current.blank && current.lines.length && box >= 8 && size > 0) {
       percent = Math.round((size / Math.floor(box * 0.99)) * 1000) / 10;
+      // Pixely na televízore s rozlíšením 1920 × 1080 (náhľad je menší,
+      // jeho vlastné pixely by nič nehovorili).
+      const full = screen.clientHeight;
+      if (full > 0) px1080 = Math.round((size * 1080) / full);
     }
-    if (percent === reported) return;
-    reported = percent;
-    options.onFit(percent);
+    const key = `${percent}|${px1080}`;
+    if (key === reported) return;
+    reported = key;
+    options.onFit(percent, px1080);
   }
 
   function fit() {

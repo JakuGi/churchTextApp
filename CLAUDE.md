@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.20`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.21`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -177,7 +177,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   containment by ho inak zrazil na nulu.
   Pod číslom slohy je `.vscreen__size` – veľkosť písma v % výšky plochy
   s textom (od a0.1.20; `createDisplay(root, { onFit })` ju ohlási po
-  každom prepočte, `formatPercent` s desatinnou čiarkou).
+  každom prepočte, `formatPercent` s desatinnou čiarkou) a pod ňou
+  `.vscreen__px` – px prepočítané na TV 1920 × 1080 (od a0.1.21; % je z
+  plochy s textom, pri zapnutom názve vyjde vyššie, hoci písmo je menšie).
   Z premietania sa dá pieseň rovno upraviť (ceruzka `#liveEdit`,
   `editCurrentSong`, návrat cez `editorReturn`).
 - **Premietanie je hlavná stránka a hlavička je jednotná** (od a0.1.12,
@@ -297,7 +299,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   alebo ak by bolo písmo pod `fontMin`. Na záver `shrinkToFit` overí, že text
   naozaj nepreteká.
 - **Rozloženie „Najväčší text“** (`js/textfit.js`, od a0.1.17, nastavenie
-  `layout: 'classic' | 'max'`, prepínač `#layoutToggle` – od a0.1.18
+  `layout: 'classic' | 'max'`, **predvolené `max` od a0.1.21** – uložené
+  nastavenia bez `layoutDefault: 2` sa v `loadSettings` raz prepnú na `max`,
+  prepínač `#layoutToggle` – od a0.1.18
   ikonka v hlavičke vedľa `#jumpToggle`, SVG s malým a veľkým „A“,
   `is-max` = oranžová; kvôli miestu sa pod 1100 px skryje nápis
   „Organista“ a pod 700 px ikonky záložiek). Pôvodné rozloženie (`fit()` vyššie) je nezmenené. V režime

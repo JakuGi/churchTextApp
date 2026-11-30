@@ -354,6 +354,7 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
   font-variant-numeric: tabular-nums;
 }
 .vscreen__size:empty { display: none; }
+.vscreen__px { margin-top: -4px; }
 .vscreen--chorus .vscreen__label { color: var(--accent); }
 /* Rámik zaberie zvyšok riadku a obrazovka v ňom je vždy presne 16:9 – taká
    veľká, ako dovolí užšia strana (samotné aspect-ratio pri flex: 1 prehrávalo

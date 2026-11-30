@@ -243,7 +243,8 @@ export const DEFAULT_SETTINGS = {
   fade: 120,                // prelínanie pri zmene slohy (ms, 0 = vypnuté)
   uppercase: false,
   lineSpacing: 1.25,
-  layout: 'classic',        // classic | max – rozloženie textu na obrazovke (max = najväčší text)
+  layout: 'max',            // classic | max – rozloženie textu na obrazovke (max = najväčší text, predvolené od a0.1.21)
+  layoutDefault: 2,         // verzia predvoleného rozloženia (pozri loadSettings)
   keepAwake: true,
   blankOnStart: true,       // premietanie začína čiernou obrazovkou
   defaultSystem: 'JKS',
@@ -261,6 +262,13 @@ export function loadSettings() {
     stored.header = stored.showTitle ? 'both' : 'none';
   }
   delete stored.showTitle;
+  // a0.1.21: „Najväčší text“ je predvolený. Uložené nastavenia zo starších
+  // verzií majú layout 'classic' len preto, že to bolo predvolené – raz sa
+  // prepnú; ak si potom organista zapne pôvodné rozloženie, zostane.
+  if ((stored.layoutDefault || 1) < 2) {
+    stored.layout = 'max';
+    stored.layoutDefault = 2;
+  }
   return { ...DEFAULT_SETTINGS, ...stored };
 }
 

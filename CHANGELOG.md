@@ -10,6 +10,17 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.21
+
+- **Najväčší text** je predvolené rozloženie. Po aktualizácii sa zapne
+  aj tam, kde bolo doteraz pôvodné rozloženie len preto, že bolo
+  predvolené. Ikonkou s písmenami A v hlavičke sa dá kedykoľvek prepnúť
+  späť a táto voľba už zostane.
+- Pod veľkosťou písma v % je aj veľkosť v **pixeloch** – prepočítaná na
+  televízor s rozlíšením 1920 × 1080. Percentá sú z plochy s textom, takže
+  pri zapnutom názve a čísle slohy môžu vyjsť vyššie, hoci písmo je menšie;
+  pixely ukážu skutočnú veľkosť.
+
 ## a0.1.20
 
 - V premietaní je pod číslom slohy (vedľa malej obrazovky) malým písmom
