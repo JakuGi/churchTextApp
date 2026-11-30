@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.17`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.18`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -286,8 +286,10 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   alebo ak by bolo písmo pod `fontMin`. Na záver `shrinkToFit` overí, že text
   naozaj nepreteká.
 - **Rozloženie „Najväčší text“** (`js/textfit.js`, od a0.1.17, nastavenie
-  `layout: 'classic' | 'max'`, prepínač `#layoutToggle` v premietaní pri
-  názve piesne). Pôvodné rozloženie (`fit()` vyššie) je nezmenené. V režime
+  `layout: 'classic' | 'max'`, prepínač `#layoutToggle` – od a0.1.18
+  ikonka v hlavičke vedľa `#jumpToggle`, SVG s malým a veľkým „A“,
+  `is-max` = oranžová; kvôli miestu sa pod 1100 px skryje nápis
+  „Organista“ a pod 700 px ikonky záložiek). Pôvodné rozloženie (`fit()` vyššie) je nezmenené. V režime
   `max` `bestLayout()` ide v **dvoch krokoch** (na želanie používateľa:
   „ak pomôže zlúčiť / preniesť slová, urob to, ak nie, nechaj logické
   riadky“): 1) veľkosť – slohu rozdelí na slová a pre každý počet riadkov k

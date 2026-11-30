@@ -1532,7 +1532,10 @@ function reorderLiveSongs(order) {
 function renderLayoutToggle() {
   const max = state.settings.layout === 'max';
   $('#layoutToggle').classList.toggle('is-max', max);
-  $('#layoutLabel').textContent = max ? 'Najväčší' : 'Pôvodný';
+  $('#layoutToggle').setAttribute('aria-pressed', String(max));
+  $('#layoutToggle').title = max
+    ? 'Najväčší text – zapnutý (ťuknutím späť na pôvodné rozloženie)'
+    : 'Najväčší text – vypnutý (ťuknutím zapneš)';
 }
 
 function renderLive() {
