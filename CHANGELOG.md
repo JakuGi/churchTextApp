@@ -15,6 +15,8 @@ overená.
 - V premietaní je pod číslom slohy (vedľa malej obrazovky) malým písmom
   **veľkosť písma** použitého v slohe – v % výšky plochy s textom, teda
   v tej istej jednotke ako *Najmenšie / Najväčšie písmo* v nastaveniach.
+- Texty v hlavičke sú ešte väčšie (22 px). Na užšom tablete (do 1100 px
+  šírky) 20 px, na výšku 19 px, aby sa hlavička zmestila.
 
 ## a0.1.19
 
