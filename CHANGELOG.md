@@ -33,6 +33,9 @@ overená.
   riadku alebo za čiarkou.
 - Keď je vypnutý názov piesne alebo číslo slohy, ich prázdne miesto využije
   text.
+- *Nastavenia → Najväčšie písmo* sa dá stiahnuť až na **10 %** (predtým
+  najmenej 20 %). Keď ho stiahneš pod najmenšie písmo, najmenšie sa
+  posunie s ním.
 
 **Knižnica**
 

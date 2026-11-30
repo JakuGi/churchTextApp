@@ -2178,9 +2178,13 @@ function bindEvents() {
     updateSettings({ fontMin: value });
     renderFontLimits();
   };
+  // Najväčšie písmo ide až po 10 %; keď ho organista stiahne pod najmenšie,
+  // najmenšie sa posunie s ním (inak by sa posuvník zasekol na fontMin + 3).
   $('#fontMax').oninput = (event) => {
-    const value = Math.max(Number(event.target.value), state.settings.fontMin + 3);
-    updateSettings({ fontMax: value });
+    const value = Number(event.target.value);
+    const patch = { fontMax: value };
+    if (value < state.settings.fontMin + 3) patch.fontMin = Math.max(4, value - 3);
+    updateSettings(patch);
     renderFontLimits();
   };
   $('#headerMode').onchange = (event) => updateSettings({ header: event.target.value });
