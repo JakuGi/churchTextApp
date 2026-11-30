@@ -184,7 +184,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   premietania), `#displayStatus` (len natívne, ikonka `.dispstat.is-on/is-off`,
   ťuknutie = `openDisplaySettings`), ⚙ nastavenia (`.iconbtn[data-goto=settings]`)
   a úplne vpravo `.statusbar` (čas veľký, batéria pod ním). Záložky majú
-  ikonky `svg.tab__icon` (od a0.1.16, písmo 17 px); pod 900 px šírky sa
+  ikonky `svg.tab__icon` (od a0.1.16; písmo 19 px od a0.1.18); pod 900 px šírky sa
   skryje text „Číslo piesne“, pod 700 px sa zmenšia odstupy – natívna
   hlavička sa tak zmestí aj do 600 px (tablet na výšku). Štart:
   `showStartView()` – Premietanie, ale s prázdnym setom Knižnica (od
