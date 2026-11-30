@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.18`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.19`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -241,7 +241,15 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   (`Settings.canDrawOverlays`), `MainActivity.onStart` spustí službu v
   popredí (`specialUse`, notifikácia s „Ukončiť“), ktorá má vlastný
   `PresentationController(overlay = true)` – okno dostane typ
-  `TYPE_APPLICATION_OVERLAY`. Stav ide cez `publishState` do oboch
+  `TYPE_APPLICATION_OVERLAY`. **Od a0.1.19 to nie je `Presentation`**, ale
+  `OverlayScreen` (WebView cez `WindowManager.addView` s
+  `createDisplayContext(display).createWindowContext(TYPE_APPLICATION_OVERLAY)`):
+  `Presentation` si v Androide 11+ vytvorí window context typu prezentácia
+  a `setType(OVERLAY)` potom pri `show()` hodí „Window type mismatch“ –
+  appka padala hneď po pripojení TV (a0.1.13–a0.1.18). Spoločný WebView je
+  `TvWebView`, rozhranie `TvScreen`. Každá chyba pri otváraní okna sa
+  zachytí; zo služby potom `PresentationService.fail()` → `failed = true`,
+  služba skončí a premieta aktivita (`onFailure`). Stav ide cez `publishState` do oboch
   (`PresentationService.lastState`/`instance`). Služba končí pri „Ukončiť“,
   `onTaskRemoved` a pri `finish()` aktivity. Bez povolenia ide všetko po
   starom (kontrolér aktivity). JS: `canPresentInBackground`,

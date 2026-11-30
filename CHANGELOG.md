@@ -10,7 +10,24 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.19
+
+**Oprava: aplikácia padala, keď sa pripojil televízor**
+
+- Ak mala aplikácia povolené *Zobrazovať cez iné aplikácie* (premietanie
+  na pozadí), spadla hneď, ako sa pripojil televízor alebo zaplo
+  zdieľanie obrazovky. Okno na televízore sa teraz v tomto prípade otvára
+  iným spôsobom, ktorý Android 11 a novší prijme.
+- Poistka: keď sa okno na televízore z akéhokoľvek dôvodu nedá otvoriť,
+  aplikácia už nespadne. Premietanie na pozadí sa vtedy vypne a okno
+  otvorí obrazovka aplikácie (ako bez povolenia).
+
 ## a0.1.18
+
+**Známe chyby (opravené vo verzii a0.1.19)**
+
+- S povolením *Zobrazovať cez iné aplikácie* aplikácia spadla, keď sa
+  pripojil televízor alebo zapol zdieľanie obrazovky (chyba od a0.1.13).
 
 - Prepínač **Najväčší text** sa presunul z premietania do hlavičky vedľa
   *Čísla piesne*. Je to len ikonka – malé A vzadu, veľké A vpredu; keď je
