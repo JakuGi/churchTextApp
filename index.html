@@ -57,7 +57,6 @@
           ⬇ Načítať piesne z tabletu
         </button>
         <button class="btn btn--block only-native" id="reloadSongsFolder" hidden>↻ Znovu načítať priečinok</button>
-        <p class="hint only-native" id="songsFolderHint"></p>
         <button class="btn btn--block" id="pickFolder">Načítať priečinok</button>
         <button class="btn btn--block" id="pickFiles">Načítať súbory</button>
         <p class="hint" id="importInfo">Podporované: .xml (vlastný formát, OpenSong, OpenLyrics/OpenLP).</p>
@@ -68,8 +67,10 @@
 
     <div class="content">
       <div class="searchbar">
-        <input class="input input--search" id="searchInput" type="search" inputmode="search"
-               placeholder="Hľadaj podľa názvu alebo čísla (napr. 342, JKS 342, LS 12)" autocomplete="off">
+        <input class="input input--search" id="searchInput" type="search" inputmode="numeric"
+               placeholder="Hľadaj podľa čísla alebo názvu (napr. 342, JKS 342, LS 12)" autocomplete="off">
+        <button class="btn kbdtoggle" id="searchKbd" type="button"
+                title="Prepnúť klávesnicu: číselná / plná">ABC</button>
         <button class="btn" id="searchClear">Vymazať</button>
         <span class="hint" id="songCount"></span>
       </div>
@@ -109,6 +110,10 @@
               <span class="songbar__number" id="liveNumber"></span>
               <span class="songbar__name" id="liveTitle">Bez piesne</span>
             </div>
+            <button class="btn layoutbtn" id="layoutToggle" type="button"
+                    title="Rozloženie textu na obrazovke: pôvodné / čo najväčší text">
+              <span class="layoutbtn__icon" aria-hidden="true">A</span><span id="layoutLabel">Pôvodný</span>
+            </button>
             <button class="iconbtn" id="liveEdit" title="Upraviť text piesne" aria-label="Upraviť pieseň">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
@@ -230,7 +235,7 @@
           <input type="range" id="fontMin" min="4" max="30" step="1">
         </label>
         <label>Najväčšie písmo <span class="value" id="fontMaxValue"></span>
-          <input type="range" id="fontMax" min="20" max="70" step="1">
+          <input type="range" id="fontMax" min="10" max="70" step="1">
         </label>
         <p class="hint">
           Text sa vždy zväčší tak, aby zaplnil čo najviac obrazovky. Riadkovanie zo súboru

@@ -183,10 +183,15 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 
 .searchbar { display: flex; gap: 10px; align-items: center; }
 .searchbar .input { flex: 1; }
+/* Prepínač klávesnice pri vyhľadávaní: 123 (číselná, predvolená) / ABC (plná) */
+.kbdtoggle { min-width: 72px; font-weight: 800; letter-spacing: .04em; }
 .hint { color: var(--muted); font-size: 14px; margin: 0; line-height: 1.5; }
 .section-title { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-top: 10px; }
 
 .list { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+/* Knižnica: vyhľadávanie stojí na mieste, posúva sa len zoznam piesní */
+.view[data-view="library"] > .content { overflow: hidden; }
+#songList { overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
 
 .song, .setrow, .savedset {
   display: flex; align-items: center; gap: 14px;
@@ -276,6 +281,12 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .songbar__number { color: var(--accent); font-size: 20px; font-weight: 800; white-space: nowrap; }
 .songbar__name { font-size: 20px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .songbar .iconbtn { width: 52px; height: 52px; }
+/* Prepínač rozloženia textu (pôvodné / najväčší text) */
+.layoutbtn { min-height: 52px; padding: 0 12px; gap: 8px; display: inline-flex; align-items: center;
+  font-size: 15px; font-weight: 700; white-space: nowrap; flex: none; }
+.layoutbtn__icon { font-size: 22px; font-weight: 900; line-height: 1; }
+.layoutbtn.is-max { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.layoutbtn.is-max .layoutbtn__icon { font-size: 26px; }
 
 /* Stĺpec so setom vľavo – zbierka a číslo, hraná pieseň zvýraznená */
 .setwrap { flex: 0 0 116px; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -300,8 +311,9 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 }
 .setitem.is-current { background: var(--accent); border-color: var(--accent); }
 .setitem.is-current .setitem__sys, .setitem.is-current .setitem__num { color: var(--accent-ink); }
-.setitem.is-onair { box-shadow: 0 0 0 3px rgba(46,204,113,.55); }
-.setitem.is-done { opacity: .5; }
+/* Premietaná pieseň: zelený okraj vnútri políčka – obrys zvonka stĺpec
+   po stranách orezával a prekrýval sa so susednými políčkami. */
+.setitem.is-onair { border-color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
 /* Presúvanie podržaním prsta: bez výberu textu a systémového menu */
 .setitem { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .setcol.is-sorting { overflow: hidden; }

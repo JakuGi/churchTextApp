@@ -78,6 +78,7 @@ export function displayState({ song, verse, blank, settings, position }) {
     fade: settings.fade,
     uppercase: settings.uppercase,
     lineSpacing: settings.lineSpacing,
+    layout: settings.layout || 'classic',
     ts: Date.now(),
   };
 }

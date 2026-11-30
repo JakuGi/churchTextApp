@@ -34,13 +34,16 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.16`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.17`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
 
 > **Stále pravidlo od používateľa:** každá ďalšia úprava je nová verzia
-> `a0.1.<predchádzajúca+1>`, pokiaľ nepovie inak. A vždy, keď sa opraví chyba,
+> `a0.1.<predchádzajúca+1>`, pokiaľ nepovie inak – **ale len vtedy, keď
+> predchádzajúca verzia už bola vydaná** (zlúčená do `main`). Kým nie je,
+> ďalšie úpravy idú do tej istej, ešte nevydanej verzie (napr. všetko
+> v jednom otvorenom PR = jedna verzia). A vždy, keď sa opraví chyba,
 > doplní sa jej popis do sekcie **predchádzajúcej** verzie v `CHANGELOG.md` ako
 > *Známe chyby (opravené vo verzii …)* – aby bolo pri každej verzii vidieť,
 > čo v nej nefungovalo.
@@ -72,6 +75,7 @@ moduly):
 | `js/bus.js` | prenos stavu medzi ovládaním a obrazovkou (BroadcastChannel + localStorage, SSE) |
 | `js/cast.js` | Google Cast odosielateľ (len webová vetva) |
 | `js/display-core.js` | vykreslenie textu na obrazovke vrátane dopočítania veľkosti písma |
+| `js/textfit.js` | rozloženie „Najväčší text“ – poskladanie riadkov na čo najväčšie písmo |
 | `display.html`, `receiver.html` | premietacia stránka a Chromecast prijímač |
 | `css/app.css` | rozhranie ovládania |
 | `css/screen.css` | vzhľad premietaného textu (zdieľa ho obrazovka aj náhľady) |
@@ -109,7 +113,7 @@ APK sa podpíše vlastným kľúčom. **Bez nich má každé zostavenie iný pod
 a aktualizácia bez odinštalovania nefunguje.** Kľúč sa nikdy nesmie dostať do
 repozitára. (Toto je stále otvorené – tajomstvá zatiaľ nie sú nastavené.)
 
-Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 47
+Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 55
 testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 
 ## 5. Dôležité rozhodnutia a prečo
@@ -183,7 +187,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   ikonky `svg.tab__icon` (od a0.1.16, písmo 17 px); pod 900 px šírky sa
   skryje text „Číslo piesne“, pod 700 px sa zmenšia odstupy – natívna
   hlavička sa tak zmestí aj do 600 px (tablet na výšku). Štart:
-  `setView('live')`. Prepnutie záložky **premietanie nezastaví** –
+  `showStartView()` – Premietanie, ale s prázdnym setom Knižnica (od
+  a0.1.17); volá sa znova po `restoreCurrentSetBackup()`, kým organista
+  sám neprepne záložku (`startViewAuto`). Prepnutie záložky **premietanie nezastaví** –
   `publish()` posiela `blank` len podľa `state.live.blank`; `#liveDot`
   (červená bodka na „Premietanie“) svieti, keď ide text na TV a organista
   je inde (`updatePresentingIndicator`). Okno `liveSetDialog` a tlačidlo
@@ -191,7 +197,10 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `#exitLive`, `#startSet`, `#quickAdd`.
 - **Stĺpec SET v premietaní** (`renderSetColumn`, `.setwrap/.setcol/.setitem`):
   zbierka + číslo (bez čísla zbierka + skrátený názov), hraná `is-current`
-  (oranžová), `is-onair` zelený obrys, odohraté `is-done`. Na výšku je to
+  (oranžová), `is-onair` zelený okraj **vnútri** políčka (`inset` box-shadow
+  – vonkajší obrys `.setcol` s `overflow` po stranách orezával, a0.1.17).
+  Odohraté piesne sa **nestlmujú** (`is-done` zrušené v a0.1.17 na
+  želanie používateľa – všetky piesne vyzerajú rovnako). Na výšku je to
   vodorovný pás.
 - **Set ↔ premietanie** (`syncSetToLive`, volá ho `renderSetList` po každej
   zmene setu): keď premietanie ukazuje set (`state.live.fromSet`) alebo je
@@ -276,6 +285,23 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   súboru sa zachová, ak by zalomenie prinieslo menej než 10 % veľkosti navyše
   alebo ak by bolo písmo pod `fontMin`. Na záver `shrinkToFit` overí, že text
   naozaj nepreteká.
+- **Rozloženie „Najväčší text“** (`js/textfit.js`, od a0.1.17, nastavenie
+  `layout: 'classic' | 'max'`, prepínač `#layoutToggle` v premietaní pri
+  názve piesne). Pôvodné rozloženie (`fit()` vyššie) je nezmenené. V režime
+  `max` `bestLayout()` ide v **dvoch krokoch** (na želanie používateľa:
+  „ak pomôže zlúčiť / preniesť slová, urob to, ak nie, nechaj logické
+  riadky“): 1) veľkosť – slohu rozdelí na slová a pre každý počet riadkov k
+  nájde DP rozdelenie s najkratším najdlhším riadkom; písmo = min(strop
+  `fontMax`, výška / (k × riadkovanie), šírka / najdlhší riadok), najväčšie
+  je cieľ (bez ohľadu na logiku); 2) logika – pri cieli (tolerancia
+  `TOLERANCE` 1,5 %) DP vyberie medzi rozloženiami, ktoré sa zmestia,
+  to s najmenšou cenou (`COST`: zlom na konci pôvodného riadku 0, za
+  interpunkciou 1, uprostred vety 3, spojenie pôvodných riadkov 0,5). Šírky slov
+  meria canvas (`measurer()` v `display-core.js`, rovnaké písmo, pri
+  veľkých písmenách `toLocaleUpperCase`), na záver DOM poistka zmenší písmo,
+  keby text pretiekol. Prázdne `.meta` (vypnutý názov / číslo slohy) sa
+  v tomto režime skryjú (`hidden`), takže ich miesto dostane text. Testy:
+  `tests/textfit.test.js`.
 - **Keď sa zalamuje, tak vyvážene** (`setWrap()` v `display-core.js`):
   v režime `pre-wrap` sa nastaví `text-wrap: balance`, takže dlhý riadok sa
   rozdelí na rovnako dlhé časti a nezostane osamelé slovo („… jeho /
@@ -322,6 +348,11 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   (`startAutoBackup()` už nevolá `setInterval`) – zbytočná odkedy sa
   knižnica zapisuje priamo do priečinka s piesňami pri každej zmene. Záloha
   pri spustení a pred inštaláciou aktualizácie (`autoBackup()`) zostáva.
+- **Vyhľadávanie v Knižnici stojí na mieste** (od a0.1.17): `.content`
+  knižnice má `overflow: hidden` a posúva sa len `#songList`
+  (`overflow-y: auto`). Pole má predvolene `inputmode="numeric"`,
+  `#searchKbd` (ABC/123) prepína na `search` a späť; Android klávesnicu
+  vymení až po `blur()` + `focus()` (od a0.1.17).
 - **Vyhľadávanie v knižnici sa vyprázdňuje** (`clearLibrarySearch()`) pri
   prepnutí zbierky a pri pridaní nájdenej piesne do setu – inak filtrovalo
   knižnicu podľa starého textu aj potom, čo už nebol dôvod.

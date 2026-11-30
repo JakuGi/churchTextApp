@@ -866,6 +866,15 @@ let setBackupReady = false;
 // Počas načítania priečinka s piesňami pri štarte – set je už vtedy
 // obnovený, len niektoré jeho piesne ešte nemusia byť načítané.
 let songsLoading = false;
+/** Kým organista sám neprepne záložku, úvodnú stránku vyberá appka podľa setu. */
+let startViewAuto = true;
+
+/** Úvodná stránka: s pripraveným setom Premietanie, s prázdnym Knižnica. */
+function showStartView() {
+  if (!startViewAuto) return;
+  setView(state.set.items.length ? 'live' : 'library');
+  renderLive();
+}
 
 /**
  * Rozpracovaný set sa priebežne zálohuje medzi uložené sety pod pevným id –
@@ -1393,7 +1402,6 @@ function renderSetColumn() {
     item.className = 'setitem';
     item.classList.toggle('is-current', current);
     item.classList.toggle('is-onair', !screenBlank() && airSong().id === song.id);
-    item.classList.toggle('is-done', index < state.live.songIndex);
     item.title = song.title;
     const sys = document.createElement('span');
     sys.className = 'setitem__sys';
@@ -1520,6 +1528,13 @@ function reorderLiveSongs(order) {
   syncLiveToSet();
 }
 
+/** Prepínač rozloženia textu v premietaní: Pôvodný / Najväčší. */
+function renderLayoutToggle() {
+  const max = state.settings.layout === 'max';
+  $('#layoutToggle').classList.toggle('is-max', max);
+  $('#layoutLabel').textContent = max ? 'Najväčší' : 'Pôvodný';
+}
+
 function renderLive() {
   const song = currentSong();
   const verse = currentVerse();
@@ -1528,6 +1543,7 @@ function renderLive() {
     : 'Set je prázdny – pridaj piesne v Knižnici';
   $('#liveNumber').textContent = song ? songLabel(song) : '';
   $('#liveEdit').disabled = !song;
+  renderLayoutToggle();
   $('#blankBtn').disabled = !song && !state.live.air;
   renderSetColumn();
   $('#prevSong').disabled = state.live.songIndex === 0;
@@ -1579,7 +1595,7 @@ function verseScreensKey(song) {
   const look = [
     state.settings.theme, state.settings.fontScale, state.settings.fontMin, state.settings.fontMax,
     state.settings.header, state.settings.showVerseLabel, state.settings.verseNumberInline,
-    state.settings.uppercase, state.settings.lineSpacing,
+    state.settings.uppercase, state.settings.lineSpacing, state.settings.layout,
   ];
   return JSON.stringify([song.id, song.verses.map((verse) => verse.lines.join('|')), look]);
 }
@@ -1984,6 +2000,7 @@ function bindEvents() {
 
   $$('[data-goto]').forEach((node) => {
     node.onclick = () => {
+      startViewAuto = false;
       if (state.view === 'editor' && editor.isDirty()
         && !confirm('Máš neuložené zmeny v piesni. Naozaj odísť bez uloženia?')) return;
       setView(node.dataset.goto);
@@ -2003,6 +2020,17 @@ function bindEvents() {
   $('#searchInput').oninput = (event) => {
     state.query = event.target.value;
     renderSongList();
+  };
+  // Klávesnica pri vyhľadávaní: predvolene číselná, tlačidlom sa prepne na
+  // plnú a späť. Android zmení klávesnicu až pri novom zameraní poľa.
+  $('#searchKbd').addEventListener('pointerdown', (event) => event.preventDefault());
+  $('#searchKbd').onclick = () => {
+    const input = $('#searchInput');
+    const numeric = input.inputMode !== 'numeric';
+    input.inputMode = numeric ? 'numeric' : 'search';
+    $('#searchKbd').textContent = numeric ? 'ABC' : '123';
+    input.blur();
+    setTimeout(() => input.focus(), 60);
   };
   $('#searchClear').onclick = () => {
     state.query = '';
@@ -2096,6 +2124,10 @@ function bindEvents() {
   };
 
   // živý režim
+  $('#layoutToggle').onclick = () => {
+    updateSettings({ layout: state.settings.layout === 'max' ? 'classic' : 'max' });
+    renderLive();
+  };
   $('#prevVerse').onclick = () => stepVerse(-1);
   $('#nextVerse').onclick = () => stepVerse(1);
   $('#blankBtn').onclick = () => toggleBlank();
@@ -2146,9 +2178,13 @@ function bindEvents() {
     updateSettings({ fontMin: value });
     renderFontLimits();
   };
+  // Najväčšie písmo ide až po 10 %; keď ho organista stiahne pod najmenšie,
+  // najmenšie sa posunie s ním (inak by sa posuvník zasekol na fontMin + 3).
   $('#fontMax').oninput = (event) => {
-    const value = Math.max(Number(event.target.value), state.settings.fontMin + 3);
-    updateSettings({ fontMax: value });
+    const value = Number(event.target.value);
+    const patch = { fontMax: value };
+    if (value < state.settings.fontMin + 3) patch.fontMin = Math.max(4, value - 3);
+    updateSettings(patch);
     renderFontLimits();
   };
   $('#headerMode').onchange = (event) => updateSettings({ header: event.target.value });
@@ -2453,9 +2489,9 @@ async function syncSongsToFolder(present) {
 
 /** Vysvetlivka, kam sa dajú nahrať piesne z počítača. */
 function renderSongsFolderHint() {
-  const hint = $('#songsFolderHint');
-  if (!hint || !isNative) return;
-  const path = call('songsFolder') || 'Stiahnuté/Organista/piesne';
+  if (!isNative) return;
+  // Vysvetľujúci text nad tlačidlami bol na želanie odstránený (a0.1.17) –
+  // ostáva len prepínanie medzi veľkým a malým tlačidlom.
   // Keď je priečinok potvrdený, číta sa sám pri každom spustení a veľké
   // tlačidlo netreba – zostane len malé na opätovné načítanie.
   const known = !!call('hasSongsFolder');
@@ -2463,15 +2499,6 @@ function renderSongsFolderHint() {
   const again = $('#reloadSongsFolder');
   if (big) big.hidden = known;
   if (again) again.hidden = !known;
-  hint.innerHTML = known
-    ? `Piesne sa načítavajú pri každom spustení z priečinka <strong>${path}</strong>. `
-      + 'Súbory .xml doň skopíruj z počítača cez USB kábel; podpriečinky sa stanú zbierkami. '
-      + 'Nové piesne z aplikácie sa doň ukladajú samy. Ak si niečo pridal počas behu '
-      + 'aplikácie, načítaj priečinok znovu tlačidlom vyššie.'
-    : `Piesne z počítača skopíruj cez USB kábel do priečinka <strong>${path}</strong> `
-      + '(v počítači: Tablet → Interná pamäť → Download → Organista → piesne) a potom '
-      + 'ťukni na tlačidlo vyššie. Android sa raz spýta, či môže priečinok čítať – '
-      + 'potvrď <strong>Použiť tento priečinok</strong>. Podpriečinky sa stanú zbierkami.';
 }
 
 /** Natívna časť najprv povie, koľko súborov v priečinku našla. */
@@ -2626,9 +2653,8 @@ async function main() {
     await net.probe();
   }
   await reloadLibrary();
-  // Hlavná stránka je premietanie (set sa doň načíta, hneď ako je k dispozícii).
-  setView('live');
-  renderLive();
+  // Hlavná stránka je premietanie; keď je set prázdny, appka začne v Knižnici.
+  showStartView();
   publish();
   startStatusBar();
 
@@ -2637,6 +2663,9 @@ async function main() {
   songsLoading = isNative && !!call('hasSongsFolder');
   await loadSetsFolderAtStart();
   restoreCurrentSetBackup();
+  // Rozpracovaný set sa práve mohol obnoviť – úvodná stránka podľa neho.
+  showStartView();
+  startViewAuto = false;
   // Priečinok s piesňami je úložisko – načíta sa pri každom spustení.
   try {
     await loadSongsFolderAtStart();

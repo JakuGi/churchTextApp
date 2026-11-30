@@ -10,6 +10,43 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.17
+
+**Štart a stĺpec SET**
+
+- Keď je set pri spustení aplikácie prázdny, aplikácia sa otvorí
+  v **Knižnici** (s pripraveným alebo obnoveným setom ostáva Premietanie).
+- Zelený okraj premietanej piesne v stĺpci SET je teraz vnútri políčka –
+  nepresahuje do strán a neprekrýva susedné piesne.
+- Piesne v stĺpci SET nad vybranou piesňou už nie sú stlmené – všetky sa
+  zobrazujú rovnako. Odlíši sa len vybraná (oranžová) a premietaná
+  (zelený okraj).
+
+**Najväčší text (skúšobné rozloženie)**
+
+- V premietaní pri názve piesne pribudol prepínač **A Pôvodný / Najväčší**.
+  Pôvodné rozloženie zostáva bez zmeny.
+- *Najväčší* poskladá riadky slohy nanovo tak, aby bolo písmo čo najväčšie
+  (so stropom z nastavení – najväčšie písmo). Keď pomôže spojiť riadky
+  alebo preniesť slová z dlhého riadku do ďalšieho, urobí to; keď to písmo
+  nezväčší, nechá pôvodné riadky. Zlomy radšej robí na konci pôvodného
+  riadku alebo za čiarkou.
+- Keď je vypnutý názov piesne alebo číslo slohy, ich prázdne miesto využije
+  text.
+- *Nastavenia → Najväčšie písmo* sa dá stiahnuť až na **10 %** (predtým
+  najmenej 20 %). Keď ho stiahneš pod najmenšie písmo, najmenšie sa
+  posunie s ním.
+
+**Knižnica**
+
+- Vyhľadávacie pole zostáva stále na svojom mieste hore – posúva sa len
+  zoznam piesní pod ním.
+- Vyhľadávanie otvára predvolene **číselnú klávesnicu**. Tlačidlo **ABC**
+  vedľa poľa ju prepne na plnú (tlačidlo sa zmení na **123** a vráti
+  číselnú).
+- V ľavom stĺpci zmizol vysvetľujúci text o priečinku s piesňami nad
+  tlačidlom *Načítať priečinok*.
+
 ## a0.1.16
 
 **Hlavička**
@@ -19,6 +56,12 @@ overená.
 - Texty v hlavičke sú o 1 px väčšie (tlačidlá 17 px, čas 23 px).
 - Na užšej obrazovke (tablet na výšku) sa pri „Číslo piesne“ ukazuje len
   ikonka 123, aby sa hlavička zmestila.
+
+**Známe chyby (opravené vo verzii a0.1.17)**
+
+- Zelený obrys premietanej piesne v stĺpci SET (od a0.1.12) bol nakreslený
+  mimo políčka – stĺpec ho po stranách orezával a prekrýval sa so susednými
+  vecami.
 
 ## a0.1.15
 
