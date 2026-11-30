@@ -21,7 +21,9 @@ const state = {
   activeFolder: null,
   query: '',
   set: { id: null, name: 'Nový set', items: [] },   // items = id piesní
-  live: { songs: [], songIndex: 0, verseIndex: 0, blank: false },
+  // air = čo je práve na televízore ({ song, verseIndex } alebo null). Mení sa
+  // len ťuknutím na slohu (onAir) – výber inej piesne ho nezmení.
+  live: { songs: [], songIndex: 0, verseIndex: 0, blank: false, air: null },
   settings: loadSettings(),
   display: { connected: false, name: '' },
   view: 'library',
@@ -115,7 +117,7 @@ function setView(view) {
 
 /** Červená bodka na „Premietanie“, keď text ide na TV a organista je inde. */
 function updatePresentingIndicator() {
-  const active = state.view !== 'live' && !state.live.blank && state.live.songs.length > 0;
+  const active = state.view !== 'live' && !screenBlank();
   $('#liveDot').hidden = !active;
 }
 
@@ -1080,8 +1082,10 @@ function syncSetToLive() {
   state.live.songs = songs;
   state.live.fromSet = true;
   if (wasEmpty) {
-    // Nový set sa začína čiernou obrazovkou – text sa objaví, až keď chce organista.
-    state.live.blank = true;
+    // Nový set sa začína čiernou obrazovkou – text sa objaví, až keď chce
+    // organista. Ak na TV ešte svieti sloha (set sa vyprázdnil a znovu
+    // naplnil), zostáva, kým sa neťukne na inú.
+    if (!state.live.air) state.live.blank = true;
     index = 0;
   }
   if (index < 0) {
@@ -1230,6 +1234,8 @@ function startLive(ids, index = 0) {
     verseIndex: 0,
     // Premietanie začína čierno, aby sa text objavil až keď organista chce.
     blank: state.settings.blankOnStart,
+    // Na TV zostáva doterajšia sloha, kým sa neťukne na novú.
+    air: state.live.air,
     // Spustené z pripraveného setu (nie jedna pieseň z náhľadu) – zmeny
     // počas premietania sa potom prenášajú aj do setu (syncLiveToSet).
     fromSet: ids === state.set.items,
@@ -1255,16 +1261,50 @@ function syncLiveToSet(added) {
   renderSongList();
 }
 
+/**
+ * Na televízor ide vybraná sloha. Toto je jediné miesto, kde sa mení to, čo
+ * sa premieta – prepnutie piesne (set, číslo piesne, šípky piesní, úpravy
+ * setu) mení len výber a na TV zostáva doterajšia sloha.
+ */
+function putOnAir() {
+  const song = currentSong();
+  state.live.air = song ? { song, verseIndex: state.live.verseIndex } : null;
+}
+
+/** Je vybraná sloha tá, ktorá je práve na televízore? */
+function isOnAir(songId, verseIndex) {
+  const air = state.live.air;
+  return !!air && air.song.id === songId && air.verseIndex === verseIndex;
+}
+
+/** Ide na TV práve čierna obrazovka? (aj keď ešte nebola premietnutá žiadna sloha) */
+function screenBlank() {
+  return state.live.blank || !airSong();
+}
+
+/** Premietaná pieseň – po úprave v editore jej aktuálna podoba z premietania. */
+function airSong() {
+  const air = state.live.air;
+  if (!air) return null;
+  return state.live.songs.find((song) => song.id === air.song.id) || air.song;
+}
+
 function selectVerse(index) {
   const song = currentSong();
   if (!song) return;
   state.live.verseIndex = Math.max(0, Math.min(index, song.verses.length - 1));
+  putOnAir();
   renderLive();
 }
 
 function stepVerse(delta) {
   const song = currentSong();
   if (!song) return;
+  // Vybraná pieseň ešte nie je na TV – „Ďalšia sloha“ premietne najprv vybranú.
+  if (delta > 0 && !(state.live.air && state.live.air.song.id === song.id)) {
+    selectVerse(state.live.verseIndex);
+    return;
+  }
   const next = state.live.verseIndex + delta;
   if (next < 0) {
     if (state.live.songIndex > 0) {
@@ -1279,6 +1319,7 @@ function stepVerse(delta) {
   } else {
     state.live.verseIndex = next;
   }
+  putOnAir();
   renderLive();
 }
 
@@ -1292,7 +1333,9 @@ function stepSong(delta) {
 
 /** Čierna obrazovka – výber slohy zostáva nezmenený. */
 function toggleBlank(force) {
-  state.live.blank = force === undefined ? !state.live.blank : !!force;
+  state.live.blank = force === undefined ? !screenBlank() : !!force;
+  // Prvé „Zobraziť text“ (na TV ešte nič nebolo) premietne vybranú slohu.
+  if (!state.live.blank && !state.live.air) putOnAir();
   renderLive();
 }
 
@@ -1349,7 +1392,7 @@ function renderSetColumn() {
     const current = index === state.live.songIndex;
     item.className = 'setitem';
     item.classList.toggle('is-current', current);
-    item.classList.toggle('is-onair', current && !state.live.blank);
+    item.classList.toggle('is-onair', !screenBlank() && airSong().id === song.id);
     item.classList.toggle('is-done', index < state.live.songIndex);
     item.title = song.title;
     const sys = document.createElement('span');
@@ -1364,8 +1407,12 @@ function renderSetColumn() {
       num.textContent = song.title;
       num.classList.add('setitem__num--text');
     }
+    item.dataset.id = song.id;
     item.append(sys, num);
+    item.addEventListener('pointerdown', (event) => startSetColumnDrag(event, item));
+    item.addEventListener('contextmenu', (event) => event.preventDefault());
     item.onclick = () => {
+      if (setColumnDrag.justDropped) return;
       if (index === state.live.songIndex) return;
       state.live.songIndex = index;
       state.live.verseIndex = 0;
@@ -1377,6 +1424,102 @@ function renderSetColumn() {
   if (current && state.view === 'live') current.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
+/**
+ * Presúvanie piesní v stĺpci SET prstom. Stĺpec sa normálne posúva a ťuknutie
+ * preskočí na pieseň, preto sa ťahanie zapne až podržaním prsta (~0,35 s).
+ * Na šírku sa ťahá zvisle, na výšku (vodorovný pás) vodorovne. Hraná pieseň
+ * zostane vybraná; keď premietanie ukazuje set, nové poradie sa zapíše aj
+ * do setu (syncLiveToSet).
+ */
+const setColumnDrag = { justDropped: false };
+
+function startSetColumnDrag(event, item) {
+  if (event.button > 0) return;
+  const box = $('#setCol');
+  const horizontal = getComputedStyle(box).flexDirection === 'row';
+  const pos = (e) => (horizontal ? e.clientX : e.clientY);
+  const startX = event.clientX;
+  const startY = event.clientY;
+  const pointerId = event.pointerId;
+  let dragging = false;
+  let offset = 0;
+  let start = 0;
+
+  const blockScroll = (touchEvent) => { if (dragging) touchEvent.preventDefault(); };
+  const timer = setTimeout(() => {
+    dragging = true;
+    start = lastPos;
+    item.classList.add('is-dragging');
+    box.classList.add('is-sorting');
+    if (navigator.vibrate) navigator.vibrate(15);
+  }, 350);
+  let lastPos = pos(event);
+
+  const move = (moveEvent) => {
+    if (moveEvent.pointerId !== pointerId) return;
+    lastPos = pos(moveEvent);
+    if (!dragging) {
+      // Prst sa pohol skôr, než ťahanie začalo – je to posúvanie stĺpca.
+      if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 10) finish(false);
+      return;
+    }
+    moveEvent.preventDefault();
+    const others = [...box.children].filter((other) => other !== item);
+    const before = others.find((other) => {
+      const rect = other.getBoundingClientRect();
+      return horizontal ? lastPos < rect.left + rect.width / 2 : lastPos < rect.top + rect.height / 2;
+    }) || null;
+    if (item.nextElementSibling !== before) {
+      const old = horizontal ? item.offsetLeft : item.offsetTop;
+      box.insertBefore(item, before);
+      offset += (horizontal ? item.offsetLeft : item.offsetTop) - old;
+    }
+    const shift = lastPos - start - offset;
+    item.style.transform = horizontal ? `translateX(${shift}px)` : `translateY(${shift}px)`;
+  };
+
+  const finish = (commit) => {
+    clearTimeout(timer);
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', cancel);
+    item.removeEventListener('touchmove', blockScroll);
+    if (!dragging) return;
+    dragging = false;
+    item.classList.remove('is-dragging');
+    box.classList.remove('is-sorting');
+    item.style.transform = '';
+    // Klik, ktorý príde hneď po pustení, nemá preskočiť na pieseň.
+    setColumnDrag.justDropped = true;
+    setTimeout(() => { setColumnDrag.justDropped = false; }, 50);
+    const order = [...box.children].map((child) => child.dataset.id);
+    if (commit) reorderLiveSongs(order);
+    else renderSetColumn();
+  };
+  const up = (upEvent) => { if (upEvent.pointerId === pointerId) finish(true); };
+  const cancel = (cancelEvent) => { if (cancelEvent.pointerId === pointerId) finish(false); };
+
+  item.addEventListener('touchmove', blockScroll, { passive: false });
+  window.addEventListener('pointermove', move, { passive: false });
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', cancel);
+}
+
+/** Nové poradie piesní v premietaní (podľa id); hraná pieseň zostane vybraná. */
+function reorderLiveSongs(order) {
+  const songs = state.live.songs;
+  if (order.join('|') === songs.map((song) => song.id).join('|')) {
+    renderSetColumn();
+    return;
+  }
+  const current = currentSong();
+  const byId = new Map(songs.map((song) => [song.id, song]));
+  state.live.songs = order.map((id) => byId.get(id)).filter(Boolean);
+  if (current) state.live.songIndex = Math.max(0, state.live.songs.indexOf(current));
+  renderLive();
+  syncLiveToSet();
+}
+
 function renderLive() {
   const song = currentSong();
   const verse = currentVerse();
@@ -1385,7 +1528,7 @@ function renderLive() {
     : 'Set je prázdny – pridaj piesne v Knižnici';
   $('#liveNumber').textContent = song ? songLabel(song) : '';
   $('#liveEdit').disabled = !song;
-  $('#blankBtn').disabled = !song;
+  $('#blankBtn').disabled = !song && !state.live.air;
   renderSetColumn();
   $('#prevSong').disabled = state.live.songIndex === 0;
   $('#nextSong').disabled = state.live.songIndex >= state.live.songs.length - 1;
@@ -1395,9 +1538,10 @@ function renderLive() {
     ? state.live.songs[state.live.songIndex + 1].title : '';
 
   const blankButton = $('#blankBtn');
-  blankButton.classList.toggle('is-on', state.live.blank);
-  blankButton.querySelector('.bigbtn__icon').textContent = state.live.blank ? '▶' : '◼';
-  blankButton.querySelector('.bigbtn__label').textContent = state.live.blank ? 'ZOBRAZIŤ TEXT' : 'ZASTAVIŤ';
+  const blank = screenBlank();
+  blankButton.classList.toggle('is-on', blank);
+  blankButton.querySelector('.bigbtn__icon').textContent = blank ? '▶' : '◼';
+  blankButton.querySelector('.bigbtn__label').textContent = blank ? 'ZOBRAZIŤ TEXT' : 'ZASTAVIŤ';
 
   const grid = $('#verseGrid');
   grid.innerHTML = '';
@@ -1405,7 +1549,8 @@ function renderLive() {
     song.verses.forEach((item, index) => {
       const button = document.createElement('button');
       button.className = `versebtn versebtn--${item.type}`;
-      button.classList.toggle('is-active', index === state.live.verseIndex);
+      // Zvýraznená je sloha, ktorá je na TV – v inej piesni nie je zvýraznené nič.
+      button.classList.toggle('is-active', isOnAir(song.id, index));
       const short = item.type === 'chorus' ? 'R' : item.label;
       button.innerHTML = `<span class="versebtn__num">${short}</span>
         <span class="versebtn__hint">${(item.lines[0] || '').slice(0, 28)}</span>`;
@@ -1484,15 +1629,16 @@ function renderVerseScreens() {
  * keď si ho organista medzitým sám posunul.
  */
 function updateVerseScreens() {
-  const live = state.view === 'live' && !state.live.blank;
+  const live = state.view === 'live' && !screenBlank();
+  const song = currentSong();
   const box = $('#verseScreens');
   const target = `${verseScreens.key}#${state.live.verseIndex}`;
   const scroll = target !== verseScreens.scrolledTo && state.view === 'live';
   const sameSong = verseScreens.scrolledTo && verseScreens.scrolledTo.startsWith(`${verseScreens.key}#`);
   verseScreens.items.forEach((item, index) => {
     const selected = index === state.live.verseIndex;
-    item.classList.toggle('is-selected', selected);
-    item.classList.toggle('is-live', selected && live);
+    item.classList.toggle('is-selected', !!song && isOnAir(song.id, index));
+    item.classList.toggle('is-live', live && !!song && isOnAir(song.id, index));
     if (selected && scroll && box) {
       const top = box.scrollTop + item.getBoundingClientRect().top - box.getBoundingClientRect().top;
       box.scrollTo({ top, behavior: sameSong ? 'smooth' : 'auto' });
@@ -1504,12 +1650,16 @@ function updateVerseScreens() {
 // ------------------------------------------------------------- publikovanie
 
 function publish() {
+  // Na TV ide premietaná sloha (state.live.air), nie vybraná pieseň.
+  const song = airSong();
+  const verse = song ? song.verses[Math.min(state.live.air.verseIndex, song.verses.length - 1)] || null : null;
+  const index = song ? state.live.songs.findIndex((item) => item.id === song.id) : -1;
   const payload = displayState({
-    song: currentSong(),
-    verse: currentVerse(),
-    blank: state.live.blank || !state.live.songs.length,
+    song,
+    verse,
+    blank: screenBlank() || !verse,
     settings: state.settings,
-    position: state.live.songs.length > 1 ? `${state.live.songIndex + 1}/${state.live.songs.length}` : '',
+    position: index >= 0 && state.live.songs.length > 1 ? `${index + 1}/${state.live.songs.length}` : '',
   });
   // V aplikácii pre Android chodí stav na druhú obrazovku natívne; miestny
   // prenos cez localStorage by ten istý stav doručil ešte raz a s oneskorením.

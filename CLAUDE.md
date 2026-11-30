@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.13`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.16`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -179,7 +179,10 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `is-active`), vpravo `#jumpToggle` (123 Číslo piesne – `disabled` mimo
   premietania), `#displayStatus` (len natívne, ikonka `.dispstat.is-on/is-off`,
   ťuknutie = `openDisplaySettings`), ⚙ nastavenia (`.iconbtn[data-goto=settings]`)
-  a úplne vpravo `.statusbar` (čas veľký, batéria pod ním). Štart:
+  a úplne vpravo `.statusbar` (čas veľký, batéria pod ním). Záložky majú
+  ikonky `svg.tab__icon` (od a0.1.16, písmo 17 px); pod 900 px šírky sa
+  skryje text „Číslo piesne“, pod 700 px sa zmenšia odstupy – natívna
+  hlavička sa tak zmestí aj do 600 px (tablet na výšku). Štart:
   `setView('live')`. Prepnutie záložky **premietanie nezastaví** –
   `publish()` posiela `blank` len podľa `state.live.blank`; `#liveDot`
   (červená bodka na „Premietanie“) svieti, keď ide text na TV a organista
@@ -200,6 +203,24 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **Presúvanie v sete prstom** (`startSetDrag`): úchyt `.draghandle`
   (`touch-action: none`), presúva sa priamo DOM uzol (prekreslenie by
   prerušilo ťahanie), listenery na `window`, poradie sa zapíše po pustení.
+- **Presúvanie v stĺpci SET v premietaní** (`startSetColumnDrag`, od a0.1.14):
+  stĺpec nemá úchyt, aby sa dal posúvať a ťukať – ťahanie sa zapne až
+  **podržaním ~350 ms** (pohyb > 10 px predtým = posúvanie). Počas ťahania
+  `touchmove` s `preventDefault` (nepasívny) zabráni posúvaniu stĺpca,
+  `setColumnDrag.justDropped` zahodí klik po pustení. Na výšku (`.setcol`
+  má `flex-direction: row`) sa ťahá vodorovne. `reorderLiveSongs` prestaví
+  `state.live.songs` podľa id, hraná pieseň ostane, potom `syncLiveToSet`.
+- **Premietaná sloha je oddelená od výberu** (od a0.1.15): `state.live.air`
+  (`{ song, verseIndex }` alebo `null`) je to, čo ide na TV; `songIndex` /
+  `verseIndex` je len výber. `air` mení iba `putOnAir()` – volá ho
+  `selectVerse` (náhľad, číselné tlačidlo, klávesy čísel), `stepVerse`
+  a prvé „Zobraziť text“ (`toggleBlank`, keď `air` je ešte `null`).
+  Prepnutie piesne, číslo piesne, zmena / vyprázdnenie setu ani zmazanie
+  premietanej piesne `air` nemenia (drží si objekt piesne; `airSong()`
+  vezme novšiu podobu z `state.live.songs` podľa id, napr. po úprave).
+  `publish()` posiela `airSong()`, `screenBlank()` = `blank || !air`.
+  Zvýraznenie slohy (`is-active`, `is-selected`, `is-live`) = `isOnAir`.
+  „Ďalšia sloha“ v piesni, ktorá nie je na TV, premietne vybranú (prvú).
 - **Šírka stĺpca s náhľadmi bez JS:** `.live__body` je `container-type: size`
   a `.live__left` má šírku `52px + 4px + ((100cqh - 8px)/2 - 12px)*16/9 + 14px`
   (max 62cqw) – box je presne taký široký ako obrazovka 16:9 v riadku
