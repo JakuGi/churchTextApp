@@ -2013,6 +2013,17 @@ function bindEvents() {
     state.query = event.target.value;
     renderSongList();
   };
+  // Klávesnica pri vyhľadávaní: predvolene číselná, tlačidlom sa prepne na
+  // plnú a späť. Android zmení klávesnicu až pri novom zameraní poľa.
+  $('#searchKbd').addEventListener('pointerdown', (event) => event.preventDefault());
+  $('#searchKbd').onclick = () => {
+    const input = $('#searchInput');
+    const numeric = input.inputMode !== 'numeric';
+    input.inputMode = numeric ? 'numeric' : 'search';
+    $('#searchKbd').textContent = numeric ? 'ABC' : '123';
+    input.blur();
+    setTimeout(() => input.focus(), 60);
+  };
   $('#searchClear').onclick = () => {
     state.query = '';
     $('#searchInput').value = '';

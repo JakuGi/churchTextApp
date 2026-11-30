@@ -67,8 +67,10 @@
 
     <div class="content">
       <div class="searchbar">
-        <input class="input input--search" id="searchInput" type="search" inputmode="search"
-               placeholder="Hľadaj podľa názvu alebo čísla (napr. 342, JKS 342, LS 12)" autocomplete="off">
+        <input class="input input--search" id="searchInput" type="search" inputmode="numeric"
+               placeholder="Hľadaj podľa čísla alebo názvu (napr. 342, JKS 342, LS 12)" autocomplete="off">
+        <button class="btn kbdtoggle" id="searchKbd" type="button"
+                title="Prepnúť klávesnicu: číselná / plná">ABC</button>
         <button class="btn" id="searchClear">Vymazať</button>
         <span class="hint" id="songCount"></span>
       </div>

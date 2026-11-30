@@ -183,6 +183,8 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 
 .searchbar { display: flex; gap: 10px; align-items: center; }
 .searchbar .input { flex: 1; }
+/* Prepínač klávesnice pri vyhľadávaní: 123 (číselná, predvolená) / ABC (plná) */
+.kbdtoggle { min-width: 72px; font-weight: 800; letter-spacing: .04em; }
 .hint { color: var(--muted); font-size: 14px; margin: 0; line-height: 1.5; }
 .section-title { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-top: 10px; }
 
