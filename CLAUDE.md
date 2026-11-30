@@ -177,7 +177,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   containment by ho inak zrazil na nulu.
   Pod číslom slohy je `.vscreen__size` – veľkosť písma v % výšky plochy
   s textom (od a0.1.20; `createDisplay(root, { onFit })` ju ohlási po
-  každom prepočte, `formatPercent` s desatinnou čiarkou).
+  každom prepočte, `formatPercent` s desatinnou čiarkou) a pod ňou
+  `.vscreen__px` – px prepočítané na TV 1920 × 1080 (od a0.1.21; % je z
+  plochy s textom, pri zapnutom názve vyjde vyššie, hoci písmo je menšie).
   Z premietania sa dá pieseň rovno upraviť (ceruzka `#liveEdit`,
   `editCurrentSong`, návrat cez `editorReturn`).
 - **Premietanie je hlavná stránka a hlavička je jednotná** (od a0.1.12,

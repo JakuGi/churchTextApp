@@ -1633,15 +1633,18 @@ function renderVerseScreens() {
     const label = verse.type === 'chorus' ? 'R' : verse.label;
     const name = VERSE_TYPES[verse.type] ? VERSE_TYPES[verse.type].label : 'Sloha';
     item.setAttribute('aria-label', `${name} ${verse.label}`);
-    item.innerHTML = `<div class="vscreen__label">${label}<span class="vscreen__size"></span></div>
+    item.innerHTML = `<div class="vscreen__label">${label}<span class="vscreen__size"></span><span class="vscreen__size vscreen__px"></span></div>
       <div class="vscreen__frame"><div class="vscreen__screen"></div></div>`;
     // Pod číslom slohy veľkosť použitého písma – v % výšky plochy s textom,
     // rovnako ako „Najmenšie / Najväčšie písmo“ v nastaveniach.
     const sizeBox = item.querySelector('.vscreen__size');
+    const pxBox = item.querySelector('.vscreen__px');
     const display = createDisplay(item.querySelector('.vscreen__screen'), {
-      onFit: (percent) => {
+      onFit: (percent, px1080) => {
         sizeBox.textContent = percent == null ? '' : `${formatPercent(percent)} %`;
         sizeBox.title = 'Veľkosť písma v % výšky plochy s textom';
+        pxBox.textContent = px1080 == null ? '' : `${px1080} px`;
+        pxBox.title = 'Veľkosť písma v pixeloch na televízore 1920 × 1080';
       },
     });
     display.render(displayState({
