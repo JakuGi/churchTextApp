@@ -1,5 +1,7 @@
 // Vykreslenie textu na premietaciu plochu (okno na TV aj Chromecast prijímač).
 
+import { bestLayout } from './textfit.js';
+
 /** Koľko z veľkosti písma sme ochotní obetovať za zachovanie riadkov zo súboru. */
 const KEEP_BREAKS_RATIO = 0.9;
 
@@ -30,7 +32,11 @@ export function createDisplay(root) {
   const linesBox = root.querySelector('#lines');
   const metaTitle = root.querySelector('#metaTitle');
   const metaVerse = root.querySelector('#metaVerse');
+  const metaTop = root.querySelector('.meta-top');
+  const metaBottom = root.querySelector('.meta-bottom');
   let current = null;
+  let paintedLines = [];
+  let canvas = null;
   let lastTs = 0;
   let settleTimer = null;
   let fadeEndsAt = 0;
@@ -86,6 +92,49 @@ export function createDisplay(root) {
     return value;
   }
 
+  /** Šírka textu pri písme 100 px – rovnaké písmo ako premietaný text. */
+  function measurer() {
+    if (!canvas) canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    const style = getComputedStyle(linesBox);
+    ctx.font = `${style.fontStyle} ${style.fontWeight} 100px ${style.fontFamily}`;
+    const upper = current && current.uppercase;
+    return (text) => ctx.measureText(upper ? text.toLocaleUpperCase('sk') : text).width;
+  }
+
+  /**
+   * „Najväčší text“: riadky sa poskladajú nanovo tak, aby bolo písmo čo
+   * najväčšie (textfit.js). Vráti false, keď sa to nedá (napr. bez canvasu) –
+   * vtedy sa použije pôvodné rozloženie.
+   */
+  function fitMax(available, width, cap) {
+    const measure = measurer();
+    if (!measure) return false;
+    const layout = bestLayout(paintedLines, {
+      measure, width: width * 0.995, height: available, cap,
+      lineHeight: Number(current.lineSpacing) || 1.25,
+    });
+    if (!layout) return false;
+    setWrap(false);
+    linesBox.innerHTML = '';
+    layout.lines.forEach((text) => {
+      const div = document.createElement('div');
+      div.className = 'line';
+      div.textContent = text;
+      linesBox.appendChild(div);
+    });
+    let size = Math.max(6, layout.fontSize);
+    linesBox.style.fontSize = `${size}px`;
+    // Poistka: canvas a skutočné vykreslenie sa môžu o kúsok líšiť.
+    for (let step = 0; step < 30 && size > 6; step += 1) {
+      if (linesBox.scrollHeight <= available && linesBox.scrollWidth <= width + 1) break;
+      size -= Math.max(1, Math.round(size * 0.02));
+      linesBox.style.fontSize = `${size}px`;
+    }
+    return true;
+  }
+
   function fit() {
     if (!current || current.blank || !current.lines.length) return;
     const box = textBox.clientHeight;
@@ -99,6 +148,9 @@ export function createDisplay(root) {
     const minPercent = clampPercent(current.fontMin, 12);
     const cap = Math.max(10, available * (maxPercent / 100) * scale);
     const floor = Math.min(cap, available * (minPercent / 100) * scale);
+
+    if (current.layout === 'max' && fitMax(available, width, cap)) return;
+    if (current.layout === 'max') restoreLines();
 
     const wrapped = measure(true, available, width, cap);
     const noWrap = measure(false, available, width, cap);
@@ -133,6 +185,18 @@ export function createDisplay(root) {
     return [state.number, state.title].filter(Boolean).join(' · ');
   }
 
+  /** Riadky tak, ako sú v súbore (pôvodné rozloženie). */
+  function restoreLines() {
+    linesBox.innerHTML = '';
+    paintedLines.forEach((text) => {
+      const div = document.createElement('div');
+      div.className = 'line';
+      div.textContent = text;
+      if (!text.trim()) div.innerHTML = '&nbsp;';
+      linesBox.appendChild(div);
+    });
+  }
+
   /** Vypíše obsah bez prelínania. */
   function paint(state) {
     const blank = state.blank || !state.lines || state.lines.length === 0;
@@ -147,17 +211,14 @@ export function createDisplay(root) {
 
     metaTitle.textContent = headerText(state);
     metaVerse.textContent = state.showVerseLabel ? verseLabel(state, false) : '';
+    // „Najväčší text“: prázdny riadok s názvom / číslom slohy nezaberá miesto.
+    const max = state.layout === 'max';
+    metaTop.hidden = max && !metaTitle.textContent;
+    metaBottom.hidden = max && !metaVerse.textContent;
 
     const prefix = state.verseNumberInline ? verseLabel(state, true) : '';
-    linesBox.innerHTML = '';
-    state.lines.forEach((line, index) => {
-      const div = document.createElement('div');
-      div.className = 'line';
-      const text = index === 0 && prefix ? `${prefix} ${line}` : line;
-      div.textContent = text;
-      if (!text.trim()) div.innerHTML = '&nbsp;';
-      linesBox.appendChild(div);
-    });
+    paintedLines = state.lines.map((line, index) => (index === 0 && prefix ? `${prefix} ${line}` : line));
+    restoreLines();
     refit();
   }
 
@@ -171,6 +232,7 @@ export function createDisplay(root) {
       headerText(state),
       state.showVerseLabel ? verseLabel(state, false) : '',
       state.verseNumberInline ? verseLabel(state, true) : '',
+      state.layout || '',
     ]);
   }
 

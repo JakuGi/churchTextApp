@@ -21,6 +21,7 @@
   display: flex; align-items: center; overflow: hidden; white-space: nowrap;
 }
 .meta-bottom { justify-content: flex-end; }
+.meta[hidden] { display: none; }
 
 .text {
   flex: 1; min-height: 0; overflow: hidden;

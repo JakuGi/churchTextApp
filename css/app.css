@@ -281,6 +281,12 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .songbar__number { color: var(--accent); font-size: 20px; font-weight: 800; white-space: nowrap; }
 .songbar__name { font-size: 20px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .songbar .iconbtn { width: 52px; height: 52px; }
+/* Prepínač rozloženia textu (pôvodné / najväčší text) */
+.layoutbtn { min-height: 52px; padding: 0 12px; gap: 8px; display: inline-flex; align-items: center;
+  font-size: 15px; font-weight: 700; white-space: nowrap; flex: none; }
+.layoutbtn__icon { font-size: 22px; font-weight: 900; line-height: 1; }
+.layoutbtn.is-max { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.layoutbtn.is-max .layoutbtn__icon { font-size: 26px; }
 
 /* Stĺpec so setom vľavo – zbierka a číslo, hraná pieseň zvýraznená */
 .setwrap { flex: 0 0 116px; min-height: 0; display: flex; flex-direction: column; gap: 6px; }

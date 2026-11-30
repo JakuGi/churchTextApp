@@ -75,6 +75,7 @@ moduly):
 | `js/bus.js` | prenos stavu medzi ovládaním a obrazovkou (BroadcastChannel + localStorage, SSE) |
 | `js/cast.js` | Google Cast odosielateľ (len webová vetva) |
 | `js/display-core.js` | vykreslenie textu na obrazovke vrátane dopočítania veľkosti písma |
+| `js/textfit.js` | rozloženie „Najväčší text“ – poskladanie riadkov na čo najväčšie písmo |
 | `display.html`, `receiver.html` | premietacia stránka a Chromecast prijímač |
 | `css/app.css` | rozhranie ovládania |
 | `css/screen.css` | vzhľad premietaného textu (zdieľa ho obrazovka aj náhľady) |
@@ -112,7 +113,7 @@ APK sa podpíše vlastným kľúčom. **Bez nich má každé zostavenie iný pod
 a aktualizácia bez odinštalovania nefunguje.** Kľúč sa nikdy nesmie dostať do
 repozitára. (Toto je stále otvorené – tajomstvá zatiaľ nie sú nastavené.)
 
-Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 47
+Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 53
 testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 
 ## 5. Dôležité rozhodnutia a prečo
@@ -284,6 +285,20 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   súboru sa zachová, ak by zalomenie prinieslo menej než 10 % veľkosti navyše
   alebo ak by bolo písmo pod `fontMin`. Na záver `shrinkToFit` overí, že text
   naozaj nepreteká.
+- **Rozloženie „Najväčší text“** (`js/textfit.js`, od a0.1.17, nastavenie
+  `layout: 'classic' | 'max'`, prepínač `#layoutToggle` v premietaní pri
+  názve piesne). Pôvodné rozloženie (`fit()` vyššie) je nezmenené. V režime
+  `max` `bestLayout()` rozdelí slohu na slová a pre každý počet riadkov k
+  nájde dynamickým programovaním rozdelenie s najkratším najdlhším riadkom;
+  písmo = min(strop `fontMax`, výška / (k × riadkovanie), šírka / najdlhší
+  riadok). Zlom mimo konca pôvodného riadku „stojí“ veľkosť (za
+  interpunkciou 3 %, inak 8 % – `PUNCT_BREAK_COST`, `PLAIN_BREAK_COST`),
+  pri zhode do 1 % vyhrá rozloženie bližšie k pôvodným riadkom. Šírky slov
+  meria canvas (`measurer()` v `display-core.js`, rovnaké písmo, pri
+  veľkých písmenách `toLocaleUpperCase`), na záver DOM poistka zmenší písmo,
+  keby text pretiekol. Prázdne `.meta` (vypnutý názov / číslo slohy) sa
+  v tomto režime skryjú (`hidden`), takže ich miesto dostane text. Testy:
+  `tests/textfit.test.js`.
 - **Keď sa zalamuje, tak vyvážene** (`setWrap()` v `display-core.js`):
   v režime `pre-wrap` sa nastaví `text-wrap: balance`, takže dlhý riadok sa
   rozdelí na rovnako dlhé časti a nezostane osamelé slovo („… jeho /

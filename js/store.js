@@ -243,6 +243,7 @@ export const DEFAULT_SETTINGS = {
   fade: 120,                // prelínanie pri zmene slohy (ms, 0 = vypnuté)
   uppercase: false,
   lineSpacing: 1.25,
+  layout: 'classic',        // classic | max – rozloženie textu na obrazovke (max = najväčší text)
   keepAwake: true,
   blankOnStart: true,       // premietanie začína čiernou obrazovkou
   defaultSystem: 'JKS',

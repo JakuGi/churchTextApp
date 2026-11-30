@@ -22,6 +22,16 @@ overená.
   zobrazujú rovnako. Odlíši sa len vybraná (oranžová) a premietaná
   (zelený okraj).
 
+**Najväčší text (skúšobné rozloženie)**
+
+- V premietaní pri názve piesne pribudol prepínač **A Pôvodný / Najväčší**.
+  Pôvodné rozloženie zostáva bez zmeny.
+- *Najväčší* poskladá riadky slohy nanovo tak, aby bolo písmo čo najväčšie
+  (so stropom z nastavení – najväčšie písmo). Krátke riadky spojí, dlhé
+  rozdelí; zlom radšej robí na konci pôvodného riadku alebo za čiarkou.
+- Keď je vypnutý názov piesne alebo číslo slohy, ich prázdne miesto využije
+  text.
+
 **Knižnica**
 
 - Vyhľadávacie pole zostáva stále na svojom mieste hore – posúva sa len

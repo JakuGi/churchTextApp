@@ -1528,6 +1528,13 @@ function reorderLiveSongs(order) {
   syncLiveToSet();
 }
 
+/** Prepínač rozloženia textu v premietaní: Pôvodný / Najväčší. */
+function renderLayoutToggle() {
+  const max = state.settings.layout === 'max';
+  $('#layoutToggle').classList.toggle('is-max', max);
+  $('#layoutLabel').textContent = max ? 'Najväčší' : 'Pôvodný';
+}
+
 function renderLive() {
   const song = currentSong();
   const verse = currentVerse();
@@ -1536,6 +1543,7 @@ function renderLive() {
     : 'Set je prázdny – pridaj piesne v Knižnici';
   $('#liveNumber').textContent = song ? songLabel(song) : '';
   $('#liveEdit').disabled = !song;
+  renderLayoutToggle();
   $('#blankBtn').disabled = !song && !state.live.air;
   renderSetColumn();
   $('#prevSong').disabled = state.live.songIndex === 0;
@@ -1587,7 +1595,7 @@ function verseScreensKey(song) {
   const look = [
     state.settings.theme, state.settings.fontScale, state.settings.fontMin, state.settings.fontMax,
     state.settings.header, state.settings.showVerseLabel, state.settings.verseNumberInline,
-    state.settings.uppercase, state.settings.lineSpacing,
+    state.settings.uppercase, state.settings.lineSpacing, state.settings.layout,
   ];
   return JSON.stringify([song.id, song.verses.map((verse) => verse.lines.join('|')), look]);
 }
@@ -2116,6 +2124,10 @@ function bindEvents() {
   };
 
   // živý režim
+  $('#layoutToggle').onclick = () => {
+    updateSettings({ layout: state.settings.layout === 'max' ? 'classic' : 'max' });
+    renderLive();
+  };
   $('#prevVerse').onclick = () => stepVerse(-1);
   $('#nextVerse').onclick = () => stepVerse(1);
   $('#blankBtn').onclick = () => toggleBlank();
