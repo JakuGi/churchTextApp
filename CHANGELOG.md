@@ -10,10 +10,22 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.18
+
+- Zelený okraj premietanej piesne v stĺpci SET je teraz vnútri políčka –
+  nepresahuje do strán a neprekrýva susedné piesne. Premietaná pieseň
+  nie je stlmená, ani keď je v sete pred vybranou.
+
 ## a0.1.17
 
 - Keď je set pri spustení aplikácie prázdny, aplikácia sa otvorí
   v **Knižnici** (s pripraveným alebo obnoveným setom ostáva Premietanie).
+
+**Známe chyby (opravené vo verzii a0.1.18)**
+
+- Zelený obrys premietanej piesne v stĺpci SET (od a0.1.12) bol nakreslený
+  mimo políčka – stĺpec ho po stranách orezával a prekrýval sa so susednými
+  vecami. Premietaná pieseň pred vybranou bola navyše stlmená ako odohraná.
 
 ## a0.1.16
 
