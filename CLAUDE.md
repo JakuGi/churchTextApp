@@ -185,8 +185,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **Premietanie je hlavná stránka a hlavička je jednotná** (od a0.1.12,
   dizajn odsúhlasený cez HTML náhľad, kópie v projekte `dizajn/`).
   Hlavička: `Knižnica · Set · Premietanie` (`[data-goto]`, aktívne
-  `is-active`), vpravo `#jumpToggle` (123 Číslo piesne – `disabled` mimo
-  premietania), `#displayStatus` (len natívne, ikonka `.dispstat.is-on/is-off`,
+  `is-active`), vpravo `#jumpToggle` (123 Číslo piesne – od a0.1.22 aktívny v premietaní, knižnici aj sete; `disabled` mimo
+  nich), `#displayStatus` (len natívne, ikonka `.dispstat.is-on/is-off`,
   ťuknutie = `openDisplaySettings`), ⚙ nastavenia (`.iconbtn[data-goto=settings]`)
   a úplne vpravo `.statusbar` (čas veľký, batéria pod ním). Záložky majú
   ikonky `svg.tab__icon` (od a0.1.16; písmo 22 px od a0.1.20, do 1100 px 20 px, do 900 px 19 px); pod 900 px šírky sa
