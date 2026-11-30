@@ -10,6 +10,16 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.16
+
+**Hlavička**
+
+- Tlačidlá Knižnica, Set a Premietanie (a v prehliadači Okno na TV) majú
+  ikonky.
+- Texty v hlavičke sú o 1 px väčšie (tlačidlá 17 px, čas 23 px).
+- Na užšej obrazovke (tablet na výšku) sa pri „Číslo piesne“ ukazuje len
+  ikonka 123, aby sa hlavička zmestila.
+
 ## a0.1.15
 
 **Premietaná sloha sa mení len ťuknutím na slohu**

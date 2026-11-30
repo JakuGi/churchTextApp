@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.15`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.16`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -179,7 +179,10 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `is-active`), vpravo `#jumpToggle` (123 Číslo piesne – `disabled` mimo
   premietania), `#displayStatus` (len natívne, ikonka `.dispstat.is-on/is-off`,
   ťuknutie = `openDisplaySettings`), ⚙ nastavenia (`.iconbtn[data-goto=settings]`)
-  a úplne vpravo `.statusbar` (čas veľký, batéria pod ním). Štart:
+  a úplne vpravo `.statusbar` (čas veľký, batéria pod ním). Záložky majú
+  ikonky `svg.tab__icon` (od a0.1.16, písmo 17 px); pod 900 px šírky sa
+  skryje text „Číslo piesne“, pod 700 px sa zmenšia odstupy – natívna
+  hlavička sa tak zmestí aj do 600 px (tablet na výšku). Štart:
   `setView('live')`. Prepnutie záložky **premietanie nezastaví** –
   `publish()` posiela `blank` len podľa `state.live.blank`; `#liveDot`
   (červená bodka na „Premietanie“) svieti, keď ide text na TV a organista
