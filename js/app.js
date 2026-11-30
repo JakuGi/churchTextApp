@@ -1592,6 +1592,15 @@ function renderDisplayStatus({ connected, name }) {
   publish();
 }
 
+/** Stav povolenia „Zobrazovať cez iné aplikácie“ (premietanie na pozadí). */
+function renderBackgroundPresenting() {
+  const allowed = !!call('canPresentInBackground');
+  const badge = $('#bgPresentStatus');
+  badge.textContent = allowed ? 'Povolené – premieta sa aj na pozadí' : 'Nepovolené – len kým je appka otvorená';
+  badge.className = allowed ? 'badge badge--ok' : 'badge badge--warn';
+  $('#bgPresentAllow').textContent = allowed ? 'Zmeniť povolenie' : 'Povoliť premietanie na pozadí';
+}
+
 function renderNetStatus(status) {
   const badge = $('#netStatus');
   badge.hidden = !status.available;
@@ -2433,6 +2442,8 @@ async function main() {
     document.body.classList.add('is-native');
     renderDisplayStatus({ connected: !!call('displayName'), name: call('displayName') || '' });
     $('#displayStatus').onclick = () => call('openDisplaySettings');
+    renderBackgroundPresenting();
+    $('#bgPresentAllow').onclick = () => call('requestOverlayPermission');
     $('#displaySettingsBtn').onclick = () => call('openDisplaySettings');
     renderSongsFolderHint();
     renderSongsDir();
@@ -2446,6 +2457,7 @@ async function main() {
     // Po preinštalovaní appka prístup ešte nemá – sety aj piesne z priečinka
     // sa preto načítajú až vtedy, keď sa používateľ vráti s povolením.
     document.addEventListener('visibilitychange', async () => {
+      if (!document.hidden) renderBackgroundPresenting();
       if (document.hidden || !call('hasFileAccess')) return;
       if (!state.songs.length) {
         renderSongsDir();

@@ -10,6 +10,20 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.13
+
+**Premietanie aj s aplikáciou na pozadí**
+
+- Text zostane na televízore, aj keď dáš aplikáciu do pozadia (napríklad
+  otvoríš noty alebo inú aplikáciu). Treba to raz povoliť: *Nastavenia →
+  Druhá obrazovka → Povoliť premietanie na pozadí* a v systéme zapnúť
+  **Zobrazovať cez iné aplikácie** pre Organistu.
+- Kým premietanie beží mimo aplikácie, Android ukazuje notifikáciu
+  „Organista premieta“. Tlačidlo **Ukončiť** v nej premietanie zastaví,
+  rovnako zatvorenie aplikácie (Späť alebo zo zoznamu posledných aplikácií).
+- Bez povolenia sa aplikácia správa ako doteraz – premieta len vtedy, keď je
+  na obrazovke.
+
 ## a0.1.12
 
 **Nový vzhľad – premietanie je hlavná stránka**

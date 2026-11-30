@@ -4,6 +4,10 @@ on:
   push:
     branches: [main, claude/organista-android]
     paths-ignore: ['**.md']
+  # Pull request len overí, že sa APK dá zostaviť – nič nezverejňuje.
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**.md']
   workflow_dispatch:
     inputs:
       refresh_notes:
@@ -21,7 +25,7 @@ on:
 # spúšťajú dva behy naraz. Bez tohto si navzájom prepisujú vydanie
 # android-latest a jeden z nich skončí chybou.
 concurrency:
-  group: android-vydanie
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'android-vydanie' }}
   cancel-in-progress: false
 
 permissions:
@@ -200,7 +204,7 @@ jobs:
       # Popis sa skladá cez printf a premenné prostredia, aby sa text
       # z CHANGELOG.md nikdy neinterpretoval ako príkazy (obsahuje `apostrofy`).
       - name: Zverejniť na stiahnutie
-        if: github.event_name != 'release'
+        if: github.event_name != 'release' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           APK: ${{ steps.apk.outputs.path }}
@@ -247,7 +251,7 @@ jobs:
       # Každá verzia má vlastné vydanie, ktoré sa už nikdy neprepisuje,
       # takže staršie verzie zostávajú natrvalo dostupné na stiahnutie.
       - name: Archív verzie
-        if: github.event_name != 'release'
+        if: github.event_name != 'release' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           APK: ${{ steps.apk.outputs.path }}

@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.12`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.13`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -205,6 +205,21 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   (max 62cqw) – box je presne taký široký ako obrazovka 16:9 v riadku
   s polovičnou výškou + číslo slohy (`.vscreen__label`, 34 px). Pri zmene
   paddingov `.vscreen` treba upraviť aj tento vzorec.
+- **Premietanie aj s aplikáciou na pozadí** (od a0.1.13, `PresentationService.kt`):
+  okno `Presentation` patrí k obrazovke aktivity a Android ho pri `onStop`
+  schová. Keď má appka povolenie „Zobrazovať cez iné aplikácie“
+  (`Settings.canDrawOverlays`), `MainActivity.onStart` spustí službu v
+  popredí (`specialUse`, notifikácia s „Ukončiť“), ktorá má vlastný
+  `PresentationController(overlay = true)` – okno dostane typ
+  `TYPE_APPLICATION_OVERLAY`. Stav ide cez `publishState` do oboch
+  (`PresentationService.lastState`/`instance`). Služba končí pri „Ukončiť“,
+  `onTaskRemoved` a pri `finish()` aktivity. Bez povolenia ide všetko po
+  starom (kontrolér aktivity). JS: `canPresentInBackground`,
+  `requestOverlayPermission`, `renderBackgroundPresenting()` v nastaveniach.
+  **Overené len kompiláciou v CI** – reálne správanie na tablete treba
+  vyskúšať.
+- **Build pri pull requeste** (`pull_request` v `android.yml`): len zostaví
+  APK a uloží artefakt, kroky so zverejnením vydania sa preskočia.
 - **Tablet na šírku s menšou CSS plochou** (2000×1200 pri hustote 2× =
   1000×600): stĺpce v premietaní zostávajú vedľa seba – skladanie pod seba
   je len `(orientation: portrait) and (max-width: 1024px)`.

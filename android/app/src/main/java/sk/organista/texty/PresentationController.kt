@@ -1,9 +1,9 @@
 package sk.organista.texty
 
-import android.app.Activity
 import android.content.Context
 import android.hardware.display.DisplayManager
 import android.media.MediaRouter
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.Display
@@ -15,16 +15,21 @@ import androidx.webkit.WebViewAssetLoader
  * premietanie. Funguje rovnako pre HDMI, bezdrôtový displej aj pre zrkadlenie
  * obrazovky cez Chromecast – Android všetky tieto prípady ohlási ako
  * „prezentačný displej“.
+ *
+ * `overlay = true` – okno sa otvára ako prekrytie zo služby
+ * (PresentationService), takže zostane na televízore aj vtedy, keď je
+ * aplikácia na pozadí. Inak patrí k obrazovke aplikácie (MainActivity).
  */
 class PresentationController(
-    private val activity: Activity,
+    private val context: Context,
     private val assetLoader: WebViewAssetLoader,
+    private val overlay: Boolean = false,
     private val onChange: (name: String?) -> Unit,
 ) {
 
     private val handler = Handler(Looper.getMainLooper())
-    private val mediaRouter = activity.getSystemService(Context.MEDIA_ROUTER_SERVICE) as MediaRouter
-    private val displayManager = activity.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+    private val mediaRouter = context.getSystemService(Context.MEDIA_ROUTER_SERVICE) as MediaRouter
+    private val displayManager = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
 
     private var presentation: SongPresentation? = null
     private var lastState: String = "null"
@@ -90,10 +95,27 @@ class PresentationController(
             }
 
             dismiss()
-            val next = SongPresentation(activity, display, assetLoader)
+            val next = SongPresentation(context, display, assetLoader)
+            if (overlay) {
+                // Okno zo služby nemá obrazovku aplikácie, ku ktorej by patrilo –
+                // otvorí sa ako prekrytie (povolenie „Zobrazovať cez iné aplikácie“).
+                @Suppress("DEPRECATION")
+                next.window?.setType(
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                    } else {
+                        WindowManager.LayoutParams.TYPE_PHONE
+                    },
+                )
+            }
             try {
                 next.show()
             } catch (error: WindowManager.InvalidDisplayException) {
+                next.destroy()
+                notifyChange(null)
+                return@post
+            } catch (error: WindowManager.BadTokenException) {
+                // Povolenie medzitým odobraté – okno sa otvoriť nedá.
                 next.destroy()
                 notifyChange(null)
                 return@post

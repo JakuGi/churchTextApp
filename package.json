@@ -1,6 +1,6 @@
 {
   "name": "organista-texty",
-  "version": "a0.1.12",
+  "version": "a0.1.13",
   "description": "Aplikácia pre organistu na premietanie textov piesní na TV cez Chromecast",
   "type": "module",
   "private": true,
