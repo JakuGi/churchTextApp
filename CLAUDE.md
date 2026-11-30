@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.19`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.20`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -327,6 +327,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   (`startAutoBackup()` už nevolá `setInterval`) – zbytočná odkedy sa
   knižnica zapisuje priamo do priečinka s piesňami pri každej zmene. Záloha
   pri spustení a pred inštaláciou aktualizácie (`autoBackup()`) zostáva.
+- **Vyhľadávanie v Knižnici stojí na mieste** (od a0.1.20): `.content`
+  knižnice má `overflow: hidden` a posúva sa len `#songList`
+  (`overflow-y: auto`).
 - **Vyhľadávanie v knižnici sa vyprázdňuje** (`clearLibrarySearch()`) pri
   prepnutí zbierky a pri pridaní nájdenej piesne do setu – inak filtrovalo
   knižnicu podľa starého textu aj potom, čo už nebol dôvod.

@@ -187,6 +187,9 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .section-title { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-top: 10px; }
 
 .list { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+/* Knižnica: vyhľadávanie stojí na mieste, posúva sa len zoznam piesní */
+.view[data-view="library"] > .content { overflow: hidden; }
+#songList { overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
 
 .song, .setrow, .savedset {
   display: flex; align-items: center; gap: 14px;

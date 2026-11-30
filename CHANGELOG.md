@@ -10,6 +10,11 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.20
+
+- V Knižnici zostáva vyhľadávacie pole stále na svojom mieste hore –
+  posúva sa len zoznam piesní pod ním.
+
 ## a0.1.19
 
 - Piesne v stĺpci SET nad vybranou piesňou už nie sú stlmené – všetky sa
