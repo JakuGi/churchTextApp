@@ -10,6 +10,7 @@ const DB_NAME = 'organista-texty';
 const DB_VERSION = 1;
 const STORES = { songs: 'id', folders: 'name', sets: 'id' };
 const CHUNK = 200000;   // znakov na jeden prenos do natívnej časti
+const INDEX_NAME = 'songindex';  // súpis súborov v priečinku s piesňami
 
 // ------------------------------------------------------- Android (súbory) ---
 
@@ -174,6 +175,34 @@ export const store = {
   },
   async folders() {
     return (await backend()).getAll('folders');
+  },
+  /** Odoberie zbierky (len ich záznamy – piesne už musia byť preč). */
+  async deleteFolders(names) {
+    if (!names.length) return;
+    await (await backend()).remove('folders', names);
+  },
+  /** Súpis súborov v priečinku s piesňami (viď songindex.js). */
+  async songIndex() {
+    const api = await backend();
+    if (api.kind === 'android') return api.getAll(INDEX_NAME);
+    try {
+      const value = JSON.parse(localStorage.getItem(`organista.${INDEX_NAME}`) || '[]');
+      return Array.isArray(value) ? value : [];
+    } catch {
+      return [];
+    }
+  },
+  async saveSongIndex(entries) {
+    const api = await backend();
+    if (api.kind === 'android') {
+      await api.replaceAll(INDEX_NAME, entries);
+      return;
+    }
+    try {
+      localStorage.setItem(`organista.${INDEX_NAME}`, JSON.stringify(entries));
+    } catch {
+      // Bez súpisu sa pri ďalšom štarte jednoducho načíta všetko.
+    }
   },
   async putFolder(folder) {
     await (await backend()).putAll('folders', [folder]);

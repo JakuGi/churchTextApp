@@ -10,6 +10,22 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.11
+
+**Rýchlejšie spustenie**
+
+- **Priečinok s piesňami sa pri spustení len prezrie.** Aplikácia si vedie
+  súpis súborov (cesta, veľkosť a čas zmeny) a pri štarte načíta iba nové
+  a zmenené súbory. Keď sa v priečinku nič nezmenilo, nečíta sa nič a
+  knižnica je hneď pripravená.
+- **Zmazaný súbor = zmazaná pieseň.** Keď súbor s piesňou zmažeš z priečinka
+  (napríklad z počítača), pieseň pri ďalšom spustení zmizne aj z aplikácie.
+  Predtým v aplikácii zostala a pri ďalšom štarte sa do priečinka zapísala
+  späť. Zbierka, v ktorej po tom nezostane žiadna pieseň, zmizne tiež.
+- Tlačidlo **↻ Znovu načítať priečinok** načíta celý priečinok ako doteraz
+  a súpis zostaví nanovo – keby aplikácia nejakú zmenu prehliadla.
+- Počty piesní v zbierkach sa rátajú z celej knižnice.
+
 ## a0.1.10
 
 **Spustenie appky**

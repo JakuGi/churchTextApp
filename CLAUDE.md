@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.10`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.11`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -66,6 +66,7 @@ moduly):
 | `js/xmlparse.js` | vlastný XML parser bez závislostí (funguje v prehliadači aj v Node pri testoch) |
 | `js/store.js` | ukladanie – IndexedDB / localStorage / natívne súbory v Androide |
 | `js/import.js` | import priečinka s piesňami (zbierku berie z piesne) |
+| `js/songindex.js` | súpis súborov v priečinku s piesňami – čo načítať a čo odobrať pri štarte |
 | `js/editor.js` | editor piesní |
 | `js/psalms.js` | sťahovanie a parsovanie žalmu z `lc.kbs.sk` |
 | `js/bus.js` | prenos stavu medzi ovládaním a obrazovkou (BroadcastChannel + localStorage, SSE) |
@@ -108,7 +109,7 @@ APK sa podpíše vlastným kľúčom. **Bez nich má každé zostavenie iný pod
 a aktualizácia bez odinštalovania nefunguje.** Kľúč sa nikdy nesmie dostať do
 repozitára. (Toto je stále otvorené – tajomstvá zatiaľ nie sú nastavené.)
 
-Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 35
+Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 47
 testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 
 ## 5. Dôležité rozhodnutia a prečo
@@ -138,6 +139,18 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **Záloha nesie zbierku aj názov súboru** (`<zbierka>`, `<subor>` v `songToXml`).
   Identifikátor piesne je `zbierka/súbor` (pri viacerých piesňach v súbore
   s `#poradím`), takže po obnove zo zálohy sedia aj uložené sety.
+- **Súpis súborov s piesňami** (`js/songindex.js`, od a0.1.11): pri štarte
+  `loadSongsFolder()` zavolá natívne `scanSongsFolder` (len cesta, zbierka,
+  veľkosť, čas zmeny – bez obsahu; v SAF jedným dotazom
+  `DocumentsContract` na priečinok), porovná to so súpisom (`store.songIndex()`,
+  v Androide súbor `data/songindex.json`) a cez `readSongFiles` si vypýta len
+  nové a zmenené súbory. Súbor sa číta znova aj vtedy, keď niektorá jeho
+  pieseň chýba v knižnici, alebo keď veľkosť / čas nie sú známe. Piesne zo
+  zmazaných súborov sa odoberú (okrem identifikátorov, ktoré dáva aj iný
+  súbor); zbierka, ktorá tým ostane prázdna, zmizne (`refreshFolderCounts`).
+  `↻ Znovu načítať priečinok` = `loadSongsFolder({ full: true })`.
+  Pri zmene parsovania piesní zvýš `INDEX_VERSION` – prvý štart potom
+  načíta všetko.
 - **Priečinok `Stiahnuté/Organista/piesne` je úložisko piesní.** Číta sa pri
   každom spustení (`loadSongsFolderAtStart`), nové a upravené piesne sa doň
   zapisujú (`writeSongFile`) a zmazané sa z neho mažú (`removeSongFile`) –

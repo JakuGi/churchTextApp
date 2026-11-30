@@ -5,6 +5,7 @@ import { searchSongs, compareSongs, normalize, parseNumber, VERSE_TYPES, songToX
 import { createEditor } from './editor.js';
 import { dateKey, todayKey, humanDate, lcUrl, parsePsalmPage, psalmSong } from './psalms.js';
 import { importFiles, systemForFolder } from './import.js';
+import { planIndexUpdate, applyIndexUpdate } from './songindex.js';
 import { createLocalBus, createNetBus, createNativeBus, displayState } from './bus.js';
 import { isNative, call } from './native.js';
 import { createDisplay } from './display-core.js';
@@ -1841,13 +1842,15 @@ function bindEvents() {
     };
   });
   $('#importSongsFolder').onclick = async () => {
+    if (call('hasSongsFolder')) {
+      await loadSongsFolder({ full: true });
+      return;
+    }
     const result = await startNativeImport('songs');
     await syncSongsToFolder(result && result.filesInFolder);
   };
-  $('#reloadSongsFolder').onclick = async () => {
-    const result = await startNativeImport('songs');
-    await syncSongsToFolder(result && result.filesInFolder);
-  };
+  // Úplné načítanie – súpis súborov sa nanovo zostaví zo všetkých súborov.
+  $('#reloadSongsFolder').onclick = () => loadSongsFolder({ full: true });
   $('#pickFolder').onclick = () => {
     if (isNative) startNativeImport('pick');
     else $('#folderInput').click();
@@ -2093,7 +2096,9 @@ function exportLibrary() {
 
 // ------------------------------------------------- import v aplikácii Android
 
-const nativeImport = { files: [], running: false, total: 0, resolve: null };
+// raw: výsledok sa nespracúva v organistaImportDone, len sa vráti volajúcemu
+// (čítanie vybraných súborov podľa súpisu – loadSongsFolder).
+const nativeImport = { files: [], running: false, total: 0, resolve: null, raw: false };
 
 /** Pásik s priebehom načítavania piesní a setov – ukazuje každé číslo aj %. */
 function showProgress(label, done, total) {
@@ -2123,6 +2128,7 @@ function startNativeImport(mode = 'pick') {
   nativeImport.files = [];
   nativeImport.total = 0;
   nativeImport.running = true;
+  nativeImport.raw = false;
   const known = mode === 'songs' && call('hasSongsFolder');
   $('#importInfo').textContent = known
     ? 'Čítam priečinok s piesňami…'
@@ -2138,9 +2144,119 @@ function startNativeImport(mode = 'pick') {
  * nič sa nevyberá – priečinok je predvolený a číta sa rovno.
  */
 async function loadSongsFolderAtStart() {
-  if (!isNative || !call('hasSongsFolder')) return;
-  const result = await startNativeImport('songs');
-  await syncSongsToFolder(result && result.filesInFolder);
+  await loadSongsFolder();
+}
+
+/** Prezretie priečinka s piesňami bez čítania obsahu (natívna časť). */
+const nativeScan = { resolve: null };
+
+function scanNativeSongsFolder() {
+  if (nativeScan.resolve) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    nativeScan.resolve = resolve;
+    call('scanSongsFolder');
+  });
+}
+
+window.organistaScanDone = (result) => {
+  const finish = nativeScan.resolve;
+  nativeScan.resolve = null;
+  if (finish) finish(result || null);
+};
+
+/** Načíta z natívnej časti obsah vybraných súborov (podľa cesty v priečinku). */
+function readNativeSongFiles(paths) {
+  if (nativeImport.running) return Promise.resolve(null);
+  nativeImport.files = [];
+  nativeImport.total = paths.length;
+  nativeImport.running = true;
+  nativeImport.raw = true;
+  showProgress('Načítavam piesne…', 0, paths.length);
+  call('readSongFiles', JSON.stringify(paths));
+  return new Promise((resolve) => { nativeImport.resolve = resolve; });
+}
+
+/**
+ * Načítanie priečinka s piesňami podľa súpisu súborov (songindex.js): načítajú
+ * sa len nové a zmenené súbory, piesne zo zmazaných súborov sa odoberú.
+ * @param {{full?:boolean}} options  full = načítať všetko a súpis zostaviť nanovo
+ */
+async function loadSongsFolder({ full = false } = {}) {
+  if (!isNative || !call('hasSongsFolder') || nativeImport.running) return;
+  if (typeof window.OrganistaNative?.scanSongsFolder !== 'function') {
+    const result = await startNativeImport('songs');
+    await syncSongsToFolder(result && result.filesInFolder);
+    return;
+  }
+  if (full) showProgress('Načítavam piesne…', 0, 0);
+  const scan = await scanNativeSongsFolder();
+  if (!scan || !scan.ok || !Array.isArray(scan.files)) {
+    hideProgress();
+    if (scan) toast('Priečinok s piesňami sa nepodarilo prečítať.', 'warn');
+    return;
+  }
+
+  const files = scan.files;
+  const [index, songs] = await Promise.all([store.songIndex(), store.allSongs()]);
+  const plan = planIndexUpdate(index, files, { full, knownIds: new Set(songs.map((song) => song.id)) });
+
+  let imported = { songs: 0, files: 0, errors: [], idsByPath: new Map() };
+  if (plan.read.length) {
+    const read = await readNativeSongFiles(plan.read);
+    const items = (read && read.files) || [];
+    showProgress('Spracúvam piesne…', items.length, plan.read.length);
+    imported = await importFiles(items.map((item) => ({
+      name: item.name,
+      path: item.path,
+      webkitRelativePath: `${item.folder}/${item.name}`,
+      text: async () => item.text,
+    })));
+  }
+
+  const update = applyIndexUpdate(plan, files, imported.idsByPath);
+  const byId = new Map(songs.map((song) => [song.id, song]));
+  const touchedFolders = new Set(update.deleteIds.map((id) => byId.get(id)?.folder).filter(Boolean));
+  if (update.deleteIds.length) await store.deleteSongs(update.deleteIds);
+  await store.saveSongIndex(update.entries);
+  if (plan.read.length || update.deleteIds.length) {
+    await refreshFolderCounts(touchedFolders);
+    await reloadLibrary();
+    renderSettings();
+  }
+  renderSongsFolderHint();
+  hideProgress();
+
+  const removed = update.deleteIds.length;
+  const info = full
+    ? `Načítaných ${pluralSongs(imported.songs)} z ${imported.files} súborov.`
+    : `Priečinok s piesňami: ${files.length} súborov, načítaných ${imported.files} nových alebo zmenených`
+      + `${removed ? `, odobratých ${pluralSongs(removed)}` : ''}.`;
+  $('#importInfo').textContent = info;
+  if (full) toast(`Načítaných ${pluralSongs(imported.songs)}.`, 'ok');
+  else if (imported.files || removed) {
+    const parts = [];
+    if (imported.files) parts.push(`načítaných ${pluralSongs(imported.songs)}`);
+    if (removed) parts.push(`odobratých ${pluralSongs(removed)}`);
+    toast(`Priečinok s piesňami: ${parts.join(', ')}.`, 'ok');
+  }
+  if (imported.errors.length) console.warn('Chyby pri načítaní piesní', imported.errors);
+
+  // Čo v priečinku naozaj je – podľa toho sa dopíšu piesne, ktoré súbor nemajú.
+  await syncSongsToFolder(new Set(files.flatMap((file) => [`${file.folder}/${file.name}`, file.name])));
+}
+
+/**
+ * Počty piesní v zbierkach podľa toho, čo je naozaj v knižnici. Zbierky,
+ * z ktorých sa piesne práve odobrali a už nie je v nich žiadna, zmiznú.
+ */
+async function refreshFolderCounts(touched = new Set()) {
+  const [songs, folders] = await Promise.all([store.allSongs(), store.folders()]);
+  const counts = new Map();
+  for (const song of songs) counts.set(song.folder, (counts.get(song.folder) || 0) + 1);
+  const empty = folders.filter((folder) => !counts.get(folder.name) && touched.has(folder.name));
+  const changed = folders.filter((folder) => counts.get(folder.name) && counts.get(folder.name) !== folder.count);
+  for (const folder of changed) await store.putFolder({ ...folder, count: counts.get(folder.name) });
+  await store.deleteFolders(empty.map((folder) => folder.name));
 }
 
 /** Nastavenia: kde sú piesne uložené a ako to zmeniť. */
@@ -2250,6 +2366,11 @@ window.organistaImportDone = async (total) => {
   const finish = nativeImport.resolve;
   nativeImport.files = [];
   nativeImport.resolve = null;
+  if (nativeImport.raw) {
+    nativeImport.raw = false;
+    if (finish) finish({ files });
+    return;
+  }
 
   if (!files.length) {
     hideProgress();

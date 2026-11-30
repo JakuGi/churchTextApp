@@ -30,7 +30,7 @@ hosting, žiadny internet.**
 
 1. V tablete otvor priamy odkaz na stiahnutie:
 
-   **https://github.com/JakuGi/churchTextApp/releases/download/android-latest/organista-a0.1.10.apk**
+   **https://github.com/JakuGi/churchTextApp/releases/download/android-latest/organista-a0.1.11.apk**
 
    (Alebo: stránka projektu na GitHube → vpravo **Releases** → vydanie
    **Organista pre Android (posledná verzia)**.)
@@ -130,10 +130,12 @@ Stiahnuté/Organista/piesne
    **Povoliť prístup k súborom** a v systémovom okne prepínač zapni.
    (Android bez toho do bežných priečinkov aplikácii nevidí.)
 
-> **Potom už netreba nič.** Aplikácia tento priečinok číta pri **každom
-> spustení** (ukáže pritom pásik s priebehom), takže stačí do neho nakopírovať
-> nové piesne a aplikáciu zapnúť. Ak si niečo pridal, kým aplikácia beží,
-> použi malé tlačidlo **↻ Znovu načítať priečinok**.
+> **Potom už netreba nič.** Aplikácia tento priečinok prezrie pri **každom
+> spustení** a načíta z neho nové a zmenené súbory, takže stačí do neho
+> nakopírovať nové piesne a aplikáciu zapnúť. Piesne, ktorých súbor z priečinka
+> zmažeš, zmiznú aj z aplikácie. Ak si niečo pridal, kým aplikácia beží, alebo
+> by sa nejaká zmena neprejavila, použi malé tlačidlo **↻ Znovu načítať
+> priečinok** – načíta celý priečinok nanovo.
 >
 > Priečinok sa dá zmeniť v *Nastavenia → Priečinok s piesňami → Zmeniť
 > priečinok*; obsah toho starého sa do nového presunie.
@@ -437,7 +439,7 @@ správať s televízorom.
 3. V okne emulátora klikni na **⋯** (Extended controls) → **Displays** →
    **Add secondary display** → zvoľ rozlíšenie → *Apply changes*.
 4. Nainštaluj APK: stiahnutý súbor pretiahni myšou do okna emulátora, alebo
-   `adb install organista-a0.1.10.apk`.
+   `adb install organista-a0.1.11.apk`.
 5. Spusti aplikáciu a premietaj – text sa objaví na druhej obrazovke emulátora.
 
 Overiť, či Android naozaj hlási druhú obrazovku, sa dá aj z príkazového riadka:

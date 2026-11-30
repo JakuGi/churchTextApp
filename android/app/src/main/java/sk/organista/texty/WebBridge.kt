@@ -68,6 +68,18 @@ class WebBridge(private val activity: MainActivity) {
         activity.importSongsFolder()
     }
 
+    /** Prezrie priečinok s piesňami bez čítania obsahu (výsledok: window.organistaScanDone). */
+    @JavascriptInterface
+    fun scanSongsFolder() {
+        activity.scanSongsFolder()
+    }
+
+    /** Načíta obsah vybraných súborov z priečinka s piesňami (JSON pole ciest). */
+    @JavascriptInterface
+    fun readSongFiles(pathsJson: String) {
+        activity.readSongFiles(pathsJson)
+    }
+
     /** Cesta k priečinku s piesňami tak, ako ju vidno z počítača. */
     @JavascriptInterface
     fun songsFolder(): String = activity.songsFolderPath()
@@ -161,5 +173,5 @@ class WebBridge(private val activity: MainActivity) {
 
 /** Verzia aplikácie bez potreby generovaného BuildConfig. */
 object BuildConfigCompat {
-    const val versionName: String = "a0.1.10"
+    const val versionName: String = "a0.1.11"
 }

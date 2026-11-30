@@ -269,6 +269,170 @@ class MainActivity : ComponentActivity() {
         startFolderImport()
     }
 
+    // ------------------------------------------- súpis súborov s piesňami
+
+    /** Súbor nájdený v priečinku s piesňami – zatiaľ bez obsahu. */
+    private class SongFileRef(
+        val path: String,
+        val folder: String,
+        val name: String,
+        val size: Long,
+        val mtime: Long,
+        val file: File?,
+        val uri: Uri?,
+    )
+
+    /** Výsledok posledného prezretia priečinka – podľa neho sa číta obsah. */
+    @Volatile
+    private var lastScan: Map<String, SongFileRef> = emptyMap()
+
+    /**
+     * Prezrie priečinok s piesňami bez čítania obsahu: pre každý súbor .xml
+     * cestu, zbierku, veľkosť a čas zmeny. Výsledok ide do
+     * window.organistaScanDone; webová časť ho porovná so súpisom
+     * (songindex.js) a cez readSongFiles si vypýta len nové a zmenené súbory.
+     */
+    fun scanSongsFolder() {
+        Thread {
+            val refs = runCatching { listSongFiles() }.getOrNull()
+            val result = JSONObject()
+            if (refs == null) {
+                result.put("ok", false)
+            } else {
+                lastScan = refs.associateBy { it.path }
+                val files = JSONArray()
+                for (ref in refs) {
+                    files.put(
+                        JSONObject()
+                            .put("path", ref.path)
+                            .put("folder", ref.folder)
+                            .put("name", ref.name)
+                            .put("size", ref.size)
+                            .put("mtime", ref.mtime),
+                    )
+                }
+                result.put("ok", true).put("files", files)
+            }
+            callJs("window.organistaScanDone", result.toString())
+        }.start()
+    }
+
+    /**
+     * Načíta obsah vybraných súborov (cesty z posledného prezretia) a pošle ho
+     * do JS rovnako ako pri bežnom načítaní priečinka – po dávkach.
+     */
+    fun readSongFiles(pathsJson: String) {
+        Thread {
+            val paths = runCatching { JSONArray(pathsJson) }.getOrNull() ?: JSONArray()
+            val scan = lastScan
+            val refs = (0 until paths.length()).mapNotNull { scan[paths.optString(it)] }
+            callJs("window.organistaImportStart", refs.size.toString())
+
+            var total = 0
+            var batch = JSONArray()
+            for (ref in refs) {
+                val text = runCatching {
+                    val file = ref.file
+                    val uri = ref.uri
+                    when {
+                        file != null -> file.readText()
+                        uri != null -> contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                        else -> null
+                    }
+                }.getOrNull() ?: continue
+                batch.put(
+                    JSONObject()
+                        .put("folder", ref.folder)
+                        .put("name", ref.name)
+                        .put("path", ref.path)
+                        .put("text", text),
+                )
+                total += 1
+                callJs("window.organistaImportTick", total.toString())
+                if (batch.length() >= 25) {
+                    callJs("window.organistaImportChunk", batch.toString())
+                    batch = JSONArray()
+                }
+            }
+            if (batch.length() > 0) callJs("window.organistaImportChunk", batch.toString())
+            callJs("window.organistaImportDone", total.toString())
+        }.start()
+    }
+
+    /** Zoznam súborov s piesňami, alebo null, keď k priečinku nie je prístup. */
+    private fun listSongFiles(): List<SongFileRef>? {
+        if (hasFileAccess()) return listSongsDirFiles()
+        val tree = savedSongsTree() ?: return null
+        return listSongsTreeFiles(tree)
+    }
+
+    private fun listSongsDirFiles(): List<SongFileRef> {
+        val root = songsDir()
+        runCatching { root.mkdirs() }
+        val found = ArrayList<SongFileRef>()
+        fun walk(dir: File, folderName: String, prefix: String) {
+            val children = dir.listFiles() ?: return
+            for (child in children) {
+                if (child.isDirectory) {
+                    walk(child, child.name, "$prefix${child.name}/")
+                    continue
+                }
+                if (!child.name.endsWith(".xml", ignoreCase = true)) continue
+                found.add(
+                    SongFileRef("$prefix${child.name}", folderName, child.name, child.length(), child.lastModified(), child, null),
+                )
+            }
+        }
+        walk(root, "Ostatné", "")
+        return found
+    }
+
+    /**
+     * To isté cez systémový výber priečinka (bez povolenia na súbory). Veľkosť
+     * aj čas zmeny prídu jedným dotazom na celý priečinok – DocumentFile by
+     * sa na ne pýtal pri každom súbore zvlášť, čo je pomalé.
+     */
+    private fun listSongsTreeFiles(tree: Uri): List<SongFileRef> {
+        val found = ArrayList<SongFileRef>()
+        val columns = arrayOf(
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
+            DocumentsContract.Document.COLUMN_SIZE,
+            DocumentsContract.Document.COLUMN_LAST_MODIFIED,
+        )
+        fun walk(documentId: String, folderName: String, prefix: String) {
+            val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, documentId)
+            contentResolver.query(children, columns, null, null, null)?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    val id = cursor.getString(0) ?: continue
+                    val name = cursor.getString(1) ?: continue
+                    if (cursor.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR) {
+                        walk(id, name, "$prefix$name/")
+                        continue
+                    }
+                    if (!name.endsWith(".xml", ignoreCase = true)) continue
+                    val size = if (cursor.isNull(3)) -1L else cursor.getLong(3)
+                    val mtime = if (cursor.isNull(4)) -1L else cursor.getLong(4)
+                    found.add(
+                        SongFileRef(
+                            "$prefix$name", folderName, name, size, mtime, null,
+                            DocumentsContract.buildDocumentUriUsingTree(tree, id),
+                        ),
+                    )
+                }
+            }
+        }
+        // Súbory priamo v priečinku „piesne“ patria do zbierky Ostatné – ako v readFolder.
+        val rootName = DocumentFile.fromTreeUri(this, tree)?.name.orEmpty()
+        walk(
+            DocumentsContract.getTreeDocumentId(tree),
+            if (rootName.isBlank() || rootName == SONGS_SUBFOLDER) "Ostatné" else rootName,
+            "",
+        )
+        return found
+    }
+
     /** Má aplikácia kde ukladať piesne? */
     fun hasSongsFolder(): Boolean = hasFileAccess() || savedSongsTree() != null
 

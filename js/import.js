@@ -24,7 +24,9 @@ export function systemForFolder(folderName, defaultSystem) {
  */
 export async function importFiles(fileList, options = {}) {
   const files = Array.from(fileList).filter((file) => /\.xml$/i.test(file.name));
-  const result = { files: files.length, songs: 0, folders: new Set(), errors: [] };
+  // idsByPath: ktoré piesne vznikli z ktorého súboru (len pre súbory s `path`,
+  // t. j. z priečinka s piesňami) – podľa toho sa vedie súpis súborov.
+  const result = { files: files.length, songs: 0, folders: new Set(), errors: [], idsByPath: new Map() };
   if (!files.length) return result;
 
   const songs = [];
@@ -44,6 +46,7 @@ export async function importFiles(fileList, options = {}) {
       });
       if (!parsed.length) result.errors.push(`${file.name}: nenašli sa slohy`);
       songs.push(...parsed);
+      if (file.path) result.idsByPath.set(file.path, parsed.map((song) => song.id));
       // Zbierku určuje samotná pieseň – záloha si ju nesie v sebe, takže
       // jeden súbor môže obnoviť piesne do viacerých zbierok naraz.
       for (const song of parsed) result.folders.add(song.folder);
