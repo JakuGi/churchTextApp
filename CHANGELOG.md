@@ -10,7 +10,47 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.12
+
+**Nový vzhľad – premietanie je hlavná stránka**
+
+- **Jednotná hlavička vo všetkých režimoch:** Knižnica · Set · Premietanie.
+  Zvýraznené je to, kde práve si. Aplikácia sa otvára rovno v Premietaní.
+- Vpravo v hlavičke: **123 Číslo piesne** (rýchly výber čísla, aktívne
+  v premietaní), **ikonka obrazovky** (zelená = televízor pripojený,
+  červená preškrtnutá = nepripojený; ťuknutím sa otvoria nastavenia
+  zobrazenia), **⚙ Nastavenia** a úplne vpravo väčší **čas a batéria**.
+- **Prepnutie na inú záložku premietanie nezastaví.** Text na televízore
+  svieti ďalej, kým neťukneš „Zastaviť“; na „Premietanie“ vtedy bliká
+  červená bodka.
+
+**Premietanie**
+
+- Vľavo pribudol **stĺpec SET** – zbierka a číslo každej piesne, hraná
+  pieseň je oranžová (zelený obrys, keď ide text na TV). Ťuknutím sa na
+  pieseň preskočí.
+- Náhľady slôh sú v užšom boxe presne podľa obrazovky 16:9 a vedľa nich je
+  už len **veľké číslo slohy**. Ušetrené miesto dostali tlačidlá slôh.
+- Namiesto vrchného riadku s „← Späť“ je nad tlačidlami slôh len **názov
+  piesne a ceruzka** na úpravu. Tlačidlo „Set“ a okno so setom sú preč –
+  set je v hlavičke a v stĺpci vľavo.
+
+**Set**
+
+- **Presúvanie piesní prstom** – chyť pieseň za úchyt ⠿ vľavo a potiahni
+  ju. Tlačidlá ▲ ▼ zostali.
+- Zmeny setu sa hneď prejavia v premietaní (hraná pieseň zostane vybraná).
+  Ťuknutím na pieseň v sete sa premietne.
+- Odstránené pole na rýchle pridávanie a tlačidlo „Spustiť premietanie“.
+  Piesne sa pridávajú z Knižnice alebo cez „Číslo piesne“.
+
 ## a0.1.11
+
+**Známe chyby (opravené vo verzii a0.1.12)**
+
+- Na tablete na šírku s menšou plochou (napr. 2000×1200 pri hustote 2× =
+  1000×600 bodov) sa premietanie poskladalo pod seba – náhľady slôh boli
+  drobné a tlačidlá slôh orezané.
 
 **Rýchlejšie spustenie**
 
