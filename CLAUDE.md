@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.13`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.14`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -200,6 +200,13 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **Presúvanie v sete prstom** (`startSetDrag`): úchyt `.draghandle`
   (`touch-action: none`), presúva sa priamo DOM uzol (prekreslenie by
   prerušilo ťahanie), listenery na `window`, poradie sa zapíše po pustení.
+- **Presúvanie v stĺpci SET v premietaní** (`startSetColumnDrag`, od a0.1.14):
+  stĺpec nemá úchyt, aby sa dal posúvať a ťukať – ťahanie sa zapne až
+  **podržaním ~350 ms** (pohyb > 10 px predtým = posúvanie). Počas ťahania
+  `touchmove` s `preventDefault` (nepasívny) zabráni posúvaniu stĺpca,
+  `setColumnDrag.justDropped` zahodí klik po pustení. Na výšku (`.setcol`
+  má `flex-direction: row`) sa ťahá vodorovne. `reorderLiveSongs` prestaví
+  `state.live.songs` podľa id, hraná pieseň ostane, potom `syncLiveToSet`.
 - **Šírka stĺpca s náhľadmi bez JS:** `.live__body` je `container-type: size`
   a `.live__left` má šírku `52px + 4px + ((100cqh - 8px)/2 - 12px)*16/9 + 14px`
   (max 62cqw) – box je presne taký široký ako obrazovka 16:9 v riadku

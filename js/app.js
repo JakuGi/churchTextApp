@@ -1364,8 +1364,12 @@ function renderSetColumn() {
       num.textContent = song.title;
       num.classList.add('setitem__num--text');
     }
+    item.dataset.id = song.id;
     item.append(sys, num);
+    item.addEventListener('pointerdown', (event) => startSetColumnDrag(event, item));
+    item.addEventListener('contextmenu', (event) => event.preventDefault());
     item.onclick = () => {
+      if (setColumnDrag.justDropped) return;
       if (index === state.live.songIndex) return;
       state.live.songIndex = index;
       state.live.verseIndex = 0;
@@ -1375,6 +1379,102 @@ function renderSetColumn() {
   });
   const current = box.children[state.live.songIndex];
   if (current && state.view === 'live') current.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+/**
+ * Presúvanie piesní v stĺpci SET prstom. Stĺpec sa normálne posúva a ťuknutie
+ * preskočí na pieseň, preto sa ťahanie zapne až podržaním prsta (~0,35 s).
+ * Na šírku sa ťahá zvisle, na výšku (vodorovný pás) vodorovne. Hraná pieseň
+ * zostane vybraná; keď premietanie ukazuje set, nové poradie sa zapíše aj
+ * do setu (syncLiveToSet).
+ */
+const setColumnDrag = { justDropped: false };
+
+function startSetColumnDrag(event, item) {
+  if (event.button > 0) return;
+  const box = $('#setCol');
+  const horizontal = getComputedStyle(box).flexDirection === 'row';
+  const pos = (e) => (horizontal ? e.clientX : e.clientY);
+  const startX = event.clientX;
+  const startY = event.clientY;
+  const pointerId = event.pointerId;
+  let dragging = false;
+  let offset = 0;
+  let start = 0;
+
+  const blockScroll = (touchEvent) => { if (dragging) touchEvent.preventDefault(); };
+  const timer = setTimeout(() => {
+    dragging = true;
+    start = lastPos;
+    item.classList.add('is-dragging');
+    box.classList.add('is-sorting');
+    if (navigator.vibrate) navigator.vibrate(15);
+  }, 350);
+  let lastPos = pos(event);
+
+  const move = (moveEvent) => {
+    if (moveEvent.pointerId !== pointerId) return;
+    lastPos = pos(moveEvent);
+    if (!dragging) {
+      // Prst sa pohol skôr, než ťahanie začalo – je to posúvanie stĺpca.
+      if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 10) finish(false);
+      return;
+    }
+    moveEvent.preventDefault();
+    const others = [...box.children].filter((other) => other !== item);
+    const before = others.find((other) => {
+      const rect = other.getBoundingClientRect();
+      return horizontal ? lastPos < rect.left + rect.width / 2 : lastPos < rect.top + rect.height / 2;
+    }) || null;
+    if (item.nextElementSibling !== before) {
+      const old = horizontal ? item.offsetLeft : item.offsetTop;
+      box.insertBefore(item, before);
+      offset += (horizontal ? item.offsetLeft : item.offsetTop) - old;
+    }
+    const shift = lastPos - start - offset;
+    item.style.transform = horizontal ? `translateX(${shift}px)` : `translateY(${shift}px)`;
+  };
+
+  const finish = (commit) => {
+    clearTimeout(timer);
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', cancel);
+    item.removeEventListener('touchmove', blockScroll);
+    if (!dragging) return;
+    dragging = false;
+    item.classList.remove('is-dragging');
+    box.classList.remove('is-sorting');
+    item.style.transform = '';
+    // Klik, ktorý príde hneď po pustení, nemá preskočiť na pieseň.
+    setColumnDrag.justDropped = true;
+    setTimeout(() => { setColumnDrag.justDropped = false; }, 50);
+    const order = [...box.children].map((child) => child.dataset.id);
+    if (commit) reorderLiveSongs(order);
+    else renderSetColumn();
+  };
+  const up = (upEvent) => { if (upEvent.pointerId === pointerId) finish(true); };
+  const cancel = (cancelEvent) => { if (cancelEvent.pointerId === pointerId) finish(false); };
+
+  item.addEventListener('touchmove', blockScroll, { passive: false });
+  window.addEventListener('pointermove', move, { passive: false });
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', cancel);
+}
+
+/** Nové poradie piesní v premietaní (podľa id); hraná pieseň zostane vybraná. */
+function reorderLiveSongs(order) {
+  const songs = state.live.songs;
+  if (order.join('|') === songs.map((song) => song.id).join('|')) {
+    renderSetColumn();
+    return;
+  }
+  const current = currentSong();
+  const byId = new Map(songs.map((song) => [song.id, song]));
+  state.live.songs = order.map((id) => byId.get(id)).filter(Boolean);
+  if (current) state.live.songIndex = Math.max(0, state.live.songs.indexOf(current));
+  renderLive();
+  syncLiveToSet();
 }
 
 function renderLive() {

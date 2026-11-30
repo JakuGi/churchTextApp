@@ -300,6 +300,14 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .setitem.is-current .setitem__sys, .setitem.is-current .setitem__num { color: var(--accent-ink); }
 .setitem.is-onair { box-shadow: 0 0 0 3px rgba(46,204,113,.55); }
 .setitem.is-done { opacity: .5; }
+/* Presúvanie podržaním prsta: bez výberu textu a systémového menu */
+.setitem { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.setcol.is-sorting { overflow: hidden; }
+.setcol.is-sorting .setitem { transition: none; }
+.setitem.is-dragging {
+  position: relative; z-index: 5; opacity: 1; border-color: var(--fg);
+  box-shadow: 0 14px 34px rgba(0,0,0,.6); transform-origin: center;
+}
 .live__right .versegrid { flex: 1; min-height: 0; overflow-y: auto; }
 
 .preview { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
