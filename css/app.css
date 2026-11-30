@@ -250,6 +250,7 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .check { flex-direction: row !important; align-items: center; gap: 12px !important; min-height: 52px; }
 .check input { width: 26px; height: 26px; accent-color: var(--accent); }
 .value { color: var(--accent); font-weight: 700; }
+.about { display: flex; align-items: center; gap: 14px; font-size: 18px; }
 
 /* --------------------------------------------------------------- naživo */
 .view--live { background: var(--bg); }

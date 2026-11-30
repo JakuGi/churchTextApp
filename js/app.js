@@ -1690,6 +1690,26 @@ function renderFontLimits() {
   $('#fontMaxValue').textContent = `${state.settings.fontMax} %`;
 }
 
+/**
+ * Verzia aplikácie v nastaveniach. V Androide ju dá natívna časť
+ * (versionName), v prehliadači sa prečíta z package.json – číslo sa tak
+ * nezapisuje na ďalšie, štvrté miesto.
+ */
+async function renderAppVersion() {
+  const node = $('#appVersion');
+  if (!node) return;
+  let version = isNative ? call('version') : '';
+  if (!version) {
+    try {
+      const response = await fetch('package.json', { cache: 'no-store' });
+      if (response.ok) version = (await response.json()).version || '';
+    } catch {
+      version = '';
+    }
+  }
+  node.textContent = version || 'neznáma';
+}
+
 function renderSettings() {
   $('#castAppId').value = state.settings.castAppId;
   $('#themeSelect').value = state.settings.theme;
@@ -2408,6 +2428,7 @@ async function main() {
   setupEditor();
   bindEvents();
   renderSettings();
+  renderAppVersion();
   if (isNative) {
     document.body.classList.add('is-native');
     renderDisplayStatus({ connected: !!call('displayName'), name: call('displayName') || '' });

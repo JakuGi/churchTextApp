@@ -44,6 +44,10 @@ overená.
 - Odstránené pole na rýchle pridávanie a tlačidlo „Spustiť premietanie“.
   Piesne sa pridávajú z Knižnice alebo cez „Číslo piesne“.
 
+**Nastavenia**
+
+- Na konci nastavení pribudla časť **O aplikácii** s číslom verzie.
+
 ## a0.1.11
 
 **Známe chyby (opravené vo verzii a0.1.12)**
