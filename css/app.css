@@ -344,9 +344,16 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 }
 /* Len číslo slohy (R = refrén), veľké a na stred voľného miesta */
 .vscreen__label {
-  flex: 0 0 52px; display: flex; align-items: center; justify-content: center;
+  flex: 0 0 52px; display: flex; flex-direction: column; gap: 6px;
+  align-items: center; justify-content: center;
   font-weight: 800; font-size: 34px; line-height: 1;
 }
+/* Veľkosť písma slohy (v % výšky plochy) pod číslom slohy. */
+.vscreen__size {
+  font-size: 12px; font-weight: 500; color: var(--muted); opacity: .75; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.vscreen__size:empty { display: none; }
 .vscreen--chorus .vscreen__label { color: var(--accent); }
 /* Rámik zaberie zvyšok riadku a obrazovka v ňom je vždy presne 16:9 – taká
    veľká, ako dovolí užšia strana (samotné aspect-ratio pri flex: 1 prehrávalo
