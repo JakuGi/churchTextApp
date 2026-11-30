@@ -10,6 +10,11 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.21
+
+- V Knižnici v ľavom stĺpci zmizol vysvetľujúci text o priečinku s
+  piesňami nad tlačidlom *Načítať priečinok*.
+
 ## a0.1.20
 
 - V Knižnici zostáva vyhľadávacie pole stále na svojom mieste hore –

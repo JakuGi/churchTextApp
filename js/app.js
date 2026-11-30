@@ -2462,9 +2462,9 @@ async function syncSongsToFolder(present) {
 
 /** Vysvetlivka, kam sa dajú nahrať piesne z počítača. */
 function renderSongsFolderHint() {
-  const hint = $('#songsFolderHint');
-  if (!hint || !isNative) return;
-  const path = call('songsFolder') || 'Stiahnuté/Organista/piesne';
+  if (!isNative) return;
+  // Vysvetľujúci text nad tlačidlami bol na želanie odstránený (a0.1.21) –
+  // ostáva len prepínanie medzi veľkým a malým tlačidlom.
   // Keď je priečinok potvrdený, číta sa sám pri každom spustení a veľké
   // tlačidlo netreba – zostane len malé na opätovné načítanie.
   const known = !!call('hasSongsFolder');
@@ -2472,15 +2472,6 @@ function renderSongsFolderHint() {
   const again = $('#reloadSongsFolder');
   if (big) big.hidden = known;
   if (again) again.hidden = !known;
-  hint.innerHTML = known
-    ? `Piesne sa načítavajú pri každom spustení z priečinka <strong>${path}</strong>. `
-      + 'Súbory .xml doň skopíruj z počítača cez USB kábel; podpriečinky sa stanú zbierkami. '
-      + 'Nové piesne z aplikácie sa doň ukladajú samy. Ak si niečo pridal počas behu '
-      + 'aplikácie, načítaj priečinok znovu tlačidlom vyššie.'
-    : `Piesne z počítača skopíruj cez USB kábel do priečinka <strong>${path}</strong> `
-      + '(v počítači: Tablet → Interná pamäť → Download → Organista → piesne) a potom '
-      + 'ťukni na tlačidlo vyššie. Android sa raz spýta, či môže priečinok čítať – '
-      + 'potvrď <strong>Použiť tento priečinok</strong>. Podpriečinky sa stanú zbierkami.';
 }
 
 /** Natívna časť najprv povie, koľko súborov v priečinku našla. */
