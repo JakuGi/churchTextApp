@@ -1402,7 +1402,6 @@ function renderSetColumn() {
     item.className = 'setitem';
     item.classList.toggle('is-current', current);
     item.classList.toggle('is-onair', !screenBlank() && airSong().id === song.id);
-    item.classList.toggle('is-done', index < state.live.songIndex);
     item.title = song.title;
     const sys = document.createElement('span');
     sys.className = 'setitem__sys';

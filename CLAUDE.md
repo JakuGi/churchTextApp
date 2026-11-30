@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.18`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.19`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -194,8 +194,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **Stĺpec SET v premietaní** (`renderSetColumn`, `.setwrap/.setcol/.setitem`):
   zbierka + číslo (bez čísla zbierka + skrátený názov), hraná `is-current`
   (oranžová), `is-onair` zelený okraj **vnútri** políčka (`inset` box-shadow
-  – vonkajší obrys `.setcol` s `overflow` po stranách orezával, a0.1.18),
-  odohraté `is-done`. Na výšku je to
+  – vonkajší obrys `.setcol` s `overflow` po stranách orezával, a0.1.18).
+  Odohraté piesne sa **nestlmujú** (`is-done` zrušené v a0.1.19 na
+  želanie používateľa – všetky piesne vyzerajú rovnako). Na výšku je to
   vodorovný pás.
 - **Set ↔ premietanie** (`syncSetToLive`, volá ho `renderSetList` po každej
   zmene setu): keď premietanie ukazuje set (`state.live.fromSet`) alebo je

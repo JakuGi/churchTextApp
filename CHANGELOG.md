@@ -10,6 +10,12 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.19
+
+- Piesne v stĺpci SET nad vybranou piesňou už nie sú stlmené – všetky sa
+  zobrazujú rovnako. Odlíši sa len vybraná (oranžová) a premietaná
+  (zelený okraj).
+
 ## a0.1.18
 
 - Zelený okraj premietanej piesne v stĺpci SET je teraz vnútri políčka –
