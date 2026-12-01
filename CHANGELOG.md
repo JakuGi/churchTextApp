@@ -16,8 +16,9 @@ overená.
   premietania* do časti **Zbierky piesní**, nad číselníky jednotlivých zbierok.
 - **Vzhľad premietania** je rozdelený do troch skupín: *Písmo* (veľkosť,
   riadkovanie, najmenšie a najväčšie písmo, veľké písmená), *Farby a
-  prepínanie* (farebná téma, prelínanie, štart s čiernou obrazovkou,
-  nezhasínanie tabletu) a *Čo sa zobrazí na televízore* (hlavička, číslo slohy).
+  prepínanie* (farebná téma, prelínanie, *Čierna obrazovka pri spustení*,
+  *Tablet stále svieti*) a *Údaje* (*Hlavička*, *Číslo slohy* v rohu obrazovky
+  / pred textom). Popisy volieb sú kratšie.
   Vysvetlenie k veľkostiam písma sa ukáže až po ťuknutí na tlačidlo *i*.
 
 ## a0.1.27

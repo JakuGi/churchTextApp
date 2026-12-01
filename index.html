@@ -237,12 +237,12 @@
             <option value="400">pomalé</option>
           </select>
         </label>
-        <label class="check"><input type="checkbox" id="blankOnStart"> Spustiť premietanie s čiernou obrazovkou</label>
-        <label class="check"><input type="checkbox" id="keepAwake"> Nezhasínať tablet počas premietania</label>
+        <label class="check"><input type="checkbox" id="blankOnStart"> Čierna obrazovka pri spustení</label>
+        <label class="check"><input type="checkbox" id="keepAwake"> Tablet stále svieti</label>
       </div>
       <div class="card grid2">
-        <h3 class="card__group">Čo sa zobrazí na televízore</h3>
-        <label>Hlavička na televízore
+        <h3 class="card__group">Údaje</h3>
+        <label>Hlavička
           <select class="input" id="headerMode">
             <option value="both">číslo aj názov piesne</option>
             <option value="number">len číslo piesne</option>
@@ -250,8 +250,11 @@
             <option value="none">nezobrazovať nič</option>
           </select>
         </label>
-        <label class="check"><input type="checkbox" id="showVerseLabel"> Zobrazovať číslo slohy v rohu obrazovky</label>
-        <label class="check"><input type="checkbox" id="verseNumberInline"> Zobrazovať číslo slohy pred textom (napr. „1. Ó, Bože náš…“)</label>
+        <div class="checkgroup">
+          <span class="checkgroup__title">Číslo slohy</span>
+          <label class="check"><input type="checkbox" id="showVerseLabel"> v rohu obrazovky</label>
+          <label class="check"><input type="checkbox" id="verseNumberInline"> pred textom („1. Ó, Bože náš…“)</label>
+        </div>
       </div>
 
       <h2 class="section-title">Zbierky piesní</h2>
