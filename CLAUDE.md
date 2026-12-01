@@ -418,7 +418,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   = `playSong`: pridá pieseň na koniec setu (ak tam nie je), premietanie
   mimo setu vráti na set, prepne na Premietanie a vyberie túto pieseň
   (`air` nemení – na TV zostáva doterajšia sloha). Pieseň v sete má
-  tlačidlo „− Odobrať zo setu“ (od a0.1.25 červené `btn--danger`). Vpravo hore je `.dialog__corner` s ✎ (`#dialogEdit`) a ✕ (`data-close-dialog`), a0.1.25; spodné „Zavrieť“ je preč. Vedľa názvu je `#dialogInSet` („✓ V sete“). Ťuknutie na riadok v záložke **Set** otvorí
+  tlačidlo „− Odobrať zo setu“ (od a0.1.25 červené `btn--danger`). Vpravo hore je `.dialog__corner` s ✎ (`#dialogEdit`) a ✕ (`data-close-dialog`), a0.1.25; spodné „Zavrieť“ je preč. Ceruzka je všade SVG z `#liveEdit` (`EDIT_ICON` v `app.js`, trieda `.icon-edit`). Vedľa názvu je `#dialogInSet` („✓ V sete“). Ťuknutie na riadok v záložke **Set** otvorí
   tiež tento detail (od a0.1.24; predtým hneď premietalo).
 - **Otvorený dialóg sa pri otvorenej klávesnici posunie nad ňu**
   (`visualViewport.resize`/`scroll` v `bindEvents()`).

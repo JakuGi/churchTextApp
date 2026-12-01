@@ -18,6 +18,8 @@ overená.
   nie zelené.
 - Detail piesne sa zatvára krížikom **✕** vpravo hore (tlačidlo *Zavrieť*
   dole je preč), vedľa neho je ceruzka **✎** na úpravu piesne.
+- Ikonka *Upraviť* (ceruzka) je všade rovnaká ako v premietaní – v detaile
+  piesne, v zozname Knižnice aj na tlačidle *Nová pieseň*.
 - Keď pieseň v sete už je, vedľa jej názvu v detaile svieti zelené
   **✓ V sete**.
 

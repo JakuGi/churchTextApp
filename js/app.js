@@ -101,6 +101,9 @@ function toast(message, kind = 'info') {
 
 const JUMP_VIEWS = ['live', 'library', 'set'];
 
+/** Ikonka ceruzky „Upraviť“ – rovnaká ako v premietaní (#liveEdit), používa sa všade. */
+const EDIT_ICON = '<svg class="icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+
 function setView(view) {
   state.view = view;
   $$('.view').forEach((node) => node.classList.toggle('is-active', node.dataset.view === view));
@@ -219,7 +222,7 @@ function songRow(song, { action, actionLabel, subtitle }) {
     </div>`;
   const edit = document.createElement('button');
   edit.className = 'btn btn--icon';
-  edit.textContent = '✎';
+  edit.innerHTML = EDIT_ICON;
   edit.title = 'Upraviť pieseň';
   edit.onclick = (event) => {
     event.stopPropagation();
@@ -252,7 +255,7 @@ function renderSongList() {
     const path = (isNative && call('songsFolder')) || 'Stiahnuté/Organista/piesne';
     box.innerHTML = `<div class="empty">
       <h3>Knižnica je prázdna</h3>
-      <p>Napíš prvú pieseň tlačidlom <strong>✎ Nová pieseň</strong>, alebo načítaj priečinok
+      <p>Napíš prvú pieseň tlačidlom <strong>${EDIT_ICON} Nová pieseň</strong>, alebo načítaj priečinok
       s .xml súbormi tlačidlom <strong>Načítať priečinok</strong> – každý podpriečinok sa stane
       samostatnou zbierkou (napr. <em>JKS</em>).</p>
       <p class="only-native">Piesne z počítača: tablet pripoj USB káblom, súbory .xml skopíruj
