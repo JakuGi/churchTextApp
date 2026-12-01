@@ -10,10 +10,13 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
-## a0.1.38
+## a0.2.0
 
 - Po *↻ Znovu načítať priečinok* (alebo inom znovunačítaní knižnice) sa
   hneď obnovia aj piesne v premietaní a na televízore – netreba reštart.
+- Priečinok s piesňami sa prezrie aj pri návrate do appky a ešte raz pár
+  sekúnd po *↻ Znovu načítať priečinok* – zmeny súborov skopírovaných
+  z počítača, ktoré tablet ohlási s oneskorením, sa tak načítajú bez reštartu.
 
 ## a0.1.37
 
@@ -21,11 +24,13 @@ overená.
   televízore zobrazí aj v rozložení *Najväčší text*: je to pevný predel,
   slová cez neho neprechádzajú a medzera zostane.
 
-### Známe chyby (opravené vo verzii a0.1.38)
+### Známe chyby (opravené vo verzii a0.2.0)
 
 - Po úprave piesní v priečinku a *↻ Znovu načítať priečinok* ukazovalo
   premietanie (náhľady slôh aj TV) stále starý text piesní, ktoré už boli
-  v sete – až do reštartu appky.
+  v sete – až do reštartu appky. Na tablete bol niekedy starý text aj
+  v detaile piesne v Knižnici (pravdepodobne tablet ohlásil zmenu súboru
+  z počítača oneskorene).
 
 ## a0.1.36
 

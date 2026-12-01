@@ -34,13 +34,16 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.38`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.0`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
 
+> Od 1. 12. 2026 (na želanie používateľa) rad **a0.2.x** – ďalšie úpravy
+> idú ako `a0.2.<predchádzajúca+1>`.
+>
 > **Stále pravidlo od používateľa:** každá ďalšia úprava je nová verzia
-> `a0.1.<predchádzajúca+1>`, pokiaľ nepovie inak – **ale len vtedy, keď
+> `a0.<rad>.<predchádzajúca+1>`, pokiaľ nepovie inak – **ale len vtedy, keď
 > predchádzajúca verzia už bola vydaná** (zlúčená do `main`). Kým nie je,
 > ďalšie úpravy idú do tej istej, ešte nevydanej verzie (napr. všetko
 > v jednom otvorenom PR = jedna verzia). A vždy, keď sa opraví chyba,
@@ -464,8 +467,12 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   pondelka) – systémový výber sa nedal zladiť s appkou.
   Ťuknutie na `#calTitle` prepne `calendar.months` – mriežka `#calMonths`, šípky menia rok.
 - **Po `reloadLibrary()` sa obnovia aj piesne v premietaní** (`refreshLiveSongs`,
-  od a0.1.38): `state.live.songs` drží objekty piesní, takže po znovunačítaní
+  od a0.2.0): `state.live.songs` drží objekty piesní, takže po znovunačítaní
   priečinka by premietanie a TV ukazovali starý text až do reštartu.
+  Priečinok sa od a0.2.0 prezrie (bez `full`) aj pri `visibilitychange` (návrat
+  do appky) a 4 s po „↻ Znovu načítať priečinok“ – na tablete sa po kopírovaní
+  z počítača raz ukázal starý text aj v Knižnici (v prehliadači sa to
+  nezopakovalo; podozrenie: oneskorená zmena veľkosti / času súboru).
 - **Poradie pri štarte** (`main()`): `reloadLibrary()` → sety z priečinka a
   obnova rozpracovaného setu → až potom priečinok s piesňami (môže trvať).
   Kým beží, `songsLoading` ukazuje chýbajúce piesne setu ako „Načítavam

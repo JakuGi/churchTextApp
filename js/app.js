@@ -164,7 +164,7 @@ async function reloadLibrary() {
  * Premietanie si drží objekty piesní (state.live.songs). Po znovunačítaní
  * knižnice (napr. „↻ Znovu načítať priečinok“ po úprave súborov) ich treba
  * nahradiť novou podobou – inak premietanie aj TV ukazovali starý text až do
- * reštartu (a0.1.38).
+ * reštartu (a0.2.0).
  */
 function refreshLiveSongs() {
   let changed = false;
@@ -2526,7 +2526,13 @@ function bindEvents() {
     await syncSongsToFolder(result && result.filesInFolder);
   };
   // Úplné načítanie – súpis súborov sa nanovo zostaví zo všetkých súborov.
-  $('#reloadSongsFolder').onclick = () => loadSongsFolder({ full: true });
+  $('#reloadSongsFolder').onclick = async () => {
+    await loadSongsFolder({ full: true });
+    // Tablet niekedy ohlási zmenu súboru skopírovaného z počítača až o chvíľu
+    // (vtedy sa prečíta ešte starý obsah) – o pár sekúnd sa priečinok
+    // prezrie ešte raz a čo sa medzitým zmenilo, sa načíta (a0.2.0).
+    setTimeout(() => { loadSongsFolder(); }, 4000);
+  };
   $('#pickFolder').onclick = () => {
     if (isNative) startNativeImport('pick');
     else $('#folderInput').click();
@@ -3132,6 +3138,10 @@ async function main() {
         renderSongsDir();
         renderSongsFolderHint();
         await loadSongsFolderAtStart();
+      } else {
+        // Po návrate do appky (napr. po kopírovaní piesní z počítača) sa
+        // priečinok prezrie a zmenené súbory sa načítajú (a0.2.0).
+        await loadSongsFolder();
       }
       if (!setsFolderLoaded) {
         await loadSetsFolderAtStart();
