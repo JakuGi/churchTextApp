@@ -10,6 +10,13 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.29
+
+- Okno **Responzóriový žalm**: tlačidlo *Zavrieť* nahradil ✕ v pravom hornom
+  rohu, *+ Do setu (neukladať)* je zelené ako ostatné tlačidlá do setu.
+- *▶ Premietať teraz* sa volá **▶ Premietať** a robí to isté ako pri piesni:
+  žalm (neuložený) pridá na koniec setu a premietanie prepne rovno naň.
+
 ## a0.1.28
 
 - **Predvolený číselník** je v nastaveniach presunutý z časti *Vzhľad

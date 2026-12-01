@@ -422,6 +422,9 @@
 </dialog>
 
 <dialog id="psalmDialog" class="dialog dialog--wide">
+  <div class="dialog__corner">
+    <button class="btn btn--icon" data-close-dialog title="Zavrieť" aria-label="Zavrieť">✕</button>
+  </div>
   <h3>Responzóriový žalm</h3>
   <p class="hint">
     Žalm sa načíta z liturgického kalendára KBS (<code>lc.kbs.sk</code>) podľa dátumu.
@@ -450,10 +453,9 @@
   </div>
 
   <div class="dialog__actions">
-    <button class="btn" data-close-dialog>Zavrieť</button>
     <button class="btn btn--big" id="psalmSave" disabled>Uložiť medzi žalmy</button>
-    <button class="btn btn--big" id="psalmAddSet" disabled title="Pridá žalm do setu bez uloženia medzi žalmy">+ Do setu (neukladať)</button>
-    <button class="btn btn--primary btn--big" id="psalmPlay" disabled>▶ Premietať teraz</button>
+    <button class="btn btn--big btn--inset" id="psalmAddSet" disabled title="Pridá žalm do setu bez uloženia medzi žalmy">+ Do setu (neukladať)</button>
+    <button class="btn btn--primary btn--big" id="psalmPlay" disabled>▶ Premietať</button>
   </div>
 </dialog>
 

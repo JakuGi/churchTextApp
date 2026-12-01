@@ -770,13 +770,22 @@ async function savePsalm() {
   toast(`Žalm uložený: „${song.title}“`, 'ok');
 }
 
-/** Premietanie bez ukladania – pieseň žije len do zatvorenia aplikácie. */
+/** Neuložený žalm ako dočasná pieseň setu (pozri addPsalmToSet). */
+function tempPsalmSong() {
+  const song = { ...psalm.song, id: `docasny:${psalm.song.id}`, temporary: true };
+  tempSongs.set(song.id, song);
+  return song;
+}
+
+/**
+ * „▶ Premietať“ (od a0.1.29) – ako pri piesni: žalm (neuložený) pridá
+ * na koniec setu a premietanie prepne rovno naň.
+ */
 function playPsalm() {
   if (!psalm.song) return;
-  const song = { ...psalm.song, temporary: true };
-  tempSongs.set(song.id, song);
+  const song = tempPsalmSong();
   $('#psalmDialog').close();
-  startLive([song.id], 0);
+  playSong(song);
 }
 
 /**
@@ -785,8 +794,7 @@ function playPsalm() {
  */
 function addPsalmToSet() {
   if (!psalm.song) return;
-  const song = { ...psalm.song, id: `docasny:${psalm.song.id}`, temporary: true };
-  tempSongs.set(song.id, song);
+  const song = tempPsalmSong();
   if (addToSet(song.id)) $('#psalmDialog').close();
 }
 
