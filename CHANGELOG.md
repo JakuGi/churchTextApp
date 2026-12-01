@@ -10,6 +10,12 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.23
+
+- V Knižnici v detaile piesne už nie je tlačidlo *▶ Premietať*. Hlavné
+  (žlté) tlačidlo je **+ Do setu**; keď pieseň v sete už je, je zelené
+  *✓ V sete – odobrať*.
+
 ## a0.1.22
 
 **Prvá verzia podpísaná vlastným kľúčom.** Túto verziu treba ešte raz

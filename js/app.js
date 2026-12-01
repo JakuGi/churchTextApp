@@ -295,14 +295,13 @@ function openSongPreview(song) {
   addButton.textContent = alreadyIn ? '✓ V sete – odobrať' : '+ Do setu';
   addButton.title = alreadyIn ? 'Kliknutím pieseň odoberieš zo setu' : 'Pridať pieseň do setu';
   addButton.classList.toggle('btn--inset', alreadyIn);
+  // Hlavné (žlté) tlačidlo detailu je „+ Do setu“; keď už pieseň v sete je,
+  // je zelené „✓ V sete – odobrať“.
+  addButton.classList.toggle('btn--primary', !alreadyIn);
   addButton.onclick = () => {
     if (isInSet(song.id)) removeSongFromSet(song.id);
     else addToSet(song.id);
     dialog.close();
-  };
-  $('#dialogPlay').onclick = () => {
-    dialog.close();
-    startLive([song.id], 0);
   };
   dialog.showModal();
 }
