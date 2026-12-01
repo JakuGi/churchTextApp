@@ -451,6 +451,12 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 /* ✕ vpravo hore (detail piesne) – nadpis ho nesmie podliezť */
 .dialog__x { position: absolute; top: 12px; right: 12px; min-width: 48px; min-height: 48px; font-size: 20px; }
 .dialog__x ~ h3, .dialog__x ~ .hint { padding-right: 60px; }
+/* „✓ V sete“ vedľa názvu piesne v detaile */
+.dialog__title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.dialog__inset {
+  font-size: 14px; font-weight: 700; color: var(--ok); white-space: nowrap;
+  border: 1px solid rgba(46,204,113,.55); border-radius: 999px; padding: 3px 10px;
+}
 .dialog__body { max-height: 52vh; overflow-y: auto; margin: 14px 0; display: flex; flex-direction: column; gap: 14px; }
 .dialog__actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 .verse-preview { display: flex; gap: 14px; }

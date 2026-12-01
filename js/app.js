@@ -292,6 +292,7 @@ function openSongPreview(song) {
   };
   const addButton = $('#dialogAdd');
   const alreadyIn = isInSet(song.id);
+  $('#dialogInSet').hidden = !alreadyIn;
   addButton.textContent = alreadyIn ? '− Odobrať zo setu' : '+ Do setu';
   addButton.title = alreadyIn ? 'Kliknutím pieseň odoberieš zo setu' : 'Pridať pieseň do setu';
   // „+ Do setu“ je zelené (rámik a písmo), „− Odobrať zo setu“ červené.

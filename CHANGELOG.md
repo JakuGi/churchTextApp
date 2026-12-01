@@ -18,6 +18,8 @@ overená.
   nie zelené.
 - Detail piesne sa zatvára krížikom **✕** vpravo hore (tlačidlo *Zavrieť*
   dole je preč).
+- Keď pieseň v sete už je, vedľa jej názvu v detaile svieti zelené
+  **✓ V sete**.
 
 ## a0.1.24
 
