@@ -137,13 +137,40 @@ function idbBackend(db) {
 
 let backendPromise = null;
 
-function backend() {
+function rawBackend() {
   if (!backendPromise) {
     backendPromise = native
       ? Promise.resolve(nativeBackend())
       : openDB().then(idbBackend);
   }
   return backendPromise;
+}
+
+/*
+ * Odložený zápis celej knižnice (editor piesní). Uloženie jednej piesne
+ * v Androide znamená poslať celú knižnicu (pri stovkách piesní megabajty
+ * textu) cez most do natívnej časti – to blokuje rozhranie. Editor preto
+ * najprv ukáže výsledok a knižnicu zapíše až chvíľu potom. Pieseň samotná
+ * je vtedy už v priečinku s piesňami (writeSongFile), takže ani pád appky
+ * medzitým ju nestratí – pri štarte ju súpis súborov načíta znova.
+ * Každá iná operácia s úložiskom najprv počká na tento zápis (backend()),
+ * aby nečítala starý stav ani ho neprepísala.
+ */
+let deferredLibrary = null;
+
+async function flushLibrary() {
+  const job = deferredLibrary;
+  if (!job) return;
+  deferredLibrary = null;
+  clearTimeout(job.timer);
+  const api = await rawBackend();
+  await api.replaceAll('songs', job.songs);
+  await api.replaceAll('folders', job.folders);
+}
+
+async function backend() {
+  await flushLibrary();
+  return rawBackend();
 }
 
 /** 'android' | 'indexeddb' – pre informáciu v nastaveniach. */
@@ -215,6 +242,21 @@ export const store = {
   async replaceFolders(folders) {
     await (await backend()).replaceAll('folders', folders);
   },
+  /**
+   * Zapíše celú knižnicu (piesne + zbierky) o chvíľu neskôr – rozhranie sa
+   * medzitým stihne prekresliť. Ďalšie volanie skoršie odloženie nahradí.
+   */
+  replaceLibraryLater(songs, folders, { delay = 350, onError } = {}) {
+    if (deferredLibrary) clearTimeout(deferredLibrary.timer);
+    const job = { songs, folders, timer: 0 };
+    job.timer = setTimeout(() => {
+      if (deferredLibrary !== job) return;
+      flushLibrary().catch((error) => { if (onError) onError(error); });
+    }, delay);
+    deferredLibrary = job;
+  },
+  /** Hneď zapíše odloženú knižnicu (napr. keď ide appka na pozadie). */
+  flushLibrary,
   async sets() {
     return (await backend()).getAll('sets');
   },

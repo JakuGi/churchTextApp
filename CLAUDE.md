@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.25`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.26`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -340,6 +340,13 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   robí pri každom volaní celý výpis priečinka cez ContentProvider – pomáha
   to len pri opakovanom ukladaní do toho istého priečinka v rámci behu
   appky, nie pri prvom uložení.
+- **Odložený zápis knižnice po uložení piesne** (od a0.1.26): `onSave`
+  najprv zapíše súbor piesne (`writeSongFile`), prekreslí a ukáže toast,
+  celú knižnicu zapíše až `store.replaceLibraryLater` (~350 ms). Každé iné
+  volanie úložiska najprv počká (`backend()` → `flushLibrary()`), pri
+  `visibilitychange`/`pagehide` sa zapíše hneď. Editor ukáže „Ukladám…“ a
+  počká jeden snímok. V Kotline `Storage.commit` zapisuje na disk na
+  pozadí (jedno vlákno), `read` medzitým vracia obsah z pamäte (`latest`).
 - **Sety sa ukladajú aj do súborov** vedľa priečinka s piesňami
   (`Stiahnuté/Organista/sety`, `setsDir()` v `MainActivity.kt` odvodené z
   `songsDir().parentFile`) – funguje len s povoleným `MANAGE_EXTERNAL_STORAGE`
