@@ -340,14 +340,12 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   robí pri každom volaní celý výpis priečinka cez ContentProvider – pomáha
   to len pri opakovanom ukladaní do toho istého priečinka v rámci behu
   appky, nie pri prvom uložení.
-- **Nastavenia** (od a0.1.27): navrchu **O aplikácii** s verziou a
-  tlačidlom `#checkUpdate` („⬇ Aktualizovať“) – `findUpdate()` sa volá 3 s
-  po štarte (natívne) a do `#updateStatus` dá „Dostupná nová verzia …“ /
-  „Verzia je aktuálna“, vedľa malé `#updateRecheck` („↻ Skontrolovať“ =
-  `findUpdate`). `#checkUpdate` je `disabled`, kým nie je nová
-  verzia; potom ju `installLatestUpdate` rovno stiahne a nainštaluje (bez
-  `confirm`). Druhá obrazovka má len bodové nadpisy
-  (`.card__point`) bez dlhých vysvetliviek.
+- **Nastavenia** (od a0.1.27): navrchu **O aplikácii** v jednom riadku
+  (`.about`): názov, verzia, `#updateStatus` a jedno tlačidlo `#checkUpdate`
+  – bez novej verzie „↻ Skontrolovať“ (`findUpdate`), s novou „⬇ Aktualizovať“
+  (`btn--primary`, `onUpdateButton` → `installUpdate`, bez `confirm`;
+  `renderUpdateButton`). `findUpdate()` beží aj 3 s po štarte (natívne).
+  Druhá obrazovka má len krátke nadpisy (`.card__point`) bez vysvetliviek.
 - **Odložený zápis knižnice po uložení piesne** (od a0.1.26): `onSave`
   najprv zapíše súbor piesne (`writeSongFile`), prekreslí a ukáže toast,
   celú knižnicu zapíše až `store.replaceLibraryLater` (~350 ms). Každé iné

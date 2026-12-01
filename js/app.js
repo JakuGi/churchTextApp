@@ -530,7 +530,7 @@ window.organistaUpdateState = (info) => {
   } else {
     badge.textContent = info.error || 'Aktualizácia zlyhala.';
     badge.className = 'badge badge--warn';
-    $('#checkUpdate').disabled = !update.latest;
+    $('#checkUpdate').disabled = false;
   }
 };
 
@@ -581,45 +581,53 @@ function newestRelease(releases) {
 }
 
 /**
- * Zistí najnovšie vydanie na GitHube a stav ukáže vedľa tlačidla
- * „Aktualizovať“ v nastaveniach. Volá sa pri každom spustení appky
- * a ťuknutím na stav. „Aktualizovať“ je aktívne, len keď je nová verzia.
+ * Jedno tlačidlo v nastaveniach: bez novej verzie „↻ Skontrolovať“, keď je
+ * nová verzia dostupná, „⬇ Aktualizovať“ (žlté).
+ */
+function renderUpdateButton() {
+  const button = $('#checkUpdate');
+  if (!button) return;
+  button.textContent = update.latest ? '⬇ Aktualizovať' : '↻ Skontrolovať';
+  button.classList.toggle('btn--primary', !!update.latest);
+}
+
+/**
+ * Zistí najnovšie vydanie na GitHube a stav ukáže v nastaveniach
+ * (O aplikácii). Volá sa pri každom spustení appky a tlačidlom Skontrolovať.
  */
 async function findUpdate() {
   const button = $('#checkUpdate');
   const badge = $('#updateStatus');
   const current = call('version') || '0.0.0';
-  const recheck = $('#updateRecheck');
   badge.textContent = 'Kontroluje sa nová verzia…';
   badge.className = 'badge';
-  recheck.disabled = true;
+  button.disabled = true;
   try {
     const releases = JSON.parse(await fetchNative(RELEASE_API));
     const latest = newestRelease(releases);
     if (!latest) throw new Error('Nenašla sa žiadna verzia na stiahnutie.');
     const newer = isNewer(latest.version, current);
     update.latest = newer ? latest : null;
-    button.disabled = !newer;
-    badge.textContent = newer
-      ? `Dostupná nová verzia ${latest.version}`
-      : 'Verzia je aktuálna';
+    badge.textContent = newer ? `Dostupná nová verzia ${latest.version}` : 'Verzia je aktuálna';
     badge.className = newer ? 'badge badge--ok' : 'badge';
-    return update.latest;
-  } catch (error) {
+  } catch {
     update.latest = null;
-    button.disabled = true;
     badge.textContent = 'Novú verziu sa nepodarilo overiť';
     badge.className = 'badge badge--warn';
-    return null;
   } finally {
-    recheck.disabled = false;
+    button.disabled = false;
+    renderUpdateButton();
   }
+  return update.latest;
 }
 
-/** Tlačidlo „Aktualizovať“ (aktívne len pri novej verzii): stiahne ju a nainštaluje. */
-function installLatestUpdate() {
+/** Tlačidlo: pri novej verzii ju stiahne a nainštaluje, inak skontroluje. */
+function onUpdateButton() {
   const latest = update.latest;
-  if (!latest) return;
+  if (!latest) {
+    findUpdate();
+    return;
+  }
   const badge = $('#updateStatus');
   $('#checkUpdate').disabled = true;
   autoBackup();
@@ -2275,8 +2283,7 @@ function bindEvents() {
     toast('Knižnica vymazaná.', 'ok');
   };
   $('#loadSamples').onclick = loadSampleSongs;
-  if ($('#checkUpdate')) $('#checkUpdate').onclick = installLatestUpdate;
-  if ($('#updateRecheck')) $('#updateRecheck').onclick = () => { findUpdate(); };
+  if ($('#checkUpdate')) $('#checkUpdate').onclick = onUpdateButton;
   $('#exportLibrary').onclick = exportLibrary;
 
   $$('[data-close-dialog]').forEach((node) => {

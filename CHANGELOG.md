@@ -15,14 +15,12 @@ overená.
 - V nastaveniach v časti **Druhá obrazovka** sú namiesto dlhých vysvetliviek
   len krátke nadpisy (písmom ako *Farebná téma*, *Veľkosť písma*): *Pripojenie televízora* a *Premietanie, aj keď
   je appka na pozadí*. Stav pri tlačidlách je tiež kratší.
-- Sekcia **O aplikácii** je v nastaveniach navrchu a je v nej aj tlačidlo
-  **⬇ Aktualizovať** (predtým *Skontrolovať novú verziu* v samostatnej
-  sekcii). Appka pri každom spustení zistí, či je nová verzia, a vedľa
-  tlačidla ukáže zelené *Dostupná nová verzia …* alebo *Verzia je aktuálna*.
-  Malým tlačidlom **↻ Skontrolovať** vedľa sa verzia overí znova
-  (*Kontroluje sa nová verzia…*). *Aktualizovať* je
-  aktívne len vtedy, keď je nová verzia – vtedy ju rovno stiahne
-  a nainštaluje.
+- Sekcia **O aplikácii** je v nastaveniach navrchu, všetko v jednom riadku:
+  *Organista*, verzia, stav (*Verzia je aktuálna* / zelené *Dostupná nová
+  verzia …*) a jedno tlačidlo. Bez novej verzie je to **↻ Skontrolovať**,
+  keď je nová verzia, zmení sa na žlté **⬇ Aktualizovať**, ktoré ju rovno
+  stiahne a nainštaluje. Appka novú verziu hľadá aj pri každom spustení.
+  Samostatná sekcia *Aktualizácia aplikácie* je preč.
 
 ## a0.1.26
 
