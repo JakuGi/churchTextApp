@@ -477,6 +477,7 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .dialog__corner { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
 .dialog__corner .btn { min-width: 48px; min-height: 48px; font-size: 20px; }
 .dialog__corner ~ h3, .dialog__corner ~ .hint { padding-right: 116px; }
+#songDialog .dialog__corner ~ h3, #songDialog .dialog__corner ~ .hint { padding-right: 172px; }
 /* „✓ V sete“ vedľa názvu piesne v detaile */
 .dialog__title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .dialog__inset {

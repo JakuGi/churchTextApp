@@ -293,6 +293,13 @@ function openSongPreview(song) {
     dialog.close();
     openEditor(song);
   };
+  // Kôš (od a0.1.31) – dočasné piesne (neuložený žalm) sa zmazať nedajú.
+  $('#dialogDelete').hidden = Boolean(song.temporary);
+  $('#dialogDelete').onclick = async () => {
+    if (!confirm(`Naozaj zmazať pieseň „${song.title}“ z knižnice?`)) return;
+    dialog.close();
+    await deleteSong(song);
+  };
   const addButton = $('#dialogAdd');
   const alreadyIn = isInSet(song.id);
   $('#dialogInSet').hidden = !alreadyIn;
@@ -320,6 +327,19 @@ function openSongPreview(song) {
  * Premietanie a vyberie sa táto pieseň. Na TV
  * zostáva doterajšia sloha, kým organista neťukne na slohu novej piesne.
  */
+/** Zmaže pieseň z knižnice aj zo súboru (editor aj kôš v detaile piesne). */
+async function deleteSong(song) {
+  removeSongFile(song);
+  await store.deleteSongs([song.id]);
+  state.set.items = state.set.items.filter((id) => id !== song.id);
+  state.live.songs = state.live.songs.filter((item) => item.id !== song.id);
+  state.live.songIndex = Math.min(state.live.songIndex, Math.max(0, state.live.songs.length - 1));
+  state.live.verseIndex = 0;
+  verseScreens.key = '';
+  await reloadLibrary();
+  toast(`Pieseň „${song.title}“ zmazaná.`, 'ok');
+}
+
 function playSong(song) {
   if (!isInSet(song.id)) addToSet(song.id, { silent: true });
   // Premietanie mimo setu (napr. žalm „Premietať teraz“) sa vráti na set.
@@ -1010,16 +1030,8 @@ function setupEditor() {
       }
     },
     onDelete: async (song) => {
-      removeSongFile(song);
-      await store.deleteSongs([song.id]);
-      state.set.items = state.set.items.filter((id) => id !== song.id);
-      state.live.songs = state.live.songs.filter((item) => item.id !== song.id);
-      state.live.songIndex = Math.min(state.live.songIndex, Math.max(0, state.live.songs.length - 1));
-      state.live.verseIndex = 0;
-      verseScreens.key = '';
       editorReturn = 'library';
-      await reloadLibrary();
-      toast(`Pieseň „${song.title}“ zmazaná.`, 'ok');
+      await deleteSong(song);
       setView('library');
     },
     onClose: () => {
