@@ -2769,10 +2769,8 @@ async function main() {
   startAutoBackup();
 
   const kind = await storageKind();
-  $('#storageInfo').textContent = kind === 'android'
-    ? 'Piesne sú uložené v súkromnom priečinku aplikácie v tablete. Iná aplikácia sa k nim '
-      + 'nedostane a Android ich zálohuje spolu s aplikáciou. Zálohu si vieš uložiť aj ručne tlačidlom vyššie.'
-    : 'Piesne sa ukladajú do databázy prehliadača (IndexedDB) v tomto zariadení.';
+  $('#storageInfo').hidden = kind === 'android';
+  $('#storageInfo').textContent = 'Piesne sa ukladajú do databázy prehliadača (IndexedDB) v tomto zariadení.';
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

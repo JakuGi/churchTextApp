@@ -20,6 +20,8 @@ overená.
   *Tablet stále svieti*) a *Údaje* (*Hlavička* – zaškrtávatká číslo piesne /
   názov piesne, *Číslo slohy* – v rohu obrazovky / pred textom). Popisy volieb
   sú kratšie.
+- V časti **Údržba** v tablete zostala len informácia o automatickej zálohe
+  (text o súkromnom priečinku aplikácie je preč).
   Vysvetlenie k veľkostiam písma sa ukáže až po ťuknutí na tlačidlo *i*.
 
 ## a0.1.27
