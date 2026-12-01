@@ -128,6 +128,7 @@ export function createDisplay(root, options = {}) {
       const div = document.createElement('div');
       div.className = 'line';
       div.textContent = text;
+      if (!text) div.innerHTML = '&nbsp;'; // prázdny riadok (a0.1.37)
       linesBox.appendChild(div);
     });
     let size = Math.max(6, layout.fontSize);

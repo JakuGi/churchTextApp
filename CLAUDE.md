@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.36`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.37`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -115,7 +115,7 @@ repozitára. **Tajomstvá sú nastavené od 30. 11. 2026**, prvá podpísaná
 verzia je a0.1.22 (kľúč `organista.jks`, alias `organista`, SHA-256
 odtlačok certifikátu začína `DC:30:C4:28`; záloha kľúča je u používateľa).
 
-Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 57
+Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 59
 testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 
 ## 5. Dôležité rozhodnutia a prečo
@@ -327,7 +327,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   interpunkciou 1, uprostred vety 3, spojenie pôvodných riadkov 0,5). Šírky slov
   meria canvas (`measurer()` v `display-core.js`, rovnaké písmo, pri
   veľkých písmenách `toLocaleUpperCase`), na záver DOM poistka zmenší písmo,
-  keby text pretiekol. Prázdne `.meta` (vypnutý názov / číslo slohy) sa
+  keby text pretiekol. Prázdny riadok v slohe je od a0.1.37 pevný predel
+  (`blankAfter` v `tokenize`, `lineWidth` cez predel = ∞, výška počíta
+  `k + blanks` riadkov, vo výsledku ostane `''` → `&nbsp;`). Prázdne `.meta` (vypnutý názov / číslo slohy) sa
   v tomto režime skryjú (`hidden`), takže ich miesto dostane text. Testy:
   `tests/textfit.test.js`.
 - **Keď sa zalamuje, tak vyvážene** (`setWrap()` v `display-core.js`):

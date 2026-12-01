@@ -18,6 +18,9 @@
 //    uprostred vety najviac a spojenie dvoch pôvodných riadkov trochu.
 //    Keď teda zmena riadkovania nepomôže, zostanú pôvodné riadky.
 //
+// Prázdny riadok v slohe (od a0.1.37) je pevný predel: riadok cezeň nejde a
+// prázdny riadok zostane aj vo výsledku (zaberá výšku jedného riadku).
+//
 // Modul nemá závislosti na DOM – šírky slov dodá volajúci (measure), takže
 // sa dá testovať aj v Node.
 
@@ -41,15 +44,23 @@ export function tokenize(lines) {
   const words = [];
   lines.forEach((line) => {
     const parts = String(line || '').split(/\s+/).filter(Boolean);
+    // Prázdny riadok: za posledným slovom pred ním je pevný predel.
+    if (!parts.length) {
+      if (words.length) words[words.length - 1].blankAfter += 1;
+      return;
+    }
     parts.forEach((text, index) => {
       const lineEnd = index === parts.length - 1;
       words.push({
         text,
         lineEnd,
+        blankAfter: 0,
         breakCost: lineEnd ? COST.lineEnd : (/[,.;:!?…–—)]$/.test(text) ? COST.punct : COST.plain),
       });
     });
   });
+  // Prázdne riadky na konci slohy sa nepočítajú.
+  if (words.length) words[words.length - 1].blankAfter = 0;
   return words;
 }
 
@@ -78,9 +89,15 @@ export function bestLayout(lines, opts) {
 
   const prefix = [0];
   widths.forEach((w, i) => { prefix[i + 1] = prefix[i] + w; });
-  /** Šírka riadku zo slov from..to-1 pri písme ref. */
-  const lineWidth = (from, to) => prefix[to] - prefix[from] + space * (to - from - 1);
-  const heightFont = (k) => opts.height / (k * lineHeight);
+  // Pevné predely (prázdne riadky): hard[i] = počet predelov za slovami 0..i-1.
+  const hard = [0];
+  words.forEach((word, i) => { hard[i + 1] = hard[i] + (word.blankAfter ? 1 : 0); });
+  const blanks = words.reduce((sum, word) => sum + word.blankAfter, 0);
+  /** Šírka riadku zo slov from..to-1 pri písme ref (cez pevný predel nejde). */
+  const lineWidth = (from, to) => (hard[to - 1] - hard[from] > 0
+    ? Infinity
+    : prefix[to] - prefix[from] + space * (to - from - 1));
+  const heightFont = (k) => opts.height / ((k + blanks) * lineHeight);
   const widthFont = (w) => (opts.width * ref) / w;
 
   // ---- 1. krok: najväčšie dosiahnuteľné písmo -------------------------------
@@ -149,8 +166,10 @@ export function bestLayout(lines, opts) {
     }
   }
   if (!winner) return null;
-  return {
-    fontSize: Math.floor(winner.font),
-    lines: winner.breaks.map(([a, b]) => words.slice(a, b).map((word) => word.text).join(' ')),
-  };
+  const out = [];
+  for (const [a, b] of winner.breaks) {
+    out.push(words.slice(a, b).map((word) => word.text).join(' '));
+    for (let j = 0; j < words[b - 1].blankAfter; j += 1) out.push('');
+  }
+  return { fontSize: Math.floor(winner.font), lines: out };
 }
