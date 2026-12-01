@@ -34,13 +34,16 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.37`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.0`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
 
+> Od 1. 12. 2026 (na želanie používateľa) rad **a0.2.x** – ďalšie úpravy
+> idú ako `a0.2.<predchádzajúca+1>`.
+>
 > **Stále pravidlo od používateľa:** každá ďalšia úprava je nová verzia
-> `a0.1.<predchádzajúca+1>`, pokiaľ nepovie inak – **ale len vtedy, keď
+> `a0.<rad>.<predchádzajúca+1>`, pokiaľ nepovie inak – **ale len vtedy, keď
 > predchádzajúca verzia už bola vydaná** (zlúčená do `main`). Kým nie je,
 > ďalšie úpravy idú do tej istej, ešte nevydanej verzie (napr. všetko
 > v jednom otvorenom PR = jedna verzia). A vždy, keď sa opraví chyba,
@@ -115,7 +118,7 @@ repozitára. **Tajomstvá sú nastavené od 30. 11. 2026**, prvá podpísaná
 verzia je a0.1.22 (kľúč `organista.jks`, alias `organista`, SHA-256
 odtlačok certifikátu začína `DC:30:C4:28`; záloha kľúča je u používateľa).
 
-Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 59
+Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 61
 testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 
 ## 5. Dôležité rozhodnutia a prečo
@@ -142,9 +145,21 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   prijatím stavu a jeho vykreslením – v okne na druhej obrazovke sa časovače
   môžu oneskoriť a obraz potom zaostával o krok. Každá správa nesie `ts`
   a staršie sa zahadzujú; v Androide ide stav len natívnou cestou.
-- **Záloha nesie zbierku aj názov súboru** (`<zbierka>`, `<subor>` v `songToXml`).
-  Identifikátor piesne je `zbierka/súbor` (pri viacerých piesňach v súbore
-  s `#poradím`), takže po obnove zo zálohy sedia aj uložené sety.
+- **Zbierka = podpriečinok** (od a0.2.0, na želanie používateľa). `buildSong`
+  berie `<zbierka>`/`<subor>` len pri `context.restore` a súbore so zoznamom
+  `<piesne>` (záloha celej knižnice – `restoreFromAutoBackup`, ručný import
+  `handleFiles` s `restore: true`); inak rozhoduje priečinok. `songToXml`
+  značky stále zapisuje (kvôli zálohe). Identifikátor piesne je
+  `zbierka/súbor` (pri viacerých piesňach v súbore s `#poradím`), takže po
+  obnove zo zálohy sedia aj uložené sety. Obnovené / ručne načítané piesne sa
+  hneď zapíšu do priečinka (`writeSongsToFolder`).
+  `loadSongsFolder`: piesne v knižnici bez súboru v priečinku („siroty“) –
+  keď je súbor s rovnakým názvom v inom podpriečinku (`matchMovedSongs` v
+  `songindex.js`), sirota sa zmaže a `remapSongIds` prepne set, uložené sety
+  aj premietanie na nové id; inak sa jej súbor dopíše. To isté prepnutie
+  platí pre súbor presunutý medzi podpriečinkami. `INDEX_VERSION` = 2.
+  `writeSongFile`/`removeSongFile` pri piesni s `#` zapíšu celý súbor so
+  zvyšnými piesňami (`fileSiblings`, `songsXml`).
 - **Súpis súborov s piesňami** (`js/songindex.js`, od a0.1.11): pri štarte
   `loadSongsFolder()` zavolá natívne `scanSongsFolder` (len cesta, zbierka,
   veľkosť, čas zmeny – bez obsahu; v SAF jedným dotazom
@@ -463,6 +478,13 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `#calDialog` (`openCalendar`/`renderCalendar`/`pickCalendarDay`, týždeň od
   pondelka) – systémový výber sa nedal zladiť s appkou.
   Ťuknutie na `#calTitle` prepne `calendar.months` – mriežka `#calMonths`, šípky menia rok.
+- **Po `reloadLibrary()` sa obnovia aj piesne v premietaní** (`refreshLiveSongs`,
+  od a0.2.0): `state.live.songs` drží objekty piesní, takže po znovunačítaní
+  priečinka by premietanie a TV ukazovali starý text až do reštartu.
+  Priečinok sa od a0.2.0 prezrie (bez `full`) aj pri `visibilitychange` (návrat
+  do appky) a 4 s po „↻ Znovu načítať priečinok“ – na tablete sa po kopírovaní
+  z počítača raz ukázal starý text aj v Knižnici (v prehliadači sa to
+  nezopakovalo; podozrenie: oneskorená zmena veľkosti / času súboru).
 - **Poradie pri štarte** (`main()`): `reloadLibrary()` → sety z priečinka a
   obnova rozpracovaného setu → až potom priečinok s piesňami (môže trvať).
   Kým beží, `songsLoading` ukazuje chýbajúce piesne setu ako „Načítavam

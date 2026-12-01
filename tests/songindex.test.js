@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { planIndexUpdate, applyIndexUpdate, INDEX_VERSION } from '../js/songindex.js';
+import { planIndexUpdate, applyIndexUpdate, matchMovedSongs, INDEX_VERSION } from '../js/songindex.js';
 
 const file = (path, size = 100, mtime = 1000) => {
   const parts = path.split('/');
@@ -98,4 +98,13 @@ test('nový podpriečinok = nové súbory na načítanie', () => {
   const plan = planIndexUpdate(index, [file('JKS/1.xml'), file('Vianoce/tichá.xml')]);
   assert.deepEqual(plan.read, ['Vianoce/tichá.xml']);
   assert.deepEqual(plan.added, ['Vianoce/tichá.xml']);
+});
+
+test('presunutý súbor: stará pieseň sa nájde v novom podpriečinku', () => {
+  const { moved, elsewhere } = matchMovedSongs(
+    ['Zalmy/z1.xml', 'JKS/zmazana.xml', 'A/dvakrat.xml', 'X/viac.xml#2'],
+    ['Žalmy/z1.xml', 'B/dvakrat.xml', 'C/dvakrat.xml', 'Y/viac.xml#2', 'JKS/ina.xml'],
+  );
+  assert.deepEqual([...moved], [['Zalmy/z1.xml', 'Žalmy/z1.xml'], ['X/viac.xml#2', 'Y/viac.xml#2']]);
+  assert.deepEqual([...elsewhere].sort(), ['A/dvakrat.xml', 'X/viac.xml#2', 'Zalmy/z1.xml']);
 });

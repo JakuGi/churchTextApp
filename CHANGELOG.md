@@ -10,12 +10,48 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.0
+
+- Po *↻ Znovu načítať priečinok* (alebo inom znovunačítaní knižnice) sa
+  hneď obnovia aj piesne v premietaní a na televízore – netreba reštart.
+- Priečinok s piesňami sa prezrie aj pri návrate do appky a ešte raz pár
+  sekúnd po *↻ Znovu načítať priečinok* – zmeny súborov skopírovaných
+  z počítača, ktoré tablet ohlási s oneskorením, sa tak načítajú bez reštartu.
+- **Zbierku piesne určuje len podpriečinok**, v ktorom súbor leží
+  (`Stiahnuté/Organista/piesne/<zbierka>/`). Značka `<zbierka>` v súbore sa
+  už neberie do úvahy (platí len pri obnove zo zálohy celej knižnice).
+  Presunutím súboru do iného podpriečinka sa pieseň presunie aj v appke –
+  stará sa odoberie a sety aj premietanie sa prepnú na novú.
+- Piesne v knižnici, ktoré v priečinku nemajú súbor (napr. načítané z iného
+  priečinka alebo obnovené zo zálohy), sa doň zapíšu do podpriečinka svojej
+  zbierky. Ak je súbor s rovnakým názvom v inom podpriečinku, pieseň sa
+  presunie tam.
+- Prvé spustenie po aktualizácii načíta priečinok s piesňami celý nanovo.
+- Úprava alebo zmazanie piesne zo súboru s viacerými piesňami už neprepíše
+  ostatné piesne z toho istého súboru.
+
 ## a0.1.37
 
 - Prázdny riadok vnútri slohy (v editore dvakrát Enter v poli slohy) sa na
   televízore zobrazí aj v rozložení *Najväčší text*: je to pevný predel,
   slová cez neho neprechádzajú a medzera zostane.
 
+### Známe chyby (opravené vo verzii a0.2.0)
+
+- Po úprave piesní v priečinku a *↻ Znovu načítať priečinok* ukazovalo
+  premietanie (náhľady slôh aj TV) stále starý text piesní, ktoré už boli
+  v sete – až do reštartu appky. Na tablete bol niekedy starý text aj
+  v detaile piesne v Knižnici (pravdepodobne tablet ohlásil zmenu súboru
+  z počítača oneskorene).
+
+
+### Známe chyby (opravené vo verzii a0.2.0)
+
+- Značka `<zbierka>` v súbore mala prednosť pred podpriečinkom. Súbor
+  upravený na počítači (napr. „Zalmy“ bez dĺžňa) tak vytvoril novú zbierku
+  a stará verzia piesne zostala v pôvodnej.
+- Úprava piesne zo súboru s viacerými piesňami prepísala súbor len touto
+  jednou piesňou.
 ## a0.1.36
 
 - Okno *Žalm na dnes* aj jeho kalendár sa zavrú ťuknutím mimo okna, rovnako ako detail piesne.

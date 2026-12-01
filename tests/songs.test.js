@@ -97,8 +97,9 @@ test('záloha si pamätá zbierku aj názov súboru', () => {
   assert.match(xml, /<zbierka>JKS<\/zbierka>/);
   assert.match(xml, /<subor>342-Ó_Bože_náš\.xml<\/subor>/);
 
-  // obnova zo zálohy: súbor sa volá inak, zbierka sa aj tak zachová
-  const [restored] = parseSongFile(xml, { folder: 'Ostatné', fileName: 'organista-zaloha-auto.xml' });
+  // obnova zo zálohy (zoznam <piesne>): súbor sa volá inak, zbierka sa aj tak zachová
+  const backup = `<piesne>\n${xml.replace(/<\?xml[^>]*\?>\s*/, '')}</piesne>`;
+  const [restored] = parseSongFile(backup, { folder: 'Ostatné', fileName: 'organista-zaloha-auto.xml', restore: true });
   assert.equal(restored.folder, 'JKS');
   assert.equal(restored.fileName, '342-Ó_Bože_náš.xml');
   assert.equal(restored.id, song.id, 'identifikátor zostáva, takže uložené sety fungujú');
@@ -115,9 +116,30 @@ test('záloha viacerých zbierok sa obnoví do pôvodných zbierok', () => {
   const body = songs.map((song) => songToXml(song).replace(/<\?xml[^>]*\?>\s*/, '').trim()).join('\n');
   const backup = `<?xml version="1.0" encoding="UTF-8"?>\n<piesne>\n${body}\n</piesne>\n`;
 
-  const restored = parseSongFile(backup, { folder: 'Ostatné', fileName: 'organista-zaloha-auto.xml' });
+  const restored = parseSongFile(backup, { folder: 'Ostatné', fileName: 'organista-zaloha-auto.xml', restore: true });
   assert.equal(restored.length, songs.length);
   assert.deepEqual(restored.map((s) => s.folder), songs.map((s) => s.folder));
   assert.deepEqual(restored.map((s) => s.id), songs.map((s) => s.id));
   assert.equal(new Set(restored.map((s) => s.id)).size, restored.length, 'identifikátory sú jedinečné');
+});
+
+test('zbierku určuje podpriečinok, nie značka <zbierka> v súbore', () => {
+  const [song] = parseSongFile(read('songs/JKS/342-Ó_Bože_náš.xml'), {
+    folder: 'Žalmy', fileName: '342.xml', folderSystem: 'JKS',
+  });
+  const xml = songToXml(song).replace('<zbierka>Žalmy</zbierka>', '<zbierka>Zalmy</zbierka>');
+  // súbor skopírovaný do iného podpriečinka patrí tam, kde leží
+  const [moved] = parseSongFile(xml, { folder: 'JKS', fileName: 'iny-nazov.xml' });
+  assert.equal(moved.folder, 'JKS');
+  assert.equal(moved.fileName, 'iny-nazov.xml');
+  assert.equal(moved.id, 'JKS/iny-nazov.xml');
+  // aj pri obnove: samostatná pieseň (nie záloha <piesne>) ide podľa priečinka
+  const [single] = parseSongFile(xml, { folder: 'JKS', fileName: 'a.xml', restore: true });
+  assert.equal(single.folder, 'JKS');
+  // záloha celej knižnice si zbierku nesie
+  const [fromBackup] = parseSongFile(`<piesne>${xml.replace(/<\?xml[^>]*\?>\s*/, '')}</piesne>`, { folder: 'Ostatné', fileName: 'z.xml', restore: true });
+  assert.equal(fromBackup.folder, 'Zalmy');
+  // bez obnovy ani zoznam piesní značku neberie
+  const [plain] = parseSongFile(`<piesne>${xml.replace(/<\?xml[^>]*\?>\s*/, '')}</piesne>`, { folder: 'JKS', fileName: 'z.xml' });
+  assert.equal(plain.folder, 'JKS');
 });

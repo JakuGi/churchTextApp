@@ -5,7 +5,7 @@ import { searchSongs, compareSongs, normalize, parseNumber, VERSE_TYPES, songToX
 import { createEditor } from './editor.js';
 import { dateKey, todayKey, humanDate, lcUrl, parsePsalmPage, psalmSong } from './psalms.js';
 import { importFiles, systemForFolder } from './import.js';
-import { planIndexUpdate, applyIndexUpdate } from './songindex.js';
+import { planIndexUpdate, applyIndexUpdate, matchMovedSongs } from './songindex.js';
 import { createLocalBus, createNetBus, createNativeBus, displayState } from './bus.js';
 import { isNative, call } from './native.js';
 import { askConfirm, askText } from './ask.js';
@@ -157,6 +157,29 @@ async function reloadLibrary() {
   renderSongList();
   renderSetList();
   renderSavedSets();
+  refreshLiveSongs();
+}
+
+/**
+ * Premietanie si drží objekty piesní (state.live.songs). Po znovunačítaní
+ * knižnice (napr. „↻ Znovu načítať priečinok“ po úprave súborov) ich treba
+ * nahradiť novou podobou – inak premietanie aj TV ukazovali starý text až do
+ * reštartu (a0.2.0).
+ */
+function refreshLiveSongs() {
+  let changed = false;
+  state.live.songs = state.live.songs.map((song) => {
+    const fresh = songById(song.id);
+    if (!fresh || fresh === song) return song;
+    changed = true;
+    return fresh;
+  });
+  if (!changed) return;
+  const song = currentSong();
+  if (song) state.live.verseIndex = Math.min(state.live.verseIndex, song.verses.length - 1);
+  verseScreens.key = '';
+  renderLive();
+  publish();
 }
 
 // ------------------------------------------------------------------ knižnica
@@ -384,14 +407,59 @@ function songFileName(song) {
 function writeSongFile(song) {
   if (!isNative || !song || song.temporary) return false;
   if (!call('hasSongsFolder')) return false;
-  return call('saveSongFile', song.folder || 'Ostatné', songFileName(song), songToXml(song)) === true;
+  // Pieseň zo súboru s viacerými piesňami (id „…#2“) – súbor sa zapíše celý,
+  // inak by ostatné piesne z neho zmizli.
+  const group = fileSiblings(song).filter((item) => item.id !== song.id).concat(song);
+  const content = group.length > 1 ? songsXml(sortByOrder(group)) : songToXml(song);
+  return call('saveSongFile', song.folder || 'Ostatné', songFileName(song), content) === true;
 }
 
 /** Zmaže súbor piesne, aby sa pri ďalšom spustení znovu nenačítala. */
 function removeSongFile(song) {
   if (!isNative || !song || song.temporary) return false;
   if (!call('hasSongsFolder')) return false;
+  const rest = fileSiblings(song).filter((item) => item.id !== song.id);
+  if (rest.length) {
+    return call('saveSongFile', song.folder || 'Ostatné', songFileName(song),
+      rest.length > 1 ? songsXml(sortByOrder(rest)) : songToXml(rest[0])) === true;
+  }
   return call('deleteSongFile', song.folder || 'Ostatné', songFileName(song)) === true;
+}
+
+/** Piesne z toho istého súboru (id „zbierka/súbor#poradie“). */
+function fileSiblings(song) {
+  if (!String(song.id || '').includes('#')) return [];
+  const prefix = `${song.folder || 'Ostatné'}/${songFileName(song)}#`;
+  return state.songs.filter((item) => !item.temporary && String(item.id).startsWith(prefix));
+}
+
+function sortByOrder(songs) {
+  const order = (song) => parseInt(String(song.id).split('#').pop(), 10) || 0;
+  return songs.slice().sort((a, b) => order(a) - order(b));
+}
+
+/** Viac piesní v jednom súbore (aj záloha celej knižnice). */
+function songsXml(songs) {
+  const body = songs
+    .map((song) => songToXml(song).replace(/<\?xml[^>]*\?>\s*/, '').trim())
+    .join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<piesne>\n${body}\n</piesne>\n`;
+}
+
+/**
+ * Zapíše piesne do priečinka s piesňami (napr. po obnove zo zálohy) – bez
+ * súboru by pri ďalšom prezretí priečinka nemali kam patriť. Každý súbor raz.
+ */
+function writeSongsToFolder(songs) {
+  const done = new Set();
+  let written = 0;
+  for (const song of songs || []) {
+    const key = `${song.folder || 'Ostatné'}/${songFileName(song)}`;
+    if (song.temporary || done.has(key)) continue;
+    done.add(key);
+    if (writeSongFile(songById(song.id) || song)) written += 1;
+  }
+  return written;
 }
 
 // ------------------------------------- sety v priečinku vedľa piesní (Organista/sety)
@@ -474,11 +542,7 @@ async function loadSetsFolderAtStart() {
 
 /** Celá knižnica ako jeden .xml súbor. */
 function libraryXml() {
-  const body = state.songs
-    .filter((song) => !song.temporary)
-    .map((song) => songToXml(song).replace(/<\?xml[^>]*\?>\s*/, '').trim())
-    .join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<piesne>\n${body}\n</piesne>\n`;
+  return songsXml(state.songs.filter((song) => !song.temporary));
 }
 
 /**
@@ -520,9 +584,11 @@ async function restoreFromAutoBackup() {
       name: AUTO_BACKUP_FILE,
       webkitRelativePath: AUTO_BACKUP_FILE,
       text: async () => xml,
-    }]);
+    }], { restore: true });
     if (!result.songs) return false;
     await reloadLibrary();
+    // Zbierka je podľa podpriečinka – obnovené piesne musia mať svoj súbor.
+    writeSongsToFolder(result.list);
     toast(`Knižnica obnovená zo zálohy: ${pluralSongs(result.songs)}.`, 'ok');
     return true;
   } catch {
@@ -2503,7 +2569,13 @@ function bindEvents() {
     await syncSongsToFolder(result && result.filesInFolder);
   };
   // Úplné načítanie – súpis súborov sa nanovo zostaví zo všetkých súborov.
-  $('#reloadSongsFolder').onclick = () => loadSongsFolder({ full: true });
+  $('#reloadSongsFolder').onclick = async () => {
+    await loadSongsFolder({ full: true });
+    // Tablet niekedy ohlási zmenu súboru skopírovaného z počítača až o chvíľu
+    // (vtedy sa prečíta ešte starý obsah) – o pár sekúnd sa priečinok
+    // prezrie ešte raz a čo sa medzitým zmenilo, sa načíta (a0.2.0).
+    setTimeout(() => { loadSongsFolder(); }, 4000);
+  };
   $('#pickFolder').onclick = () => {
     if (isNative) startNativeImport('pick');
     else $('#folderInput').click();
@@ -2515,9 +2587,13 @@ function bindEvents() {
     $('#importInfo').textContent = 'Načítavam...';
     const result = await importFiles(files, {
       folderName,
+      restore: true,
       onProgress: (done, total) => { $('#importInfo').textContent = `Načítavam ${done}/${total}...`; },
     });
     await reloadLibrary();
+    // V Androide sa nové piesne hneď zapíšu do priečinka s piesňami, do
+    // podpriečinka svojej zbierky – priečinok je úložisko knižnice.
+    writeSongsToFolder(result.list);
     renderSettings();
     $('#importInfo').textContent = `Načítaných ${pluralSongs(result.songs)} z ${result.files} ${result.files === 1 ? 'súboru' : 'súborov'}.`;
     if (result.errors.length) {
@@ -2853,19 +2929,36 @@ async function loadSongsFolder({ full = false } = {}) {
   }
 
   const update = applyIndexUpdate(plan, files, imported.idsByPath);
+
+  // Zbierka = podpriečinok. Piesne v knižnici, ktoré z priečinka nepochádzajú
+  // (staršie načítanie podľa značky <zbierka>, výber iného priečinka, záloha):
+  // keď je súbor s rovnakým názvom v inom podpriečinku, pieseň sa presunula –
+  // stará sa odoberie a sety sa prepnú na novú. Inak sa jej súbor dopíše.
+  const folderIds = new Set(update.entries.flatMap((entry) => entry.ids));
+  const dropping = new Set(update.deleteIds);
+  const paths = new Set(files.map((file) => file.path));
+  const orphans = songs.filter((song) => !song.temporary && !folderIds.has(song.id) && !dropping.has(song.id)
+    // súbor tam je, len sa ho teraz nepodarilo prečítať – nechať tak
+    && !paths.has(`${song.folder}/${songFileName(song)}`)
+    && !(song.folder === 'Ostatné' && paths.has(songFileName(song))));
+  const { moved, elsewhere } = matchMovedSongs([...dropping, ...orphans.map((song) => song.id)], folderIds);
+  const homeless = orphans.filter((song) => !elsewhere.has(song.id));
+  const deleteIds = [...dropping, ...orphans.filter((song) => elsewhere.has(song.id)).map((song) => song.id)];
+
   const byId = new Map(songs.map((song) => [song.id, song]));
-  const touchedFolders = new Set(update.deleteIds.map((id) => byId.get(id)?.folder).filter(Boolean));
-  if (update.deleteIds.length) await store.deleteSongs(update.deleteIds);
+  const touchedFolders = new Set(deleteIds.map((id) => byId.get(id)?.folder).filter(Boolean));
+  if (deleteIds.length) await store.deleteSongs(deleteIds);
   await store.saveSongIndex(update.entries);
-  if (plan.read.length || update.deleteIds.length) {
+  if (plan.read.length || deleteIds.length) {
     await refreshFolderCounts(touchedFolders);
     await reloadLibrary();
+    await remapSongIds(moved);
     renderSettings();
   }
   renderSongsFolderHint();
   hideProgress();
 
-  const removed = update.deleteIds.length;
+  const removed = deleteIds.length - moved.size;
   const info = full
     ? `Načítaných ${pluralSongs(imported.songs)} z ${imported.files} súborov.`
     : `Priečinok s piesňami: ${files.length} súborov, načítaných ${imported.files} nových alebo zmenených`
@@ -2880,8 +2973,49 @@ async function loadSongsFolder({ full = false } = {}) {
   }
   if (imported.errors.length) console.warn('Chyby pri načítaní piesní', imported.errors);
 
-  // Čo v priečinku naozaj je – podľa toho sa dopíšu piesne, ktoré súbor nemajú.
-  await syncSongsToFolder(new Set(files.flatMap((file) => [`${file.folder}/${file.name}`, file.name])));
+  // Piesne bez súboru sa do priečinka dopíšu (do podpriečinka svojej zbierky).
+  const written = writeSongsToFolder(homeless);
+  if (written) toast(`Do priečinka pribudlo ${pluralSongs(homeless.length)}.`, 'ok');
+}
+
+/**
+ * Pieseň sa presunula do inej zbierky (súbor v inom podpriečinku) – set,
+ * uložené sety aj premietanie sa prepnú na jej nové id.
+ * @param {Map<string,string>} moved  staré id → nové id
+ */
+async function remapSongIds(moved) {
+  if (!moved || !moved.size) return;
+  const touches = (items) => Array.isArray(items) && items.some((id) => moved.has(id));
+  const remap = (items) => Array.from(new Set(items.map((id) => moved.get(id) || id)));
+  for (const set of state.sets) {
+    if (set.id === CURRENT_SET_BACKUP_ID || !touches(set.items)) continue;
+    set.items = remap(set.items);
+    await store.putSet(set);
+    writeSetFile(set);
+  }
+  let live = false;
+  state.live.songs = state.live.songs.map((song) => {
+    const next = moved.has(song.id) && songById(moved.get(song.id));
+    if (!next) return song;
+    live = true;
+    return next;
+  });
+  const air = state.live.air;
+  if (air && moved.has(air.song.id)) {
+    const next = songById(moved.get(air.song.id));
+    if (next) {
+      state.live.air = { ...air, song: next };
+      live = true;
+    }
+  }
+  if (touches(state.set.items)) state.set.items = remap(state.set.items);
+  renderSetList();
+  renderSavedSets();
+  if (live) {
+    verseScreens.key = '';
+    renderLive();
+    publish();
+  }
 }
 
 /**
@@ -3109,6 +3243,10 @@ async function main() {
         renderSongsDir();
         renderSongsFolderHint();
         await loadSongsFolderAtStart();
+      } else {
+        // Po návrate do appky (napr. po kopírovaní piesní z počítača) sa
+        // priečinok prezrie a zmenené súbory sa načítajú (a0.2.0).
+        await loadSongsFolder();
       }
       if (!setsFolderLoaded) {
         await loadSetsFolderAtStart();
