@@ -18,8 +18,10 @@ overená.
 - Sekcia **O aplikácii** je v nastaveniach navrchu a je v nej aj tlačidlo
   **⬇ Aktualizovať** (predtým *Skontrolovať novú verziu* v samostatnej
   sekcii). Appka pri každom spustení zistí, či je nová verzia, a vedľa
-  tlačidla ukáže zelené *Dostupná nová verzia …* alebo *Máš najnovšiu verziu*.
-  Tlačidlom sa nová verzia rovno stiahne a nainštaluje.
+  tlačidla ukáže zelené *Dostupná nová verzia …* alebo *Verzia je aktuálna*.
+  Ťuknutím na tento text sa verzia skontroluje znova. *Aktualizovať* je
+  aktívne len vtedy, keď je nová verzia – vtedy ju rovno stiahne
+  a nainštaluje.
 
 ## a0.1.26
 

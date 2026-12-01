@@ -343,8 +343,10 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **Nastavenia** (od a0.1.27): navrchu **O aplikácii** s verziou a
   tlačidlom `#checkUpdate` („⬇ Aktualizovať“) – `findUpdate()` sa volá 3 s
   po štarte (natívne) a do `#updateStatus` dá „Dostupná nová verzia …“ /
-  „Máš najnovšiu verziu“; tlačidlo novú verziu rovno stiahne a nainštaluje
-  (`checkUpdate`, bez `confirm`). Druhá obrazovka má len bodové nadpisy
+  „Verzia je aktuálna – ťukni pre kontrolu“ (`#updateStatus` je tlačidlo,
+  ťuknutie = `findUpdate`). `#checkUpdate` je `disabled`, kým nie je nová
+  verzia; potom ju `installLatestUpdate` rovno stiahne a nainštaluje (bez
+  `confirm`). Druhá obrazovka má len bodové nadpisy
   (`.card__point`) bez dlhých vysvetliviek.
 - **Odložený zápis knižnice po uložení piesne** (od a0.1.26): `onSave`
   najprv zapíše súbor piesne (`writeSongFile`), prekreslí a ukáže toast,

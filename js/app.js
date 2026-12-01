@@ -526,10 +526,11 @@ window.organistaUpdateState = (info) => {
   if (!badge || !info) return;
   if (info.stage === 'installer') {
     badge.textContent = 'Spúšťam inštalátor…';
-    badge.className = 'badge badge--ok';
+    badge.className = 'badge badge--btn badge--ok';
   } else {
     badge.textContent = info.error || 'Aktualizácia zlyhala.';
-    badge.className = 'badge badge--warn';
+    badge.className = 'badge badge--btn badge--warn';
+    $('#checkUpdate').disabled = !update.latest;
   }
 };
 
@@ -581,46 +582,49 @@ function newestRelease(releases) {
 
 /**
  * Zistí najnovšie vydanie na GitHube a stav ukáže vedľa tlačidla
- * „Aktualizovať“ v nastaveniach. Volá sa pri každom spustení appky.
+ * „Aktualizovať“ v nastaveniach. Volá sa pri každom spustení appky
+ * a ťuknutím na stav. „Aktualizovať“ je aktívne, len keď je nová verzia.
  */
 async function findUpdate() {
+  const button = $('#checkUpdate');
   const badge = $('#updateStatus');
   const current = call('version') || '0.0.0';
+  badge.textContent = 'Zisťujem…';
+  badge.className = 'badge badge--btn';
+  badge.disabled = true;
   try {
     const releases = JSON.parse(await fetchNative(RELEASE_API));
     const latest = newestRelease(releases);
     if (!latest) throw new Error('Nenašla sa žiadna verzia na stiahnutie.');
-    update.latest = latest;
     const newer = isNewer(latest.version, current);
-    badge.textContent = newer ? `Dostupná nová verzia ${latest.version}` : 'Máš najnovšiu verziu';
-    badge.className = newer ? 'badge badge--ok' : 'badge';
-    return newer ? latest : null;
+    update.latest = newer ? latest : null;
+    button.disabled = !newer;
+    badge.textContent = newer
+      ? `Dostupná nová verzia ${latest.version}`
+      : 'Verzia je aktuálna – ťukni pre kontrolu';
+    badge.className = newer ? 'badge badge--btn badge--ok' : 'badge badge--btn';
+    return update.latest;
   } catch (error) {
-    badge.textContent = error.message;
-    badge.className = 'badge badge--warn';
-    throw error;
+    update.latest = null;
+    button.disabled = true;
+    badge.textContent = 'Novú verziu sa nepodarilo overiť – ťukni pre kontrolu';
+    badge.className = 'badge badge--btn badge--warn';
+    return null;
+  } finally {
+    badge.disabled = false;
   }
 }
 
-/** Tlačidlo „Aktualizovať“: ak je nová verzia, stiahne ju a nainštaluje. */
-async function checkUpdate() {
-  const button = $('#checkUpdate');
+/** Tlačidlo „Aktualizovať“ (aktívne len pri novej verzii): stiahne ju a nainštaluje. */
+function installLatestUpdate() {
+  const latest = update.latest;
+  if (!latest) return;
   const badge = $('#updateStatus');
-  button.disabled = true;
-  badge.textContent = 'Zisťujem…';
-  badge.className = 'badge';
-  try {
-    const latest = await findUpdate();
-    if (!latest) return;
-    autoBackup();
-    badge.textContent = `Sťahujem verziu ${latest.version}…`;
-    badge.className = 'badge';
-    call('installUpdate', latest.url, latest.version);
-  } catch {
-    /* chyba je už vedľa tlačidla */
-  } finally {
-    button.disabled = false;
-  }
+  $('#checkUpdate').disabled = true;
+  autoBackup();
+  badge.textContent = `Sťahujem verziu ${latest.version}…`;
+  badge.className = 'badge badge--btn';
+  call('installUpdate', latest.url, latest.version);
 }
 
 // ------------------------------------------------- responzóriový žalm
@@ -2270,7 +2274,8 @@ function bindEvents() {
     toast('Knižnica vymazaná.', 'ok');
   };
   $('#loadSamples').onclick = loadSampleSongs;
-  if ($('#checkUpdate')) $('#checkUpdate').onclick = checkUpdate;
+  if ($('#checkUpdate')) $('#checkUpdate').onclick = installLatestUpdate;
+  if ($('#updateStatus')) $('#updateStatus').onclick = () => { findUpdate(); };
   $('#exportLibrary').onclick = exportLibrary;
 
   $$('[data-close-dialog]').forEach((node) => {
@@ -2690,7 +2695,7 @@ async function main() {
     $('#songsDirAllow').onclick = () => call('requestFileAccess');
     // Pri každom spustení sa zistí, či nie je nová verzia (stav je vedľa
     // tlačidla „Aktualizovať“ v nastaveniach). Chvíľu počká, nech nebrzdí štart.
-    setTimeout(() => { findUpdate().catch(() => {}); }, 3000);
+    setTimeout(findUpdate, 3000);
 
     // Po návrate zo systémových nastavení sa prístup skontroluje znovu.
     // Po preinštalovaní appka prístup ešte nemá – sety aj piesne z priečinka
