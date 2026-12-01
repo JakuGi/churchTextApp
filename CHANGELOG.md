@@ -12,10 +12,11 @@ overená.
 
 ## a0.1.32
 
-- Okná s otázkou (napr. *Naozaj zmazať pieseň?*) už nemajú v hlavičke adresu
-  „https://assets.androidplatform.net“, ale rozumný názov – *Zmazanie*,
-  *Prepísanie*, *Vyprázdnenie setu*, *Neuložené zmeny*, inak *Organista* –
-  a tlačidlo hovorí, čo sa stane (*Zmazať*, *Prepísať*, …) a *Zrušiť*.
+- Okná s otázkou (napr. *Naozaj zmazať pieseň?*) sú vlastné, v štýle appky,
+  namiesto systémových s adresou „https://assets.androidplatform.net“ v
+  hlavičke. Majú rozumný názov (*Zmazanie*, *Prepísanie*, *Vyprázdnenie setu*,
+  *Neuložené zmeny*), veľké tlačidlá *Zrušiť* a podľa akcie *Zmazať* (červené),
+  *Prepísať*, *Odísť* … Rovnako aj otázka na zbierku pri načítaní súborov.
 
 ## a0.1.31
 

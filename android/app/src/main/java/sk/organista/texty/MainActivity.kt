@@ -16,11 +16,7 @@ import android.provider.MediaStore
 import android.provider.Settings
 import android.view.View
 import android.view.WindowManager
-import android.app.AlertDialog
-import android.webkit.JsPromptResult
-import android.webkit.JsResult
 import android.webkit.ValueCallback
-import android.widget.EditText
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -158,42 +154,6 @@ class MainActivity : ComponentActivity() {
                         fileChooser = null
                         false
                     }
-                }
-
-                // Vlastné okná pre alert/confirm/prompt (od a0.1.32) – systémové majú
-                // v hlavičke adresu „https://assets.androidplatform.net“.
-                override fun onJsAlert(view: WebView, url: String?, message: String?, result: JsResult): Boolean {
-                    jsDialog(message)
-                        .setPositiveButton("OK") { _, _ -> result.confirm() }
-                        .setOnCancelListener { result.cancel() }
-                        .show()
-                    return true
-                }
-
-                override fun onJsConfirm(view: WebView, url: String?, message: String?, result: JsResult): Boolean {
-                    jsDialog(message)
-                        .setPositiveButton(confirmLabel(message)) { _, _ -> result.confirm() }
-                        .setNegativeButton("Zrušiť") { _, _ -> result.cancel() }
-                        .setOnCancelListener { result.cancel() }
-                        .show()
-                    return true
-                }
-
-                override fun onJsPrompt(
-                    view: WebView,
-                    url: String?,
-                    message: String?,
-                    defaultValue: String?,
-                    result: JsPromptResult,
-                ): Boolean {
-                    val input = EditText(this@MainActivity).apply { setText(defaultValue ?: "") }
-                    jsDialog(message)
-                        .setView(input)
-                        .setPositiveButton("OK") { _, _ -> result.confirm(input.text.toString()) }
-                        .setNegativeButton("Zrušiť") { _, _ -> result.cancel() }
-                        .setOnCancelListener { result.cancel() }
-                        .show()
-                    return true
                 }
             }
         }
@@ -883,30 +843,6 @@ class MainActivity : ComponentActivity() {
      * Stiahne stránku lc.kbs.sk pre daný deň. Používa serverovú adresu
      * `?den=YYYYMMDD`, takže netreba spúšťať JavaScript stránky.
      */
-    /** Názov okna podľa otázky – „Zmazanie“ pri mazaní, inak „Potvrdenie“. */
-    private fun jsDialogTitle(message: String?): String {
-        val text = (message ?: "").lowercase()
-        return when {
-            text.contains("zmaza") || text.contains("odstráni") -> "Zmazanie"
-            text.contains("prepísa") -> "Prepísanie"
-            text.contains("vyprázdni") -> "Vyprázdnenie setu"
-            text.contains("neuložené") -> "Neuložené zmeny"
-            else -> "Organista"
-        }
-    }
-
-    private fun confirmLabel(message: String?): String = when (jsDialogTitle(message)) {
-        "Zmazanie" -> "Zmazať"
-        "Prepísanie" -> "Prepísať"
-        "Vyprázdnenie setu" -> "Vyprázdniť"
-        else -> "OK"
-    }
-
-    private fun jsDialog(message: String?): AlertDialog.Builder =
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(jsDialogTitle(message))
-            .setMessage(message ?: "")
-
     fun fetchLiturgy(dayKey: String) {
         val day = dayKey.filter { it.isDigit() }
         val target = if (day.length == 8) "https://lc.kbs.sk/?den=$day" else "https://lc.kbs.sk/"

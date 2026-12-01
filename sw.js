@@ -1,9 +1,9 @@
 // Offline režim – v kostole býva internet slabý, appka musí fungovať bez neho.
-const CACHE = 'organista-v5';
+const CACHE = 'organista-v6';
 const SHELL = [
   'index.html', 'display.html', 'receiver.html', 'manifest.webmanifest', 'icon.svg',
   'css/app.css', 'css/display.css',
-  'js/app.js', 'js/bus.js', 'js/cast.js', 'js/display-core.js',
+  'js/app.js', 'js/ask.js', 'js/bus.js', 'js/cast.js', 'js/display-core.js',
   'js/editor.js', 'js/import.js', 'js/songindex.js', 'js/songs.js', 'js/store.js', 'js/textfit.js', 'js/xmlparse.js',
 ];
 

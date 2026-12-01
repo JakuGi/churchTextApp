@@ -8,6 +8,7 @@ import { importFiles, systemForFolder } from './import.js';
 import { planIndexUpdate, applyIndexUpdate } from './songindex.js';
 import { createLocalBus, createNetBus, createNativeBus, displayState } from './bus.js';
 import { isNative, call } from './native.js';
+import { askConfirm, askText } from './ask.js';
 import { createDisplay } from './display-core.js';
 import { createCast } from './cast.js';
 
@@ -296,7 +297,7 @@ function openSongPreview(song) {
   // Kôš (od a0.1.31) – dočasné piesne (neuložený žalm) sa zmazať nedajú.
   $('#dialogDelete').hidden = Boolean(song.temporary);
   $('#dialogDelete').onclick = async () => {
-    if (!confirm(`Naozaj zmazať pieseň „${song.title}“ z knižnice?`)) return;
+    if (!await askConfirm(`Naozaj zmazať pieseň „${song.title}“ z knižnice?`, { ok: 'Zmazať', danger: true })) return;
     dialog.close();
     await deleteSong(song);
   };
@@ -1311,7 +1312,7 @@ function renderSavedSets() {
     remove.className = 'btn btn--danger';
     remove.textContent = 'Zmazať';
     remove.onclick = async () => {
-      if (!confirm(`Zmazať set „${saved.name}“?`)) return;
+      if (!await askConfirm(`Zmazať set „${saved.name}“?`, { ok: 'Zmazať', danger: true })) return;
       removeSetFile(saved);
       await store.deleteSet(saved.id);
       await reloadLibrary();
@@ -1330,7 +1331,7 @@ async function saveCurrentSet() {
   const existing = state.sets.find((item) => normalize(item.name) === normalize(name));
 
   // Rovnaký názov prepíše pôvodný set (po potvrdení), iný názov uloží nový.
-  if (existing && !confirm(`Set s názvom „${existing.name}“ už existuje.\n\nChceš ho prepísať?`)) return;
+  if (existing && !await askConfirm(`Set s názvom „${existing.name}“ už existuje. Chceš ho prepísať?`, { ok: 'Prepísať' })) return;
 
   const set = {
     id: existing ? existing.id : `set-${Date.now()}`,
@@ -2149,7 +2150,7 @@ function renderFolderAdmin() {
       const inFolder = state.songs.filter((song) => song.folder === folder.name);
       const extra = isNative && call('hasSongsFolder')
         ? `\n\nZmažú sa aj súbory v priečinku ${call('songsFolder')}/${folder.name}.` : '';
-      if (!confirm(`Odstrániť zbierku „${folder.name}“ z knižnice?${extra}`)) return;
+      if (!await askConfirm(`Odstrániť zbierku „${folder.name}“ z knižnice?${extra}`, { ok: 'Odstrániť', danger: true })) return;
       for (const song of inFolder) removeSongFile(song);
       await store.deleteFolder(folder.name);
       if (state.activeFolder === folder.name) state.activeFolder = null;
@@ -2209,10 +2210,10 @@ function bindEvents() {
   }
 
   $$('[data-goto]').forEach((node) => {
-    node.onclick = () => {
+    node.onclick = async () => {
       startViewAuto = false;
       if (state.view === 'editor' && editor.isDirty()
-        && !confirm('Máš neuložené zmeny v piesni. Naozaj odísť bez uloženia?')) return;
+        && !await askConfirm('Máš neuložené zmeny v piesni. Naozaj odísť bez uloženia?', { ok: 'Odísť' })) return;
       setView(node.dataset.goto);
       if (node.dataset.goto === 'live') {
         syncSetToLive();
@@ -2305,8 +2306,8 @@ function bindEvents() {
     }
   };
   $('#folderInput').onchange = (event) => handleFiles(event.target.files);
-  $('#fileInput').onchange = (event) => {
-    const name = prompt('Do ktorej zbierky uložiť tieto súbory?', 'Ostatné');
+  $('#fileInput').onchange = async (event) => {
+    const name = await askText('Do ktorej zbierky uložiť tieto súbory?', 'Ostatné', { title: 'Zbierka', ok: 'Uložiť' });
     if (name === null) return;
     handleFiles(event.target.files, name.trim() || 'Ostatné');
   };
@@ -2326,8 +2327,8 @@ function bindEvents() {
     renderSavedSets();
     $('#savedSetsDialog').showModal();
   };
-  $('#clearSet').onclick = () => {
-    if (state.set.items.length && !confirm('Vyprázdniť aktuálny set? Uložené sety zostanú zachované.')) return;
+  $('#clearSet').onclick = async () => {
+    if (state.set.items.length && !await askConfirm('Vyprázdniť aktuálny set? Uložené sety zostanú zachované.', { ok: 'Vyprázdniť', danger: true })) return;
     state.set = { id: null, name: 'Nový set', items: [] };
     renderSetList();
     renderSongList();
@@ -2424,7 +2425,7 @@ function bindEvents() {
   $('#clearLibrary').onclick = async () => {
     const extra = isNative && call('hasSongsFolder')
       ? `\n\nZmažú sa aj súbory v priečinku ${call('songsFolder')}.` : '';
-    if (!confirm(`Naozaj zmazať celú knižnicu piesní?${extra}`)) return;
+    if (!await askConfirm(`Naozaj zmazať celú knižnicu piesní?${extra}`, { ok: 'Zmazať všetko', danger: true })) return;
     for (const song of state.songs) removeSongFile(song);
     await store.clearSongs();
     state.activeFolder = null;

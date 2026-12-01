@@ -129,6 +129,15 @@ code { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; }
 .btn:disabled { opacity: .35; cursor: default; }
 .btn--primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn--danger { background: transparent; color: var(--danger); border-color: rgba(226,87,76,.5); }
+.btn--danger-fill { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+/* Vlastné okno s otázkou (js/ask.js) */
+.ask { width: min(520px, calc(100vw - 32px)); padding: 24px; }
+.ask__title { margin: 0 0 10px; font-size: 22px; font-weight: 800; }
+.ask__text { margin: 0 0 20px; font-size: 18px; line-height: 1.45; color: var(--fg); white-space: pre-line; }
+.ask__input { width: 100%; min-height: 56px; margin-bottom: 20px; font-size: 18px; }
+.ask__actions { flex-wrap: nowrap; }
+.ask__actions .btn { flex: 1 1 0; min-width: 0; min-height: 60px; }
 .btn--block { width: 100%; }
 .btn--big { min-height: 72px; font-size: 20px; padding: 0 28px; }
 .btn--icon { min-width: 52px; min-height: 52px; padding: 0; font-size: 18px; }
