@@ -242,14 +242,11 @@
       </div>
       <div class="card grid2">
         <h3 class="card__group">Údaje</h3>
-        <label>Hlavička
-          <select class="input" id="headerMode">
-            <option value="both">číslo aj názov piesne</option>
-            <option value="number">len číslo piesne</option>
-            <option value="title">len názov piesne</option>
-            <option value="none">nezobrazovať nič</option>
-          </select>
-        </label>
+        <div class="checkgroup">
+          <span class="checkgroup__title">Hlavička</span>
+          <label class="check"><input type="checkbox" id="headerNumber"> číslo piesne</label>
+          <label class="check"><input type="checkbox" id="headerTitle"> názov piesne</label>
+        </div>
         <div class="checkgroup">
           <span class="checkgroup__title">Číslo slohy</span>
           <label class="check"><input type="checkbox" id="showVerseLabel"> v rohu obrazovky</label>

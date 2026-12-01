@@ -1964,7 +1964,8 @@ function renderSettings() {
   $('#lineSpacing').value = String(state.settings.lineSpacing);
   $('#lineSpacingValue').textContent = state.settings.lineSpacing.toFixed(2);
   renderFontLimits();
-  $('#headerMode').value = state.settings.header;
+  $('#headerNumber').checked = ['both', 'number'].includes(state.settings.header);
+  $('#headerTitle').checked = ['both', 'title'].includes(state.settings.header);
   $('#fadeSelect').value = String(state.settings.fade);
   $('#showVerseLabel').checked = state.settings.showVerseLabel;
   $('#verseNumberInline').checked = state.settings.verseNumberInline;
@@ -2259,7 +2260,13 @@ function bindEvents() {
     updateSettings(patch);
     renderFontLimits();
   };
-  $('#headerMode').onchange = (event) => updateSettings({ header: event.target.value });
+  const onHeaderChange = () => {
+    const number = $('#headerNumber').checked;
+    const title = $('#headerTitle').checked;
+    updateSettings({ header: number && title ? 'both' : number ? 'number' : title ? 'title' : 'none' });
+  };
+  $('#headerNumber').onchange = onHeaderChange;
+  $('#headerTitle').onchange = onHeaderChange;
   $('#fadeSelect').onchange = (event) => updateSettings({ fade: Number(event.target.value) });
   $('#showVerseLabel').onchange = (event) => updateSettings({ showVerseLabel: event.target.checked });
   $('#verseNumberInline').onchange = (event) => updateSettings({ verseNumberInline: event.target.checked });

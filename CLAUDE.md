@@ -353,7 +353,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   piesní* nad `#folderAdmin` (ten `renderFolderAdmin` celý prepisuje, preto
   je select mimo neho).
   Vzhľad premietania má od a0.1.28 tri karty so skupinovými nadpismi
-  `h3.card__group` (Písmo · Farby a prepínanie · Údaje; voľby čísla slohy sú v `.checkgroup`).
+  `h3.card__group` (Písmo · Farby a prepínanie · Údaje; hlavička aj číslo slohy sú zaškrtávatká v `.checkgroup`; `#headerNumber` + `#headerTitle` sa skladajú do `settings.header` both/number/title/none).
   Vysvetlivka k písmu `#fontInfo` je skrytá, ukáže ju `#fontInfoBtn` (`.infobtn`).
 - **Odložený zápis knižnice po uložení piesne** (od a0.1.26): `onSave`
   najprv zapíše súbor piesne (`writeSongFile`), prekreslí a ukáže toast,
