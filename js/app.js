@@ -2463,6 +2463,21 @@ function bindEvents() {
     node.onclick = () => node.closest('dialog').close();
   });
 
+  // Detail piesne sa zavrie ťuknutím mimo okna (na stmavené pozadie) – a0.1.34.
+  // Ťuknutie musí začať aj skončiť mimo, aby ho nezavrelo napr. posúvanie textu.
+  const songDialog = $('#songDialog');
+  const outsideDialog = (event) => {
+    const rect = songDialog.getBoundingClientRect();
+    return event.clientX < rect.left || event.clientX > rect.right
+      || event.clientY < rect.top || event.clientY > rect.bottom;
+  };
+  let pressedOutside = false;
+  songDialog.addEventListener('pointerdown', (event) => { pressedOutside = outsideDialog(event); });
+  songDialog.addEventListener('click', (event) => {
+    if (event.target === songDialog && pressedOutside && outsideDialog(event)) songDialog.close();
+    pressedOutside = false;
+  });
+
   // klávesnica / pedál
   document.addEventListener('keydown', (event) => {
     if (state.view !== 'live') return;
