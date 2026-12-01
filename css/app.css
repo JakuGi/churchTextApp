@@ -485,6 +485,9 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 }
 .dialog__body { max-height: 52vh; overflow-y: auto; margin: 14px 0; display: flex; flex-direction: column; gap: 14px; }
 .dialog__actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+/* Okno žalmu: všetky tri tlačidlá v jednom riadku. */
+#psalmDialog .dialog__actions { flex-wrap: nowrap; }
+#psalmDialog .dialog__actions .btn { flex: 1 1 0; min-width: 0; padding-left: 10px; padding-right: 10px; }
 .verse-preview { display: flex; gap: 14px; }
 .verse-preview__label { min-width: 70px; color: var(--accent); font-weight: 800; }
 .verse-preview__text { line-height: 1.55; }

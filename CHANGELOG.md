@@ -14,6 +14,7 @@ overená.
 
 - Okno **Responzóriový žalm**: tlačidlo *Zavrieť* nahradil ✕ v pravom hornom
   rohu, *+ Do setu (neukladať)* je zelené ako ostatné tlačidlá do setu.
+  Všetky tri tlačidlá sú v jednom riadku.
 - *▶ Premietať teraz* sa volá **▶ Premietať** a robí to isté ako pri piesni:
   žalm (neuložený) pridá na koniec setu a premietanie prepne rovno naň.
 
