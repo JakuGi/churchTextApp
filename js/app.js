@@ -157,6 +157,29 @@ async function reloadLibrary() {
   renderSongList();
   renderSetList();
   renderSavedSets();
+  refreshLiveSongs();
+}
+
+/**
+ * Premietanie si drží objekty piesní (state.live.songs). Po znovunačítaní
+ * knižnice (napr. „↻ Znovu načítať priečinok“ po úprave súborov) ich treba
+ * nahradiť novou podobou – inak premietanie aj TV ukazovali starý text až do
+ * reštartu (a0.1.38).
+ */
+function refreshLiveSongs() {
+  let changed = false;
+  state.live.songs = state.live.songs.map((song) => {
+    const fresh = songById(song.id);
+    if (!fresh || fresh === song) return song;
+    changed = true;
+    return fresh;
+  });
+  if (!changed) return;
+  const song = currentSong();
+  if (song) state.live.verseIndex = Math.min(state.live.verseIndex, song.verses.length - 1);
+  verseScreens.key = '';
+  renderLive();
+  publish();
 }
 
 // ------------------------------------------------------------------ knižnica
