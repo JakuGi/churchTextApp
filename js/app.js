@@ -684,10 +684,77 @@ function nextSundayKey() {
   return dateKey(date);
 }
 
+const DAY_SHORT = ['ne', 'po', 'ut', 'st', 'št', 'pi', 'so'];
+const MONTHS = ['január', 'február', 'marec', 'apríl', 'máj', 'jún', 'júl', 'august',
+  'september', 'október', 'november', 'december'];
+
+/** „po 1. 12. 2026“ – text na tlačidle s dátumom. */
+function formatPsalmDay(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  return `${DAY_SHORT[date.getDay()]} ${d}. ${m}. ${y}`;
+}
+
+// Vlastný kalendár (od a0.1.29) – systémový výber dátumu sa nedal zladiť s appkou.
+const calendar = { year: 0, month: 0 };
+
+function openCalendar() {
+  const iso = $('#psalmDate').dataset.value || dateKeyToIso(todayKey());
+  const [y, m] = iso.split('-').map(Number);
+  calendar.year = y;
+  calendar.month = m - 1;
+  renderCalendar();
+  $('#calDialog').showModal();
+}
+
+function dateKeyToIso(key) {
+  return `${key.slice(0, 4)}-${key.slice(4, 6)}-${key.slice(6, 8)}`;
+}
+
+function moveCalendar(delta) {
+  const date = new Date(calendar.year, calendar.month + delta, 1);
+  calendar.year = date.getFullYear();
+  calendar.month = date.getMonth();
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const { year, month } = calendar;
+  $('#calTitle').textContent = `${MONTHS[month]} ${year}`;
+  const grid = $('#calGrid');
+  grid.innerHTML = '';
+  const selected = psalm.day;
+  const today = todayKey();
+  const first = new Date(year, month, 1);
+  const offset = (first.getDay() + 6) % 7; // pondelok = 0
+  const days = new Date(year, month + 1, 0).getDate();
+  for (let i = 0; i < offset; i += 1) grid.appendChild(document.createElement('span'));
+  for (let d = 1; d <= days; d += 1) {
+    const date = new Date(year, month, d);
+    const key = dateKey(date);
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = 'cal__day';
+    cell.textContent = String(d);
+    cell.classList.toggle('is-sun', date.getDay() === 0);
+    cell.classList.toggle('is-today', key === today);
+    cell.classList.toggle('is-selected', key === selected);
+    cell.onclick = () => pickCalendarDay(key);
+    grid.appendChild(cell);
+  }
+}
+
+function pickCalendarDay(key) {
+  $('#calDialog').close();
+  setPsalmDay(key);
+  loadPsalm();
+}
+
 function setPsalmDay(day) {
   psalm.day = day;
   const iso = `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`;
-  $('#psalmDate').value = iso;
+  $('#psalmDate').dataset.value = iso;
+  $('#psalmDateText').textContent = formatPsalmDay(iso);
   $$('#psalmQuick [data-day]').forEach((chip) => {
     const key = chip.dataset.day === 'today' ? todayKey()
       : chip.dataset.day === 'tomorrow' ? dateKey(new Date(Date.now() + 86400000))
@@ -2130,9 +2197,10 @@ function bindEvents() {
   $('#psalmSave').onclick = savePsalm;
   $('#psalmPlay').onclick = playPsalm;
   $('#psalmAddSet').onclick = addPsalmToSet;
-  $('#psalmDate').onchange = (event) => {
-    if (event.target.value) setPsalmDay(dateKey(event.target.value));
-  };
+  $('#psalmDate').onclick = openCalendar;
+  $('#calPrev').onclick = () => moveCalendar(-1);
+  $('#calNext').onclick = () => moveCalendar(1);
+  $('#calToday').onclick = () => pickCalendarDay(todayKey());
   $$('#psalmQuick [data-day]').forEach((chip) => {
     chip.onclick = () => {
       const key = chip.dataset.day === 'today' ? todayKey()

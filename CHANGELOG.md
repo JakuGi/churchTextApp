@@ -17,6 +17,10 @@ overená.
   Všetky tri tlačidlá sú v jednom riadku.
 - *▶ Premietať teraz* sa volá **▶ Premietať** a robí to isté ako pri piesni:
   žalm (neuložený) pridá na koniec setu a premietanie prepne rovno naň.
+- Dátum žalmu sa vyberá vo **vlastnom kalendári** v štýle appky (väčšie
+  políčka, slovenské dni, nedele červené, dnešok orámovaný, vybraný deň žltý,
+  šípky na mesiace, tlačidlo *Dnes*) namiesto systémového. Po výbere dňa sa
+  žalm hneď načíta.
 
 ## a0.1.28
 

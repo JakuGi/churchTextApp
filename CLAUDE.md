@@ -435,6 +435,10 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   (`registerInlineSongs` v `reloadLibrary` a `loadSetsFolderAtStart`).
   „▶ Premietať“ (od a0.1.29, predtým „Premietať teraz“ mimo setu) robí
   `tempPsalmSong()` + `playSong()` – žalm pridá do setu a prepne naň.
+  Dátum žalmu od a0.1.29 nie je `input type=date`, ale tlačidlo `#psalmDate`
+  (`dataset.value` = ISO, text `#psalmDateText`) a vlastný kalendár
+  `#calDialog` (`openCalendar`/`renderCalendar`/`pickCalendarDay`, týždeň od
+  pondelka) – systémový výber sa nedal zladiť s appkou.
 - **Poradie pri štarte** (`main()`): `reloadLibrary()` → sety z priečinka a
   obnova rozpracovaného setu → až potom priečinok s piesňami (môže trvať).
   Kým beží, `songsLoading` ukazuje chýbajúce piesne setu ako „Načítavam
