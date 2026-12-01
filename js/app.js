@@ -1904,6 +1904,21 @@ function publish() {
 // -------------------------------------------- hodiny a batéria (vrchný panel)
 
 let batteryPercent = null;
+let batteryCharging = false;
+
+/** Ikonka batérie (a0.1.32): naplnenie podľa percent, blesk pri nabíjaní. */
+function batteryIcon(percent, charging) {
+  const width = Math.max(1.5, Math.round((percent / 100) * 17 * 10) / 10);
+  const bolt = charging
+    ? '<path class="battery__bolt" d="M12.6 3.2 8.4 10.4h3.2l-1 5.4 4.4-7.4h-3.3z"/>'
+    : '';
+  return `<svg class="battery__icon" viewBox="0 0 26 19" aria-hidden="true">
+    <rect x="1" y="2" width="21" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+    <rect x="23" y="7" width="2.5" height="5" rx="1" fill="currentColor"/>
+    <rect class="battery__fill" x="3" y="4" width="${width}" height="11" rx="1.5"/>
+    ${bolt}
+  </svg>`;
+}
 
 function renderClock() {
   const time = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
@@ -1913,9 +1928,12 @@ function renderClock() {
 function renderBatteryDisplay() {
   $$('.statusbar__battery').forEach((el) => {
     el.hidden = batteryPercent === null;
-    el.textContent = batteryPercent === null ? '' : `🔋 ${batteryPercent} %`;
-    el.classList.toggle('is-warn', batteryPercent !== null && batteryPercent < 20 && batteryPercent >= 10);
-    el.classList.toggle('is-danger', batteryPercent !== null && batteryPercent < 10);
+    el.innerHTML = batteryPercent === null ? ''
+      : `${batteryIcon(batteryPercent, batteryCharging)}<span>${batteryPercent} %</span>`;
+    el.title = batteryCharging ? 'Nabíja sa' : '';
+    // 20 % a menej: výrazne červené (ikonka, percentá aj pozadie) – a0.1.32.
+    el.classList.toggle('is-low', batteryPercent !== null && batteryPercent <= 20 && !batteryCharging);
+    el.classList.toggle('is-charging', batteryPercent !== null && batteryCharging);
   });
 }
 
@@ -1924,10 +1942,12 @@ async function refreshBattery() {
   if (isNative) {
     const level = call('batteryLevel');
     batteryPercent = typeof level === 'number' && level >= 0 ? level : null;
+    batteryCharging = call('batteryCharging') === true;
   } else if (navigator.getBattery) {
     try {
       const battery = await navigator.getBattery();
       batteryPercent = Math.round(battery.level * 100);
+      batteryCharging = Boolean(battery.charging);
     } catch {
       batteryPercent = null;
     }

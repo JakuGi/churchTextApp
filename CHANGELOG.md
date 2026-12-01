@@ -20,6 +20,9 @@ overená.
 - Nevybraté záložky v hlavičke (*Knižnica*, *Set*, *Premietanie*) viac vyzerajú
   ako tlačidlá: výraznejší rámik, svetlejšie pozadie s tieňom a žlté ikonky.
   *Knižnica* je trochu ďalej od názvu *Organista*.
+- **Batéria** v hlavičke má vlastnú ikonku, ktorá sa plní podľa percent.
+  Pri 20 % a menej je celé políčko (ikonka aj percentá) červené a jemne bliká.
+  Keď sa tablet nabíja, ikonka má blesk a je zelená.
 
 ## a0.1.31
 

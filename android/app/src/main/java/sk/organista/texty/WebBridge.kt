@@ -17,6 +17,9 @@ class WebBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun batteryLevel(): Int = activity.batteryLevel()
 
+    @JavascriptInterface
+    fun batteryCharging(): Boolean = activity.batteryCharging()
+
     /** Stav (sloha, ktorá sa má premietať) pre druhú obrazovku. */
     @JavascriptInterface
     fun publish(stateJson: String) {

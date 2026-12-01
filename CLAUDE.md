@@ -388,6 +388,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   spoločnú triedu (`.statusbar__time`, `.statusbar__battery`), nie id, lebo
   sa vykresľujú na dvoch miestach naraz (vrchný panel aj premietanie) a
   aktualizujú sa spolu (`$$(...).forEach`).
+  Od a0.1.32 je batéria SVG (`batteryIcon()` – naplnenie podľa %, blesk),
+  `is-low` (≤ 20 % a nenabíja sa: červené políčko, blikanie) a `is-charging`
+  (zelená); nabíjanie dáva natívne `batteryCharging()` (`BatteryManager.isCharging`).
 - **Opakovaná automatická záloha každých 20 minút je vypnutá**
   (`startAutoBackup()` už nevolá `setInterval`) – zbytočná odkedy sa
   knižnica zapisuje priamo do priečinka s piesňami pri každej zmene. Záloha
