@@ -2337,7 +2337,7 @@ function renderLookSettings() {
     item.classList.toggle('is-open', Boolean(own));
     const head = document.createElement('label');
     head.className = 'check folderlook__head';
-    head.innerHTML = '<input type="checkbox"> <strong></strong> <span class="song__sub">použiť vlastné</span>';
+    head.innerHTML = '<input type="checkbox"> <strong></strong>';
     $('strong', head).textContent = folder.name;
     const toggle = $('input', head);
     toggle.checked = Boolean(own);
