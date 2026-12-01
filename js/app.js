@@ -530,6 +530,7 @@ window.organistaUpdateState = (info) => {
   } else {
     badge.textContent = info.error || 'Aktualizácia zlyhala.';
     badge.className = 'badge badge--warn';
+    $('#checkUpdate').disabled = false;
   }
 };
 
@@ -579,41 +580,60 @@ function newestRelease(releases) {
   return best;
 }
 
-async function checkUpdate() {
+/**
+ * Jedno tlačidlo v nastaveniach: bez novej verzie „↻ Skontrolovať“, keď je
+ * nová verzia dostupná, „⬇ Aktualizovať“ (žlté).
+ */
+function renderUpdateButton() {
+  const button = $('#checkUpdate');
+  if (!button) return;
+  button.textContent = update.latest ? '⬇ Aktualizovať' : '↻ Skontrolovať';
+  button.classList.toggle('btn--primary', !!update.latest);
+}
+
+/**
+ * Zistí najnovšie vydanie na GitHube a stav ukáže v nastaveniach
+ * (O aplikácii). Volá sa pri každom spustení appky a tlačidlom Skontrolovať.
+ */
+async function findUpdate() {
   const button = $('#checkUpdate');
   const badge = $('#updateStatus');
   const current = call('version') || '0.0.0';
-  button.disabled = true;
-  badge.textContent = 'Zisťujem…';
+  badge.textContent = 'Kontroluje sa nová verzia…';
   badge.className = 'badge';
-
+  button.disabled = true;
   try {
     const releases = JSON.parse(await fetchNative(RELEASE_API));
     const latest = newestRelease(releases);
-    if (!latest) throw new Error('Na GitHube sa nenašlo žiadne vydanie s aplikáciou.');
-    update.latest = latest;
-
-    if (!isNewer(latest.version, current)) {
-      badge.textContent = `Máš najnovšiu verziu (${current}).`;
-      badge.className = 'badge badge--ok';
-      return;
-    }
-    badge.textContent = `Je dostupná verzia ${latest.version}.`;
-    badge.className = 'badge badge--warn';
-
-    if (!confirm(`Je dostupná verzia ${latest.version} (máš ${current}).\n\n`
-      + 'Stiahnuť a nainštalovať? Piesne a sety zostanú zachované a pred inštaláciou '
-      + 'sa uloží záloha knižnice.')) return;
-
-    autoBackup();
-    badge.textContent = 'Sťahujem aktualizáciu…';
-    call('installUpdate', latest.url, latest.version);
-  } catch (error) {
-    badge.textContent = error.message;
+    if (!latest) throw new Error('Nenašla sa žiadna verzia na stiahnutie.');
+    const newer = isNewer(latest.version, current);
+    update.latest = newer ? latest : null;
+    badge.textContent = newer ? `Dostupná nová verzia ${latest.version}` : 'Verzia je aktuálna';
+    badge.className = newer ? 'badge badge--ok' : 'badge';
+  } catch {
+    update.latest = null;
+    badge.textContent = 'Novú verziu sa nepodarilo overiť';
     badge.className = 'badge badge--warn';
   } finally {
     button.disabled = false;
+    renderUpdateButton();
   }
+  return update.latest;
+}
+
+/** Tlačidlo: pri novej verzii ju stiahne a nainštaluje, inak skontroluje. */
+function onUpdateButton() {
+  const latest = update.latest;
+  if (!latest) {
+    findUpdate();
+    return;
+  }
+  const badge = $('#updateStatus');
+  $('#checkUpdate').disabled = true;
+  autoBackup();
+  badge.textContent = `Sťahujem verziu ${latest.version}…`;
+  badge.className = 'badge';
+  call('installUpdate', latest.url, latest.version);
 }
 
 // ------------------------------------------------- responzóriový žalm
@@ -1801,20 +1821,10 @@ function renderDisplayStatus({ connected, name }) {
     : 'Druhá obrazovka nie je pripojená – ťukni pre nastavenia zobrazenia';
   icon.setAttribute('aria-label', icon.title);
 
-  const hint = $('#displayHint');
   const detail = $('#displayDetail');
-  if (!hint || !detail) return;
-  if (connected) {
-    hint.textContent = 'Televízor je pripojený. Texty piesní sa naň premietajú automaticky, '
-      + 'na tablete zostáva ovládanie.';
-    detail.textContent = name || 'pripojená';
-    detail.className = 'badge badge--ok';
-  } else {
-    hint.textContent = 'Zatiaľ nie je pripojená žiadna druhá obrazovka. Pripoj televízor HDMI káblom, '
-      + 'alebo v nastaveniach tabletu zapni zrkadlenie obrazovky (Prenášať / Smart View). '
-      + 'Aplikácia si to všimne sama.';
-    detail.textContent = 'nepripojená';
-    detail.className = 'badge badge--warn';
+  if (detail) {
+    detail.textContent = connected ? `Pripojený: ${name || 'televízor'}` : 'Televízor nie je pripojený';
+    detail.className = connected ? 'badge badge--ok' : 'badge badge--warn';
   }
   publish();
 }
@@ -1823,7 +1833,7 @@ function renderDisplayStatus({ connected, name }) {
 function renderBackgroundPresenting() {
   const allowed = !!call('canPresentInBackground');
   const badge = $('#bgPresentStatus');
-  badge.textContent = allowed ? 'Povolené – premieta sa aj na pozadí' : 'Nepovolené – len kým je appka otvorená';
+  badge.textContent = allowed ? 'Povolené' : 'Nepovolené – premieta len otvorená appka';
   badge.className = allowed ? 'badge badge--ok' : 'badge badge--warn';
   $('#bgPresentAllow').textContent = allowed ? 'Zmeniť povolenie' : 'Povoliť premietanie na pozadí';
 }
@@ -2273,7 +2283,7 @@ function bindEvents() {
     toast('Knižnica vymazaná.', 'ok');
   };
   $('#loadSamples').onclick = loadSampleSongs;
-  if ($('#checkUpdate')) $('#checkUpdate').onclick = checkUpdate;
+  if ($('#checkUpdate')) $('#checkUpdate').onclick = onUpdateButton;
   $('#exportLibrary').onclick = exportLibrary;
 
   $$('[data-close-dialog]').forEach((node) => {
@@ -2502,13 +2512,12 @@ function renderSongsDir() {
   if (!info || !isNative) return;
   const path = call('songsFolderFull') || call('songsFolder') || '';
   const access = call('hasFileAccess') === true;
-  info.innerHTML = access
-    ? `Piesne sú v priečinku <strong>${path}</strong>.`
-    : `Predvolený priečinok je <strong>${path}</strong>, aplikácia doň ale zatiaľ nevidí. `
-      + 'Zapni jej prístup k súborom – potom sa piesne načítajú samy pri každom spustení '
-      + 'a nemusíš nič vyberať.';
-  const allow = $('#songsDirAllow');
-  if (allow) allow.hidden = access;
+  info.textContent = path || '–';
+  // Rovnako ako „Premietanie na pozadí“: tlačidlo + stav povolenia vedľa neho.
+  const badge = $('#songsDirAccess');
+  badge.textContent = access ? 'Povolené' : 'Nepovolené – appka nevidí priečinok';
+  badge.className = access ? 'badge badge--ok' : 'badge badge--warn';
+  $('#songsDirAllow').textContent = access ? 'Zmeniť povolenie' : 'Povoliť prístup k súborom';
 }
 
 /** Po zmene priečinka sa knižnica načíta z nového miesta. */
@@ -2691,12 +2700,18 @@ async function main() {
       call('pickSongsFolder');
     };
     $('#songsDirAllow').onclick = () => call('requestFileAccess');
+    // Pri každom spustení sa zistí, či nie je nová verzia (stav je vedľa
+    // tlačidla „Aktualizovať“ v nastaveniach). Chvíľu počká, nech nebrzdí štart.
+    setTimeout(findUpdate, 3000);
 
     // Po návrate zo systémových nastavení sa prístup skontroluje znovu.
     // Po preinštalovaní appka prístup ešte nemá – sety aj piesne z priečinka
     // sa preto načítajú až vtedy, keď sa používateľ vráti s povolením.
     document.addEventListener('visibilitychange', async () => {
-      if (!document.hidden) renderBackgroundPresenting();
+      if (!document.hidden) {
+        renderBackgroundPresenting();
+        renderSongsDir();
+      }
       if (document.hidden || !call('hasFileAccess')) return;
       if (!state.songs.length) {
         renderSongsDir();

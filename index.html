@@ -152,28 +152,31 @@
   <!-- ============================ NASTAVENIA ============================== -->
   <section class="view" data-view="settings">
     <div class="content content--wide">
+      <h2 class="section-title">O aplikácii</h2>
+      <div class="card">
+        <div class="about">
+          <img src="icon.svg" alt="" width="40" height="40">
+          <div>
+            <strong>Organista</strong>
+            <span class="song__sub">Verzia <span class="value" id="appVersion">–</span></span>
+          </div>
+          <span class="badge only-native" id="updateStatus">Kontroluje sa nová verzia…</span>
+          <button class="btn only-native" id="checkUpdate" disabled>↻ Skontrolovať</button>
+        </div>
+      </div>
+
       <h2 class="section-title only-native">Druhá obrazovka (televízor)</h2>
       <div class="card only-native">
-        <p class="hint" id="displayHint"></p>
+        <h3 class="card__point">Pripojenie televízora – HDMI, bezdrôtovo alebo zrkadlením</h3>
         <div class="row">
           <button class="btn btn--big" id="displaySettingsBtn">Otvoriť nastavenia zrkadlenia</button>
           <span class="badge" id="displayDetail"></span>
         </div>
-        <p class="hint">
-          Keď je televízor pripojený, aplikácia naň sama pustí texty piesní a na tablete
-          zostane ovládanie. Funguje to cez HDMI kábel, bezdrôtový displej aj cez
-          zrkadlenie obrazovky na Chromecast – zapína sa v nastaveniach tabletu.
-        </p>
+        <h3 class="card__point">Premietanie, aj keď je appka na pozadí (napr. pri notách)</h3>
         <div class="row">
           <button class="btn btn--big" id="bgPresentAllow">Povoliť premietanie na pozadí</button>
           <span class="badge" id="bgPresentStatus"></span>
         </div>
-        <p class="hint">
-          Aby text zostal na televízore aj vtedy, keď dáš aplikáciu do pozadia (napríklad
-          otvoríš noty), potrebuje aplikácia povolenie <strong>Zobrazovať cez iné aplikácie</strong>.
-          Kým potom premietanie beží, ukazuje Android notifikáciu „Organista premieta“ –
-          tlačidlom <em>Ukončiť</em> v nej sa premietanie mimo aplikácie zastaví.
-        </p>
       </div>
 
       <h2 class="section-title only-web">Obrazovka cez sieť (bez Chromecastu)</h2>
@@ -254,30 +257,18 @@
       <h2 class="section-title">Zbierky piesní</h2>
       <div class="card" id="folderAdmin"></div>
 
-      <h2 class="section-title only-native">Aktualizácia aplikácie</h2>
-      <div class="card only-native">
-        <div class="row">
-          <button class="btn btn--big" id="checkUpdate">⬇ Skontrolovať novú verziu</button>
-          <span class="badge" id="updateStatus"></span>
-        </div>
-        <p class="hint" id="updateHint">
-          Porovná verziu v tablete s najnovšou na GitHube. Ak je nová, stiahne ju a otvorí
-          inštalátor – aplikácia sa aktualizuje bez straty piesní a setov. Pred inštaláciou
-          sa automaticky uloží záloha knižnice.
-        </p>
-      </div>
-
       <h2 class="section-title only-native">Priečinok s piesňami</h2>
       <div class="card only-native">
-        <p class="hint" id="songsDirInfo"></p>
+        <h3 class="card__point">Piesne sú bežné súbory .xml v tomto priečinku</h3>
         <div class="row">
           <button class="btn btn--big" id="songsDirPick">Zmeniť priečinok</button>
-          <button class="btn btn--primary btn--big" id="songsDirAllow" hidden>Povoliť prístup k súborom</button>
+          <span class="badge badge--path" id="songsDirInfo"></span>
         </div>
-        <p class="hint">
-          Piesne sú bežné súbory .xml v tomto priečinku – načítajú sa pri každom spustení
-          a nové pribúdajú samy. Po zmene priečinka sa doň presunie celý obsah toho starého.
-        </p>
+        <h3 class="card__point">Prístup k súborom</h3>
+        <div class="row">
+          <button class="btn btn--big" id="songsDirAllow">Povoliť prístup k súborom</button>
+          <span class="badge" id="songsDirAccess"></span>
+        </div>
       </div>
 
       <h2 class="section-title">Údržba</h2>
@@ -300,16 +291,6 @@
         </p>
       </div>
 
-      <h2 class="section-title">O aplikácii</h2>
-      <div class="card">
-        <div class="about">
-          <img src="icon.svg" alt="" width="40" height="40">
-          <div>
-            <strong>Organista</strong>
-            <span class="song__sub">Verzia <span class="value" id="appVersion">–</span></span>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 <section class="view view--editor" data-view="editor">

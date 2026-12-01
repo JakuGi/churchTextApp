@@ -10,6 +10,22 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.27
+
+- V nastaveniach v časti **Druhá obrazovka** sú namiesto dlhých vysvetliviek
+  len krátke nadpisy (písmom ako *Farebná téma*, *Veľkosť písma*): *Pripojenie televízora* a *Premietanie, aj keď
+  je appka na pozadí*. Stav pri tlačidlách je tiež kratší.
+- Sekcia **O aplikácii** je v nastaveniach navrchu, všetko v jednom riadku:
+  *Organista*, verzia, stav (*Verzia je aktuálna* / zelené *Dostupná nová
+  verzia …*) a jedno tlačidlo. Bez novej verzie je to **↻ Skontrolovať**,
+  keď je nová verzia, zmení sa na žlté **⬇ Aktualizovať**, ktoré ju rovno
+  stiahne a nainštaluje. Appka novú verziu hľadá aj pri každom spustení.
+  Samostatná sekcia *Aktualizácia aplikácie* je preč.
+- Časť **Priečinok s piesňami** v nastaveniach je bez dlhých vysvetliviek:
+  *Zmeniť priečinok* a vedľa neho cesta k aktuálnemu priečinku, pod tým
+  *Povoliť prístup k súborom* so stavom *Povolené* / *Nepovolené* – rovnako
+  ako pri premietaní na pozadí.
+
 ## a0.1.26
 
 - **Rýchlejšie uloženie piesne v editore.** Po ťuknutí na *Uložiť pieseň*
