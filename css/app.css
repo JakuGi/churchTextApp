@@ -266,6 +266,25 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
   color: var(--muted); font-size: 26px; cursor: grab; touch-action: none; user-select: none;
 }
 .draghandle:active { cursor: grabbing; color: var(--accent); background: var(--panel-2); }
+/* Potiahnutie do strany = odobrať zo setu (a0.1.35); zvislo sa zoznam posúva */
+.list--set { position: relative; }
+.setrow { touch-action: pan-y; position: relative; z-index: 1; }
+.setrow.is-swiping { z-index: 2; transition: none; }
+.setrow.is-settling { transition: transform .2s ease-out, opacity .2s ease-out; }
+.setrow.is-collapsing {
+  overflow: hidden;
+  transition: height .2s ease, margin .2s ease, padding .2s ease, border-width .2s ease;
+}
+.setswipe {
+  position: absolute; left: 0; right: 0; z-index: 0; border-radius: var(--radius);
+  background: rgba(231,76,60,.35); color: #fff; font-weight: 800; font-size: 18px;
+  display: flex; align-items: center; justify-content: flex-end; padding: 0 24px;
+  transition: background .15s ease;
+}
+.setswipe.is-right { justify-content: flex-start; }
+.setswipe.is-armed { background: var(--danger); }
+.setswipe.is-collapsing { transition: height .2s ease, opacity .2s ease; overflow: hidden; }
+.setswipe__label { white-space: nowrap; }
 .setrow.is-dragging {
   position: relative; z-index: 5; border-color: var(--accent); background: var(--panel-2);
   box-shadow: 0 14px 34px rgba(0,0,0,.55);

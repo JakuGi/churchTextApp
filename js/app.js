@@ -1202,8 +1202,10 @@ function renderSetList() {
     $('[data-down]', row).onclick = () => moveInSet(index, 1);
     $('[data-del]', row).onclick = () => removeFromSet(index);
     $('.draghandle', row).addEventListener('pointerdown', (event) => startSetDrag(event, row));
+    row.addEventListener('pointerdown', (event) => startSetSwipe(event, row, index));
     row.onclick = (event) => {
       if (event.target.closest('button, .draghandle')) return;
+      if (row.dataset.swiped) return;
       if (!song) return;
       // Ťuknutie na pieseň = detail piesne (ako v Knižnici); premieta sa
       // tlačidlom „▶ Premietať“ v detaile.
@@ -1251,6 +1253,101 @@ function startSetDrag(event, row) {
   window.addEventListener('pointermove', move);
   window.addEventListener('pointerup', end);
   window.addEventListener('pointercancel', end);
+}
+
+/**
+ * Potiahnutie piesne v sete do strany ju odoberie (od a0.1.35). Riadok ide za
+ * prstom, pod ním sa ukáže červený pás s košom; po pustení za tretinou šírky
+ * (alebo rýchlym švihnutím) odletí, zoznam sa zatiahne a pieseň sa odoberie.
+ * Inak sa vráti na miesto. Zvislý pohyb nechá zoznam normálne posúvať.
+ */
+function startSetSwipe(event, row, index) {
+  if (event.button > 0 || event.target.closest('button, .draghandle')) return;
+  const box = $('#setList');
+  const startX = event.clientX;
+  const startY = event.clientY;
+  let dx = 0;
+  let swiping = false;
+  let bg = null;
+  let last = { x: startX, t: event.timeStamp };
+  let speed = 0;
+  const cleanup = () => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', end);
+    window.removeEventListener('pointercancel', cancel);
+  };
+  const move = (moveEvent) => {
+    if (moveEvent.pointerId !== event.pointerId) return;
+    dx = moveEvent.clientX - startX;
+    const dy = moveEvent.clientY - startY;
+    if (!swiping) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { cleanup(); return; }
+      if (Math.abs(dx) < 12) return;
+      swiping = true;
+      row.classList.add('is-swiping');
+      bg = document.createElement('div');
+      bg.className = 'setswipe';
+      bg.innerHTML = '<span class="setswipe__label">🗑 Odobrať</span>';
+      bg.style.top = `${row.offsetTop}px`;
+      bg.style.height = `${row.offsetHeight}px`;
+      box.insertBefore(bg, row);
+    }
+    const dt = moveEvent.timeStamp - last.t;
+    if (dt > 0) speed = (moveEvent.clientX - last.x) / dt;
+    last = { x: moveEvent.clientX, t: moveEvent.timeStamp };
+    bg.classList.toggle('is-right', dx > 0);
+    bg.classList.toggle('is-armed', Math.abs(dx) > row.offsetWidth / 3);
+    row.style.transform = `translateX(${dx}px)`;
+  };
+  const finish = (remove) => {
+    cleanup();
+    if (!swiping) return;
+    row.dataset.swiped = '1';
+    setTimeout(() => { delete row.dataset.swiped; }, 350);
+    row.classList.remove('is-swiping');
+    row.classList.add('is-settling');
+    if (!remove) {
+      row.style.transform = '';
+      row.style.opacity = '';
+      setTimeout(() => { row.classList.remove('is-settling'); bg.remove(); }, 220);
+      return;
+    }
+    const direction = dx > 0 ? 1 : -1;
+    row.style.transform = `translateX(${direction * (row.offsetWidth + 40)}px)`;
+    row.style.opacity = '0';
+    setTimeout(() => {
+      // Zatiahnutie medzery: riadok aj červený pás sa zmrštia na nulu.
+      const height = row.offsetHeight;
+      for (const node of [row, bg]) {
+        node.style.height = `${height}px`;
+        node.style.minHeight = '0';
+      }
+      row.classList.add('is-collapsing');
+      bg.classList.add('is-collapsing');
+      requestAnimationFrame(() => {
+        row.style.height = '0px';
+        row.style.marginTop = '-8px';
+        row.style.paddingTop = row.style.paddingBottom = '0px';
+        row.style.borderWidth = '0px';
+        bg.style.height = '0px';
+        bg.style.opacity = '0';
+      });
+      setTimeout(() => {
+        const song = songById(state.set.items[index]);
+        removeFromSet(index);
+        toast(`Odobraté zo setu: ${song ? song.title : 'pieseň'}`, 'ok');
+      }, 200);
+    }, 200);
+  };
+  const end = () => {
+    const width = row.offsetWidth;
+    const fling = Math.abs(speed) > 0.6 && Math.abs(dx) > 40 && Math.sign(speed) === Math.sign(dx);
+    finish(Math.abs(dx) > width / 3 || fling);
+  };
+  const cancel = () => finish(false);
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', cancel);
 }
 
 /**
