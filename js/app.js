@@ -1964,7 +1964,8 @@ function renderSettings() {
   $('#lineSpacing').value = String(state.settings.lineSpacing);
   $('#lineSpacingValue').textContent = state.settings.lineSpacing.toFixed(2);
   renderFontLimits();
-  $('#headerMode').value = state.settings.header;
+  $('#headerNumber').checked = ['both', 'number'].includes(state.settings.header);
+  $('#headerTitle').checked = ['both', 'title'].includes(state.settings.header);
   $('#fadeSelect').value = String(state.settings.fade);
   $('#showVerseLabel').checked = state.settings.showVerseLabel;
   $('#verseNumberInline').checked = state.settings.verseNumberInline;
@@ -2259,7 +2260,13 @@ function bindEvents() {
     updateSettings(patch);
     renderFontLimits();
   };
-  $('#headerMode').onchange = (event) => updateSettings({ header: event.target.value });
+  const onHeaderChange = () => {
+    const number = $('#headerNumber').checked;
+    const title = $('#headerTitle').checked;
+    updateSettings({ header: number && title ? 'both' : number ? 'number' : title ? 'title' : 'none' });
+  };
+  $('#headerNumber').onchange = onHeaderChange;
+  $('#headerTitle').onchange = onHeaderChange;
   $('#fadeSelect').onchange = (event) => updateSettings({ fade: Number(event.target.value) });
   $('#showVerseLabel').onchange = (event) => updateSettings({ showVerseLabel: event.target.checked });
   $('#verseNumberInline').onchange = (event) => updateSettings({ verseNumberInline: event.target.checked });
@@ -2269,6 +2276,12 @@ function bindEvents() {
     updateSettings({ keepAwake: event.target.checked });
     if (event.target.checked && state.view === 'live') enableWakeLock();
     else releaseWakeLock();
+  };
+  $('#fontInfoBtn').onclick = () => {
+    const info = $('#fontInfo');
+    info.hidden = !info.hidden;
+    $('#fontInfoBtn').classList.toggle('is-on', !info.hidden);
+    $('#fontInfoBtn').setAttribute('aria-expanded', String(!info.hidden));
   };
   $('#defaultSystem').onchange = (event) => updateSettings({ defaultSystem: event.target.value });
   $('#clearLibrary').onclick = async () => {
@@ -2756,10 +2769,8 @@ async function main() {
   startAutoBackup();
 
   const kind = await storageKind();
-  $('#storageInfo').textContent = kind === 'android'
-    ? 'Piesne sú uložené v súkromnom priečinku aplikácie v tablete. Iná aplikácia sa k nim '
-      + 'nedostane a Android ich zálohuje spolu s aplikáciou. Zálohu si vieš uložiť aj ručne tlačidlom vyššie.'
-    : 'Piesne sa ukladajú do databázy prehliadača (IndexedDB) v tomto zariadení.';
+  $('#storageInfo').hidden = kind === 'android';
+  $('#storageInfo').textContent = 'Piesne sa ukladajú do databázy prehliadača (IndexedDB) v tomto zariadení.';
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

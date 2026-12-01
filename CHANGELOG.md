@@ -10,6 +10,22 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.28
+
+- **Predvolený číselník** je v nastaveniach presunutý z časti *Vzhľad
+  premietania* do časti **Zbierky piesní**, nad číselníky jednotlivých zbierok.
+- **Vzhľad premietania** je rozdelený do troch skupín: *Písmo* (veľkosť,
+  riadkovanie, najmenšie a najväčšie písmo, veľké písmená), *Farby a
+  prepínanie* (farebná téma, prelínanie, *Čierna obrazovka pri spustení*,
+  *Tablet stále svieti*) a *Údaje* (*Hlavička* – zaškrtávatká číslo piesne /
+  názov piesne, *Číslo slohy* – v rohu obrazovky / pred textom). Popisy volieb
+  sú kratšie.
+- Posuvníky **Veľkosť písma** a **Najmenšie písmo** sú z nastavení odstránené,
+  platí pevne 100 % a 12 %.
+- V časti **Údržba** v tablete zostala len informácia o automatickej zálohe
+  (text o súkromnom priečinku aplikácie je preč).
+  Vysvetlenie k veľkostiam písma sa ukáže až po ťuknutí na tlačidlo *i*.
+
 ## a0.1.27
 
 - V nastaveniach v časti **Druhá obrazovka** sú namiesto dlhých vysvetliviek

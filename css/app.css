@@ -194,7 +194,19 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .section-title { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-top: 10px; }
 /* Cesta k priečinku s piesňami môže byť dlhá – smie sa zalomiť */
 .badge--path { white-space: normal; word-break: break-all; }
+/* Výber v karte nastavení, ktorý nemá byť cez celú šírku */
+.card__select { display: block; max-width: 320px; margin-bottom: 12px; }
 /* Nadpis položky v karte nastavení – rovnaké písmo ako popisky (Farebná téma…) */
+.card__group { grid-column: 1 / -1; margin: 0; font-size: 13px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.card__group .infobtn { margin-left: 8px; vertical-align: middle; }
+.infobtn { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--accent);
+  background: transparent; color: var(--accent); font: italic 700 14px/1 Georgia, serif;
+  text-transform: none; cursor: pointer; padding: 0; }
+.infobtn.is-on { background: var(--accent); color: #111; }
+.checkgroup { display: flex; flex-direction: column; gap: 10px; }
+.checkgroup__title { font-size: 15px; }
+.card__wide { grid-column: 1 / -1; }
 .card__point { font-size: 15px; font-weight: 400; margin: 0 0 -4px; }
 .card__point ~ .card__point { margin-top: 12px; }
 

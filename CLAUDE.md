@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.27`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.28`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -349,6 +349,15 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   Priečinok s piesňami: „Zmeniť priečinok“ + cesta (`#songsDirInfo`,
   `.badge--path`), „Povoliť prístup k súborom“ + stav `#songsDirAccess`
   (`renderSongsDir`, obnovuje sa aj pri návrate do appky).
+  Od a0.1.28 je `#defaultSystem` (Predvolený číselník) v karte *Zbierky
+  piesní* nad `#folderAdmin` (ten `renderFolderAdmin` celý prepisuje, preto
+  je select mimo neho).
+  Vzhľad premietania má od a0.1.28 tri karty so skupinovými nadpismi
+  `h3.card__group` (Písmo · Farby a prepínanie · Údaje; hlavička aj číslo slohy sú zaškrtávatká v `.checkgroup`; `#headerNumber` + `#headerTitle` sa skladajú do `settings.header` both/number/title/none).
+  Vysvetlivka k písmu `#fontInfo` je skrytá, ukáže ju `#fontInfoBtn` (`.infobtn`).
+  Posuvníky `#fontScale` a `#fontMin` sú od a0.1.28 skryté (`label hidden`,
+  prvky ostali kvôli väzbám v JS) a `loadSettings` vždy vráti `fontScale: 1`,
+  `fontMin: 12`.
 - **Odložený zápis knižnice po uložení piesne** (od a0.1.26): `onSave`
   najprv zapíše súbor piesne (`writeSongFile`), prekreslí a ukáže toast,
   celú knižnicu zapíše až `store.replaceLibraryLater` (~350 ms). Každé iné
