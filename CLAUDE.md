@@ -346,6 +346,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   (`btn--primary`, `onUpdateButton` → `installUpdate`, bez `confirm`;
   `renderUpdateButton`). `findUpdate()` beží aj 3 s po štarte (natívne).
   Druhá obrazovka má len krátke nadpisy (`.card__point`) bez vysvetliviek.
+  Priečinok s piesňami: „Zmeniť priečinok“ + cesta (`#songsDirInfo`,
+  `.badge--path`), „Povoliť prístup k súborom“ + stav `#songsDirAccess`
+  (`renderSongsDir`, obnovuje sa aj pri návrate do appky).
 - **Odložený zápis knižnice po uložení piesne** (od a0.1.26): `onSave`
   najprv zapíše súbor piesne (`writeSongFile`), prekreslí a ukáže toast,
   celú knižnicu zapíše až `store.replaceLibraryLater` (~350 ms). Každé iné

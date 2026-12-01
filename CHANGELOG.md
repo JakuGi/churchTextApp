@@ -21,6 +21,10 @@ overená.
   keď je nová verzia, zmení sa na žlté **⬇ Aktualizovať**, ktoré ju rovno
   stiahne a nainštaluje. Appka novú verziu hľadá aj pri každom spustení.
   Samostatná sekcia *Aktualizácia aplikácie* je preč.
+- Časť **Priečinok s piesňami** v nastaveniach je bez dlhých vysvetliviek:
+  *Zmeniť priečinok* a vedľa neho cesta k aktuálnemu priečinku, pod tým
+  *Povoliť prístup k súborom* so stavom *Povolené* / *Nepovolené* – rovnako
+  ako pri premietaní na pozadí.
 
 ## a0.1.26
 

@@ -259,15 +259,16 @@
 
       <h2 class="section-title only-native">Priečinok s piesňami</h2>
       <div class="card only-native">
-        <p class="hint" id="songsDirInfo"></p>
+        <h3 class="card__point">Piesne sú bežné súbory .xml v tomto priečinku</h3>
         <div class="row">
           <button class="btn btn--big" id="songsDirPick">Zmeniť priečinok</button>
-          <button class="btn btn--primary btn--big" id="songsDirAllow" hidden>Povoliť prístup k súborom</button>
+          <span class="badge badge--path" id="songsDirInfo"></span>
         </div>
-        <p class="hint">
-          Piesne sú bežné súbory .xml v tomto priečinku – načítajú sa pri každom spustení
-          a nové pribúdajú samy. Po zmene priečinka sa doň presunie celý obsah toho starého.
-        </p>
+        <h3 class="card__point">Prístup k súborom</h3>
+        <div class="row">
+          <button class="btn btn--big" id="songsDirAllow">Povoliť prístup k súborom</button>
+          <span class="badge" id="songsDirAccess"></span>
+        </div>
       </div>
 
       <h2 class="section-title">Údržba</h2>

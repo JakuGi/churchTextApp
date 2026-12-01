@@ -2512,13 +2512,12 @@ function renderSongsDir() {
   if (!info || !isNative) return;
   const path = call('songsFolderFull') || call('songsFolder') || '';
   const access = call('hasFileAccess') === true;
-  info.innerHTML = access
-    ? `Piesne sú v priečinku <strong>${path}</strong>.`
-    : `Predvolený priečinok je <strong>${path}</strong>, aplikácia doň ale zatiaľ nevidí. `
-      + 'Zapni jej prístup k súborom – potom sa piesne načítajú samy pri každom spustení '
-      + 'a nemusíš nič vyberať.';
-  const allow = $('#songsDirAllow');
-  if (allow) allow.hidden = access;
+  info.textContent = path || '–';
+  // Rovnako ako „Premietanie na pozadí“: tlačidlo + stav povolenia vedľa neho.
+  const badge = $('#songsDirAccess');
+  badge.textContent = access ? 'Povolené' : 'Nepovolené – appka nevidí priečinok';
+  badge.className = access ? 'badge badge--ok' : 'badge badge--warn';
+  $('#songsDirAllow').textContent = access ? 'Zmeniť povolenie' : 'Povoliť prístup k súborom';
 }
 
 /** Po zmene priečinka sa knižnica načíta z nového miesta. */
@@ -2709,7 +2708,10 @@ async function main() {
     // Po preinštalovaní appka prístup ešte nemá – sety aj piesne z priečinka
     // sa preto načítajú až vtedy, keď sa používateľ vráti s povolením.
     document.addEventListener('visibilitychange', async () => {
-      if (!document.hidden) renderBackgroundPresenting();
+      if (!document.hidden) {
+        renderBackgroundPresenting();
+        renderSongsDir();
+      }
       if (document.hidden || !call('hasFileAccess')) return;
       if (!state.songs.length) {
         renderSongsDir();
