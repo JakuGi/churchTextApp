@@ -247,17 +247,27 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
   background: var(--panel); border: 1px solid var(--line);
   border-radius: var(--radius); padding: 10px 14px; min-height: 72px; cursor: pointer;
 }
-.song__num, .setrow__pos {
+.song__num {
   min-width: 78px; text-align: center; font-weight: 800; font-size: 20px;
   color: var(--accent); background: var(--panel-2); border-radius: 10px; padding: 8px 6px;
 }
-.setrow__pos { min-width: 48px; color: var(--muted); font-size: 18px; }
 .song__body, .setrow__body { flex: 1; min-width: 0; }
 .song__title { font-size: 19px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .song__sub { color: var(--muted); font-size: 14px; display: block; }
 .setrow__tools { display: flex; gap: 6px; }
 .setrow.is-active { border-color: var(--ok); background: rgba(46,204,113,.06); }
-.setrow.is-active .setrow__pos { color: var(--ok); }
+/* Set: poradové čísla v pevnom stĺpci vľavo, piesne v druhom stĺpci (a0.1.35) */
+.list--set {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 8px; row-gap: 8px; align-content: start;
+}
+.list--set > .empty { grid-column: 1 / -1; }
+.setrow { grid-column: 2; }
+.setpos {
+  grid-column: 1; align-self: center; text-align: center;
+  font-weight: 800; font-size: 20px; color: var(--muted); user-select: none;
+}
+.setpos.is-active { color: var(--ok); }
 .setrow .song__num { min-width: 96px; font-size: 18px; }
 /* Úchyt na presúvanie prstom; zvyšok riadku nechá zoznam normálne posúvať */
 .draghandle {
@@ -270,13 +280,13 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .list--set { position: relative; }
 .setrow { touch-action: pan-y; position: relative; z-index: 1; }
 .setrow.is-swiping { z-index: 2; transition: none; }
-.setrow.is-settling { transition: transform .2s ease-out, opacity .2s ease-out; }
+.setrow.is-settling { transition: transform .2s ease-out, opacity .2s ease-out, clip-path .2s ease-out; }
 .setrow.is-collapsing {
   overflow: hidden;
   transition: height .2s ease, margin .2s ease, padding .2s ease, border-width .2s ease;
 }
 .setswipe {
-  position: absolute; left: 0; right: 0; z-index: 0; border-radius: var(--radius);
+  position: absolute; right: 0; z-index: 0; border-radius: var(--radius);
   background: rgba(231,76,60,.35); color: #fff; font-weight: 800; font-size: 18px;
   display: flex; align-items: center; justify-content: flex-end; padding: 0 24px;
   transition: background .15s ease;

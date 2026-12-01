@@ -225,6 +225,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   pás; `.list--set` je `position: relative`). Za tretinou šírky / rýchlym
   švihnutím riadok odletí, zmrští sa (výška 0, `margin-top: -8px` zje `gap`) a
   až potom `removeFromSet`. `row.dataset.swiped` zahodí klik po švihnutí.
+  Poradové čísla sú od a0.1.35 mimo boxov: `#setList` je mriežka (40 px +
+  zvyšok), `.setpos` má pevné `grid-row`, `.setrow` idú v stĺpci 2 za sebou –
+  pri presúvaní aj švihaní čísla stoja. Drag/poradie berú len `.setrow`.
 - **Presúvanie v stĺpci SET v premietaní** (`startSetColumnDrag`, od a0.1.14):
   stĺpec nemá úchyt, aby sa dal posúvať a ťukať – ťahanie sa zapne až
   **podržaním ~350 ms** (pohyb > 10 px predtým = posúvanie). Počas ťahania

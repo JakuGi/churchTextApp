@@ -16,6 +16,8 @@ overená.
   doprava). Pod riadkom sa ukáže červený pás „🗑 Odobrať“, po potiahnutí cez
   tretinu šírky (alebo rýchlom švihnutí) riadok odletí a zoznam sa zatiahne.
   Kratšie potiahnutie riadok vráti na miesto.
+- Poradové čísla piesní v sete sú vľavo pred boxmi a pri presúvaní či
+  odoberaní stoja na mieste.
 
 ## a0.1.34
 

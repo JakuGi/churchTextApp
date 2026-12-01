@@ -1185,7 +1185,6 @@ function renderSetList() {
       : id;
     row.innerHTML = `
       <div class="draghandle" title="Chyť a presuň" aria-hidden="true">⠿</div>
-      <div class="setrow__pos">${index + 1}</div>
       <div class="song__num">${song && song.number ? songLabel(song) : '—'}</div>
       <div class="setrow__body">
         <div class="song__title"></div>
@@ -1212,6 +1211,14 @@ function renderSetList() {
       openSongPreview(song);
     };
     box.appendChild(row);
+    // Poradové číslo stojí vľavo mimo boxu a pri presúvaní či švihaní sa
+    // nehýbe (od a0.1.35) – v mriežke má pevný riadok, piesne idú za sebou.
+    const pos = document.createElement('div');
+    pos.className = 'setpos';
+    pos.style.gridRow = String(index + 1);
+    pos.textContent = String(index + 1);
+    pos.classList.toggle('is-active', !!(playing && playing.id === id));
+    box.appendChild(pos);
   });
   syncSetToLive();
 }
@@ -1228,7 +1235,7 @@ function startSetDrag(event, row) {
   let offset = 0;
   row.classList.add('is-dragging');
   const move = (moveEvent) => {
-    const others = [...box.children].filter((item) => item !== row);
+    const others = [...box.querySelectorAll('.setrow')].filter((item) => item !== row);
     const before = others.find((item) => {
       const rect = item.getBoundingClientRect();
       return moveEvent.clientY < rect.top + rect.height / 2;
@@ -1246,7 +1253,7 @@ function startSetDrag(event, row) {
     window.removeEventListener('pointercancel', end);
     row.classList.remove('is-dragging');
     row.style.transform = '';
-    const order = [...box.children].map((item) => item.dataset.id).filter(Boolean);
+    const order = [...box.querySelectorAll('.setrow')].map((item) => item.dataset.id).filter(Boolean);
     if (order.join('|') !== state.set.items.join('|')) state.set.items = order;
     renderSetList();
   };
@@ -1289,6 +1296,7 @@ function startSetSwipe(event, row, index) {
       bg.className = 'setswipe';
       bg.innerHTML = '<span class="setswipe__label">🗑 Odobrať</span>';
       bg.style.top = `${row.offsetTop}px`;
+      bg.style.left = `${row.offsetLeft}px`;
       bg.style.height = `${row.offsetHeight}px`;
       box.insertBefore(bg, row);
     }
@@ -1298,6 +1306,8 @@ function startSetSwipe(event, row, index) {
     bg.classList.toggle('is-right', dx > 0);
     bg.classList.toggle('is-armed', Math.abs(dx) > row.offsetWidth / 3);
     row.style.transform = `translateX(${dx}px)`;
+    // Časť riadku za okrajom stĺpca sa oreže, aby neprekryla poradové čísla.
+    row.style.clipPath = dx < 0 ? `inset(0 0 0 ${-dx}px)` : `inset(0 ${dx}px 0 0)`;
   };
   const finish = (remove) => {
     cleanup();
@@ -1308,12 +1318,15 @@ function startSetSwipe(event, row, index) {
     row.classList.add('is-settling');
     if (!remove) {
       row.style.transform = '';
+      row.style.clipPath = '';
       row.style.opacity = '';
       setTimeout(() => { row.classList.remove('is-settling'); bg.remove(); }, 220);
       return;
     }
     const direction = dx > 0 ? 1 : -1;
-    row.style.transform = `translateX(${direction * (row.offsetWidth + 40)}px)`;
+    const away = row.offsetWidth + 40;
+    row.style.transform = `translateX(${direction * away}px)`;
+    row.style.clipPath = direction < 0 ? `inset(0 0 0 ${away}px)` : `inset(0 ${away}px 0 0)`;
     row.style.opacity = '0';
     setTimeout(() => {
       // Zatiahnutie medzery: riadok aj červený pás sa zmrštia na nulu.
@@ -1341,7 +1354,7 @@ function startSetSwipe(event, row, index) {
   };
   const end = () => {
     const width = row.offsetWidth;
-    const fling = Math.abs(speed) > 0.6 && Math.abs(dx) > 40 && Math.sign(speed) === Math.sign(dx);
+    const fling = Math.abs(speed) > 0.8 && Math.abs(dx) > 80 && Math.sign(speed) === Math.sign(dx);
     finish(Math.abs(dx) > width / 3 || fling);
   };
   const cancel = () => finish(false);
