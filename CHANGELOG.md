@@ -23,8 +23,8 @@ overená.
 - V Knižnici je tlačidlo **📖 Žalm na dnes** zvýraznené žltým rámikom
   a písmom a tlačidlá na načítanie piesní sú oddelené od dvoch hlavných
   tlačidiel nad nimi.
-- Tlačidlá na načítanie piesní (*Znovu načítať priečinok*, *Načítať
-  priečinok*, …) majú rovnako veľké písmo ako ostatné tlačidlá v stĺpci.
+- Zbierky v Knižnici (*Všetky piesne*, *JKS*, …) majú rovnako veľké písmo
+  ako ostatné tlačidlá v stĺpci.
 - **123 Číslo piesne** v hlavičke je zvýraznené žltým rámikom a písmom
   a je v strede voľného miesta medzi *Premietaním* a tlačidlami vpravo.
 - Keď pieseň v sete už je, vedľa jej názvu v detaile svieti zelené

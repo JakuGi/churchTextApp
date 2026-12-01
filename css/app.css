@@ -170,19 +170,17 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .sidebar__import { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
 /* Načítavanie piesní je oddelené od dvoch hlavných tlačidiel (Žalm, Nová pieseň) */
 .sidebar__import #newSong { margin-bottom: 28px; }
-/* Tlačidlá na načítanie piesní – rovnaké písmo ako Žalm / Nová pieseň */
-.sidebar__import .btn { font-size: 20px; }
 
 .folders { display: flex; flex-direction: column; gap: 8px; }
 .folder {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   min-height: 56px; padding: 0 14px; border-radius: var(--radius);
   border: 1px solid var(--line); background: var(--panel-2);
-  color: var(--fg); font-size: 16px; font-weight: 600; cursor: pointer; text-align: left;
+  color: var(--fg); font-size: 20px; font-weight: 600; cursor: pointer; text-align: left;
 }
 .folder.is-active { border-color: var(--accent); background: rgba(255,176,32,.12); }
 .folder__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.folder__meta { color: var(--muted); font-size: 14px; display: flex; gap: 6px; }
+.folder__meta { color: var(--muted); font-size: 16px; display: flex; gap: 6px; }
 .folder__meta em { color: var(--accent); font-style: normal; font-weight: 700; }
 
 .content { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 16px; gap: 14px; overflow-y: auto; overflow-x: hidden; }
