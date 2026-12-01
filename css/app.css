@@ -724,6 +724,7 @@ body:not(.is-native) .only-native { display: none !important; }
 .cal__day.is-selected { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .cal__foot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
 .cal__foot .btn { min-height: 56px; min-width: 120px; }
+.psalmnote__name { color: var(--fg); font-weight: 700; }
 .psalmresult { display: flex; flex-direction: column; gap: 12px; }
 .psalmcard {
   background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px;
