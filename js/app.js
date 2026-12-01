@@ -849,19 +849,20 @@ function setupEditor() {
         .concat(folder)
         .sort((a, b) => a.name.localeCompare(b.name, 'sk'));
 
-      await Promise.all([
-        store.replaceSongs(state.songs),
-        store.replaceFolders(state.folders),
-      ]);
+      // Najprv súbor piesne (malý, rýchly) a rozhranie; celá knižnica sa do
+      // úložiska zapíše až o chvíľu (store.replaceLibraryLater) – inak
+      // organista po ťuknutí na „Uložiť“ 1–2 s nevidel žiadnu odozvu.
+      const stored = writeSongFile(song);
       renderFolders();
       renderSongList();
       renderSetList();
       renderSavedSets();
-
-      const stored = writeSongFile(song);
       toast(stored
         ? `Pieseň „${song.title}“ uložená do zbierky ${song.folder}.`
         : `Pieseň „${song.title}“ uložená.`, 'ok');
+      store.replaceLibraryLater(state.songs, state.folders, {
+        onError: (error) => toast(`Knižnicu sa nepodarilo uložiť: ${error.message}`, 'warn'),
+      });
       if (editorReturn === 'live') {
         editorReturn = 'library';
         setView('live');
@@ -2025,6 +2026,12 @@ function updateSettings(patch) {
 // ------------------------------------------------------------------- vstupy
 
 function bindEvents() {
+  // Odložený zápis knižnice (po uložení piesne) sa dokončí hneď, keď appka
+  // ide na pozadie – Android ju potom môže kedykoľvek ukončiť.
+  const flushLibrary = () => { store.flushLibrary().catch(() => {}); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushLibrary(); });
+  window.addEventListener('pagehide', flushLibrary);
+
   // Klik/ťuknutie do poľa, kam sa píše, ho presunie navrch jeho scrollovanej
   // časti (sidebar, dialóg, editor) – aby ho na tablete nezakryla klávesnica
   // spolu s výsledkami vyhľadávania, ktoré sa zobrazujú pod ním.

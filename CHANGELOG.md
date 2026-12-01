@@ -10,6 +10,13 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.26
+
+- **Rýchlejšie uloženie piesne v editore.** Po ťuknutí na *Uložiť pieseň*
+  sa hneď ukáže „Ukladám…“, pieseň sa zapíše do priečinka s piesňami
+  a výsledok vidno okamžite. Celá knižnica sa do pamäte tabletu zapíše až
+  chvíľu potom a na pozadí, takže rozhranie nečaká.
+
 ## a0.1.25
 
 - V detaile piesne je hlavné (žlté) tlačidlo **▶ Premietať**; **+ Do setu**
@@ -29,6 +36,11 @@ overená.
   a je v strede voľného miesta medzi *Premietaním* a tlačidlami vpravo.
 - Keď pieseň v sete už je, vedľa jej názvu v detaile svieti zelené
   **✓ V sete**.
+
+**Známe chyby (opravené vo verzii a0.1.26)**
+
+- Uloženie piesne v editore trvalo pri väčšej knižnici 1–2 sekundy a počas
+  toho sa nič nedialo.
 
 ## a0.1.24
 

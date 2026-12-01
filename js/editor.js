@@ -332,7 +332,19 @@ export function createEditor(deps) {
     const song = currentSong();
     // Zmena zbierky alebo názvu mení aj id – starý záznam treba odstrániť.
     const replacedId = editing && editing.id !== song.id ? editing.id : null;
-    await deps.onSave(song, replacedId);
+    // Okamžitá odozva: tlačidlo ukáže „Ukladám…“ a prehliadač ho stihne
+    // vykresliť skôr, než začne samotné ukladanie.
+    const button = $('#editorSave');
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Ukladám…';
+    await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+    try {
+      await deps.onSave(song, replacedId);
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
     savedSnapshot = snapshot();
     clearDraft();
     $('#editorDirty').hidden = true;
