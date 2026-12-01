@@ -830,9 +830,16 @@ function renderPsalmResult() {
 
   const note = document.createElement('p');
   note.className = 'hint';
-  note.textContent = parsed.psalms.length > 1
-    ? `Nájdené ${parsed.psalms.length} žalmy – uložia sa ako jedna pieseň, každý ako samostatná sloha.`
-    : `Uloží sa ako pieseň „${psalm.song.title}“ do zbierky Žalmy.`;
+  // Názov piesne je zvýraznený (a0.1.30).
+  const name = document.createElement('strong');
+  name.className = 'psalmnote__name';
+  name.textContent = `„${psalm.song.title}“`;
+  if (parsed.psalms.length > 1) {
+    note.append(`Nájdené ${parsed.psalms.length} žalmy – uložia sa ako jedna pieseň `, name,
+      ', každý ako samostatná sloha.');
+  } else {
+    note.append('Uloží sa ako pieseň ', name, ' do zbierky Žalmy.');
+  }
   box.appendChild(note);
 }
 

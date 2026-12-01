@@ -10,6 +10,11 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.30
+
+- V okne žalmu zostal navrchu len text o liturgickom kalendári, veta o refréne
+  je preč. Názov, pod ktorým sa žalm uloží, je zvýraznený.
+
 ## a0.1.29
 
 - Okno **Responzóriový žalm**: tlačidlo *Zavrieť* nahradil ✕ v pravom hornom
