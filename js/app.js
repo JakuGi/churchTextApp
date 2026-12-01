@@ -303,7 +303,34 @@ function openSongPreview(song) {
     else addToSet(song.id);
     dialog.close();
   };
+  $('#dialogPlay').onclick = () => {
+    dialog.close();
+    playFromLibrary(song);
+  };
   dialog.showModal();
+}
+
+/**
+ * „▶ Premietať“ v detaile piesne: pieseň sa pridá na koniec setu (ak tam
+ * ešte nie je), prepne sa na Premietanie a vyberie sa táto pieseň. Na TV
+ * zostáva doterajšia sloha, kým organista neťukne na slohu novej piesne.
+ */
+function playFromLibrary(song) {
+  if (!isInSet(song.id)) addToSet(song.id, { silent: true });
+  // Premietanie mimo setu (napr. žalm „Premietať teraz“) sa vráti na set.
+  if (!state.live.fromSet) {
+    state.live.songs = [];
+    state.live.fromSet = true;
+  }
+  syncSetToLive();
+  const index = state.live.songs.findIndex((item) => item.id === song.id);
+  if (index >= 0) {
+    state.live.songIndex = index;
+    state.live.verseIndex = 0;
+  }
+  startViewAuto = false;
+  setView('live');
+  renderLive();
 }
 
 // ------------------------------------------- záloha a aktualizácia (Android)
