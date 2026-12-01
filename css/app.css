@@ -700,7 +700,16 @@ body:not(.is-native) .only-native { display: none !important; }
 /* Vlastný kalendár (výber dátumu žalmu) */
 .cal { width: min(520px, calc(100vw - 32px)); padding: 20px; }
 .cal__head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.cal__title { flex: 1; text-align: center; font-size: 24px; font-weight: 800; text-transform: capitalize; }
+.cal__title { flex: 1; text-align: center; font: inherit; font-size: 24px; font-weight: 800;
+  text-transform: capitalize; background: transparent; color: var(--fg); border: 1px solid transparent;
+  border-radius: 12px; min-height: 56px; cursor: pointer; }
+.cal__title:hover { border-color: var(--line); }
+.cal__months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cal__month { min-height: 72px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2);
+  color: var(--fg); font: inherit; font-size: 19px; font-weight: 700; text-transform: capitalize; cursor: pointer; }
+.cal__month:hover { border-color: var(--accent); }
+.cal__month.is-today { border: 2px solid var(--accent); }
+.cal__month.is-selected { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .cal__nav { min-width: 56px; min-height: 56px; font-size: 30px; line-height: 1; }
 .cal__week, .cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .cal__week span { text-align: center; font-size: 14px; font-weight: 700; color: var(--muted);

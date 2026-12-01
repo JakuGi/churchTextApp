@@ -439,6 +439,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   (`dataset.value` = ISO, text `#psalmDateText`) a vlastný kalendár
   `#calDialog` (`openCalendar`/`renderCalendar`/`pickCalendarDay`, týždeň od
   pondelka) – systémový výber sa nedal zladiť s appkou.
+  Ťuknutie na `#calTitle` prepne `calendar.months` – mriežka `#calMonths`, šípky menia rok.
 - **Poradie pri štarte** (`main()`): `reloadLibrary()` → sety z priečinka a
   obnova rozpracovaného setu → až potom priečinok s piesňami (môže trvať).
   Kým beží, `songsLoading` ukazuje chýbajúce piesne setu ako „Načítavam

@@ -465,11 +465,12 @@
 <dialog id="calDialog" class="dialog cal" aria-label="Výber dátumu">
   <div class="cal__head">
     <button type="button" class="btn btn--icon cal__nav" id="calPrev" aria-label="Predošlý mesiac">‹</button>
-    <div class="cal__title" id="calTitle"></div>
+    <button type="button" class="cal__title" id="calTitle" aria-label="Vybrať mesiac"></button>
     <button type="button" class="btn btn--icon cal__nav" id="calNext" aria-label="Ďalší mesiac">›</button>
   </div>
   <div class="cal__week"><span>Po</span><span>Ut</span><span>St</span><span>Št</span><span>Pi</span><span>So</span><span class="is-sun">Ne</span></div>
   <div class="cal__grid" id="calGrid"></div>
+  <div class="cal__months" id="calMonths" hidden></div>
   <div class="cal__foot">
     <button type="button" class="btn" id="calToday">Dnes</button>
     <button type="button" class="btn" data-close-dialog>Zrušiť</button>

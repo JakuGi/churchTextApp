@@ -21,6 +21,7 @@ overená.
   políčka, slovenské dni, nedele červené, dnešok orámovaný, vybraný deň žltý,
   šípky na mesiace, tlačidlo *Dnes*) namiesto systémového. Po výbere dňa sa
   žalm hneď načíta.
+  Ťuknutím na názov mesiaca sa ukáže výber mesiacov (šípky potom menia rok).
 
 ## a0.1.28
 

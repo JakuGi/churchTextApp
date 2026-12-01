@@ -696,13 +696,14 @@ function formatPsalmDay(iso) {
 }
 
 // Vlastný kalendár (od a0.1.29) – systémový výber dátumu sa nedal zladiť s appkou.
-const calendar = { year: 0, month: 0 };
+const calendar = { year: 0, month: 0, months: false }; // months = výber mesiaca
 
 function openCalendar() {
   const iso = $('#psalmDate').dataset.value || dateKeyToIso(todayKey());
   const [y, m] = iso.split('-').map(Number);
   calendar.year = y;
   calendar.month = m - 1;
+  calendar.months = false;
   renderCalendar();
   $('#calDialog').showModal();
 }
@@ -712,6 +713,11 @@ function dateKeyToIso(key) {
 }
 
 function moveCalendar(delta) {
+  if (calendar.months) {
+    calendar.year += delta;
+    renderCalendar();
+    return;
+  }
   const date = new Date(calendar.year, calendar.month + delta, 1);
   calendar.year = date.getFullYear();
   calendar.month = date.getMonth();
@@ -720,7 +726,16 @@ function moveCalendar(delta) {
 
 function renderCalendar() {
   const { year, month } = calendar;
-  $('#calTitle').textContent = `${MONTHS[month]} ${year}`;
+  $('#calTitle').textContent = calendar.months ? String(year) : `${MONTHS[month]} ${year} ▾`;
+  $('#calPrev').setAttribute('aria-label', calendar.months ? 'Predošlý rok' : 'Predošlý mesiac');
+  $('#calNext').setAttribute('aria-label', calendar.months ? 'Ďalší rok' : 'Ďalší mesiac');
+  $('#calGrid').hidden = calendar.months;
+  $('.cal__week').hidden = calendar.months;
+  $('#calMonths').hidden = !calendar.months;
+  if (calendar.months) {
+    renderCalendarMonths();
+    return;
+  }
   const grid = $('#calGrid');
   grid.innerHTML = '';
   const selected = psalm.day;
@@ -742,6 +757,29 @@ function renderCalendar() {
     cell.onclick = () => pickCalendarDay(key);
     grid.appendChild(cell);
   }
+}
+
+/** Mriežka 12 mesiacov – ťuknutím na názov mesiaca. */
+function renderCalendarMonths() {
+  const box = $('#calMonths');
+  box.innerHTML = '';
+  const now = new Date();
+  const selected = psalm.day || '';
+  MONTHS.forEach((name, index) => {
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = 'cal__month';
+    cell.textContent = name;
+    cell.classList.toggle('is-today', calendar.year === now.getFullYear() && index === now.getMonth());
+    cell.classList.toggle('is-selected', selected.slice(0, 6)
+      === `${calendar.year}${String(index + 1).padStart(2, '0')}`);
+    cell.onclick = () => {
+      calendar.month = index;
+      calendar.months = false;
+      renderCalendar();
+    };
+    box.appendChild(cell);
+  });
 }
 
 function pickCalendarDay(key) {
@@ -2201,6 +2239,10 @@ function bindEvents() {
   $('#calPrev').onclick = () => moveCalendar(-1);
   $('#calNext').onclick = () => moveCalendar(1);
   $('#calToday').onclick = () => pickCalendarDay(todayKey());
+  $('#calTitle').onclick = () => {
+    calendar.months = !calendar.months;
+    renderCalendar();
+  };
   $$('#psalmQuick [data-day]').forEach((chip) => {
     chip.onclick = () => {
       const key = chip.dataset.day === 'today' ? todayKey()
