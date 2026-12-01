@@ -10,6 +10,26 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.25
+
+- V detaile piesne je hlavné (žlté) tlačidlo **▶ Premietať**; **+ Do setu**
+  má zelený rámik a písmo.
+- Tlačidlo **− Odobrať zo setu** v detaile piesne je červené (ako ✕ v Sete),
+  nie zelené.
+- Detail piesne sa zatvára krížikom **✕** vpravo hore (tlačidlo *Zavrieť*
+  dole je preč), vedľa neho je ceruzka **✎** na úpravu piesne.
+- Ikonka *Upraviť* (ceruzka) je všade rovnaká ako v premietaní – v detaile
+  piesne, v zozname Knižnice aj na tlačidle *Nová pieseň*.
+- V Knižnici je tlačidlo **📖 Žalm na dnes** zvýraznené žltým rámikom
+  a písmom a tlačidlá na načítanie piesní sú oddelené od dvoch hlavných
+  tlačidiel nad nimi.
+- Zbierky v Knižnici (*Všetky piesne*, *JKS*, …) majú rovnako veľké písmo
+  ako ostatné tlačidlá v stĺpci.
+- **123 Číslo piesne** v hlavičke je zvýraznené žltým rámikom a písmom
+  a je v strede voľného miesta medzi *Premietaním* a tlačidlami vpravo.
+- Keď pieseň v sete už je, vedľa jej názvu v detaile svieti zelené
+  **✓ V sete**.
+
 ## a0.1.24
 
 - V Knižnici v detaile piesne je späť tlačidlo **▶ Premietať**, s novým

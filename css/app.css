@@ -47,6 +47,8 @@ code { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; }
 }
 .topbar__brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
 .topbar__right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+/* „123 Číslo piesne“ v strede voľného miesta medzi záložkami a pravou časťou */
+.topbar__mid { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; }
 
 /* Ikonové tlačidlá v hlavičke (stav druhej obrazovky, nastavenia, úprava piesne) */
 .iconbtn {
@@ -72,6 +74,7 @@ code { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; }
 .topbar .btn { min-height: 48px; padding: 0 14px; font-size: 22px; display: inline-flex; align-items: center; gap: 8px; }
 /* Ikonky v hlavičke (Knižnica, Set, Premietanie, Okno na TV) */
 .tab__icon { width: 24px; height: 24px; flex: none; }
+#jumpToggle { color: var(--accent); border-color: var(--accent); background: transparent; }
 #jumpToggle.is-open { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
 /* Červená bodka na „Premietanie“ – text ide na TV, aj keď je organista inde */
@@ -165,17 +168,19 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 }
 .sidebar h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .sidebar__import { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+/* Načítavanie piesní je oddelené od dvoch hlavných tlačidiel (Žalm, Nová pieseň) */
+.sidebar__import #newSong { margin-bottom: 28px; }
 
 .folders { display: flex; flex-direction: column; gap: 8px; }
 .folder {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   min-height: 56px; padding: 0 14px; border-radius: var(--radius);
   border: 1px solid var(--line); background: var(--panel-2);
-  color: var(--fg); font-size: 16px; font-weight: 600; cursor: pointer; text-align: left;
+  color: var(--fg); font-size: 20px; font-weight: 600; cursor: pointer; text-align: left;
 }
 .folder.is-active { border-color: var(--accent); background: rgba(255,176,32,.12); }
 .folder__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.folder__meta { color: var(--muted); font-size: 14px; display: flex; gap: 6px; }
+.folder__meta { color: var(--muted); font-size: 16px; display: flex; gap: 6px; }
 .folder__meta em { color: var(--accent); font-style: normal; font-weight: 700; }
 
 .content { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 16px; gap: 14px; overflow-y: auto; overflow-x: hidden; }
@@ -448,6 +453,18 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
   color: var(--fg); padding: 20px; max-width: 720px; width: 92vw; max-height: 86vh;
 }
 .dialog::backdrop { background: rgba(0,0,0,.65); }
+/* Ceruzka „Upraviť“ (SVG z premietania) v tlačidlách a texte */
+.icon-edit { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.18em; }
+/* ✎ Upraviť a ✕ Zavrieť vpravo hore (detail piesne) – nadpis ich nesmie podliezť */
+.dialog__corner { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
+.dialog__corner .btn { min-width: 48px; min-height: 48px; font-size: 20px; }
+.dialog__corner ~ h3, .dialog__corner ~ .hint { padding-right: 116px; }
+/* „✓ V sete“ vedľa názvu piesne v detaile */
+.dialog__title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.dialog__inset {
+  font-size: 14px; font-weight: 700; color: var(--ok); white-space: nowrap;
+  border: 1px solid rgba(46,204,113,.55); border-radius: 999px; padding: 3px 10px;
+}
 .dialog__body { max-height: 52vh; overflow-y: auto; margin: 14px 0; display: flex; flex-direction: column; gap: 14px; }
 .dialog__actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 .verse-preview { display: flex; gap: 14px; }
@@ -619,6 +636,10 @@ body.is-jumping .toast { bottom: auto; top: 88px; }
   .editor__preview { max-width: none; min-width: 0; position: static; }
   .editor__preview .preview__screen { max-height: 30vh; }
 }
+
+/* Zvýraznené tlačidlo len rámikom a písmom (napr. Žalm na dnes) */
+.btn--outline { background: transparent; color: var(--accent); border-color: var(--accent); }
+.btn--outline:hover { background: rgba(255,176,32,.12); }
 
 /* Pieseň, ktorá už je v sete – kliknutím sa zo setu odoberie */
 .btn--inset {

@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.24`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.25`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -187,8 +187,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **Premietanie je hlavná stránka a hlavička je jednotná** (od a0.1.12,
   dizajn odsúhlasený cez HTML náhľad, kópie v projekte `dizajn/`).
   Hlavička: `Knižnica · Set · Premietanie` (`[data-goto]`, aktívne
-  `is-active`), vpravo `#jumpToggle` (123 Číslo piesne – od a0.1.22 aktívny v premietaní, knižnici aj sete; `disabled` mimo
-  nich), `#displayStatus` (len natívne, ikonka `.dispstat.is-on/is-off`,
+  `is-active`), `#jumpToggle` (123 Číslo piesne – od a0.1.22 aktívny v premietaní, knižnici aj sete; `disabled` mimo
+  nich; od a0.1.25 v `.topbar__mid` – v strede medzi záložkami a pravou časťou, žltý rámik a písmo), vpravo, `#displayStatus` (len natívne, ikonka `.dispstat.is-on/is-off`,
   ťuknutie = `openDisplaySettings`), ⚙ nastavenia (`.iconbtn[data-goto=settings]`)
   a úplne vpravo `.statusbar` (čas veľký, batéria pod ním). Záložky majú
   ikonky `svg.tab__icon` (od a0.1.16; písmo 22 px od a0.1.20, do 1100 px 20 px, do 900 px 19 px); pod 900 px šírky sa
@@ -413,12 +413,12 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   obnova rozpracovaného setu → až potom priečinok s piesňami (môže trvať).
   Kým beží, `songsLoading` ukazuje chýbajúce piesne setu ako „Načítavam
   pieseň…“ namiesto „Pieseň sa nenašla“.
-- **Detail piesne v Knižnici** (`openSongPreview`): hlavné žlté tlačidlo je
-  `#dialogAdd` (+ Do setu), od a0.1.24 je vedľa `#dialogPlay` (▶ Premietať)
+- **Detail piesne v Knižnici** (`openSongPreview`): `#dialogAdd` (+ Do setu, od
+  a0.1.25 zelené `btn--inset`), od a0.1.24 je vedľa `#dialogPlay` (▶ Premietať, od a0.1.25 tiež žlté)
   = `playSong`: pridá pieseň na koniec setu (ak tam nie je), premietanie
   mimo setu vráti na set, prepne na Premietanie a vyberie túto pieseň
   (`air` nemení – na TV zostáva doterajšia sloha). Pieseň v sete má
-  tlačidlo „− Odobrať zo setu“. Ťuknutie na riadok v záložke **Set** otvorí
+  tlačidlo „− Odobrať zo setu“ (od a0.1.25 červené `btn--danger`). Vpravo hore je `.dialog__corner` s ✎ (`#dialogEdit`) a ✕ (`data-close-dialog`), a0.1.25; spodné „Zavrieť“ je preč. Ceruzka je všade SVG z `#liveEdit` (`EDIT_ICON` v `app.js`, trieda `.icon-edit`). Vedľa názvu je `#dialogInSet` („✓ V sete“). Ťuknutie na riadok v záložke **Set** otvorí
   tiež tento detail (od a0.1.24; predtým hneď premietalo).
 - **Otvorený dialóg sa pri otvorenej klávesnici posunie nad ňu**
   (`visualViewport.resize`/`scroll` v `bindEvents()`).
