@@ -593,7 +593,7 @@ async function findUpdate() {
     update.latest = latest;
     const newer = isNewer(latest.version, current);
     badge.textContent = newer ? `Dostupná nová verzia ${latest.version}` : 'Máš najnovšiu verziu';
-    badge.className = newer ? 'badge badge--warn' : 'badge badge--ok';
+    badge.className = newer ? 'badge badge--ok' : 'badge';
     return newer ? latest : null;
   } catch (error) {
     badge.textContent = error.message;
