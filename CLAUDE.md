@@ -118,7 +118,7 @@ repozitára. **Tajomstvá sú nastavené od 30. 11. 2026**, prvá podpísaná
 verzia je a0.1.22 (kľúč `organista.jks`, alias `organista`, SHA-256
 odtlačok certifikátu začína `DC:30:C4:28`; záloha kľúča je u používateľa).
 
-Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 59
+Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 61
 testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 
 ## 5. Dôležité rozhodnutia a prečo
@@ -145,9 +145,21 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   prijatím stavu a jeho vykreslením – v okne na druhej obrazovke sa časovače
   môžu oneskoriť a obraz potom zaostával o krok. Každá správa nesie `ts`
   a staršie sa zahadzujú; v Androide ide stav len natívnou cestou.
-- **Záloha nesie zbierku aj názov súboru** (`<zbierka>`, `<subor>` v `songToXml`).
-  Identifikátor piesne je `zbierka/súbor` (pri viacerých piesňach v súbore
-  s `#poradím`), takže po obnove zo zálohy sedia aj uložené sety.
+- **Zbierka = podpriečinok** (od a0.2.0, na želanie používateľa). `buildSong`
+  berie `<zbierka>`/`<subor>` len pri `context.restore` a súbore so zoznamom
+  `<piesne>` (záloha celej knižnice – `restoreFromAutoBackup`, ručný import
+  `handleFiles` s `restore: true`); inak rozhoduje priečinok. `songToXml`
+  značky stále zapisuje (kvôli zálohe). Identifikátor piesne je
+  `zbierka/súbor` (pri viacerých piesňach v súbore s `#poradím`), takže po
+  obnove zo zálohy sedia aj uložené sety. Obnovené / ručne načítané piesne sa
+  hneď zapíšu do priečinka (`writeSongsToFolder`).
+  `loadSongsFolder`: piesne v knižnici bez súboru v priečinku („siroty“) –
+  keď je súbor s rovnakým názvom v inom podpriečinku (`matchMovedSongs` v
+  `songindex.js`), sirota sa zmaže a `remapSongIds` prepne set, uložené sety
+  aj premietanie na nové id; inak sa jej súbor dopíše. To isté prepnutie
+  platí pre súbor presunutý medzi podpriečinkami. `INDEX_VERSION` = 2.
+  `writeSongFile`/`removeSongFile` pri piesni s `#` zapíšu celý súbor so
+  zvyšnými piesňami (`fileSiblings`, `songsXml`).
 - **Súpis súborov s piesňami** (`js/songindex.js`, od a0.1.11): pri štarte
   `loadSongsFolder()` zavolá natívne `scanSongsFolder` (len cesta, zbierka,
   veľkosť, čas zmeny – bez obsahu; v SAF jedným dotazom

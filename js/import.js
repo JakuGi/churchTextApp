@@ -20,7 +20,9 @@ export function systemForFolder(folderName, defaultSystem) {
 
 /**
  * @param {FileList|File[]} fileList
- * @param {{folderName?:string, system?:string, onProgress?:Function}} options
+ * @param {{folderName?:string, system?:string, restore?:boolean, onProgress?:Function}} options
+ *        restore – súbor môže byť záloha knižnice; piesne z nej idú do zbierok
+ *                  zapísaných v zálohe (inak rozhoduje priečinok)
  */
 export async function importFiles(fileList, options = {}) {
   const files = Array.from(fileList).filter((file) => /\.xml$/i.test(file.name));
@@ -43,12 +45,13 @@ export async function importFiles(fileList, options = {}) {
         fileName: file.name,
         folderSystem: system,
         importedAt,
+        restore: !!options.restore,
       });
       if (!parsed.length) result.errors.push(`${file.name}: nenašli sa slohy`);
       songs.push(...parsed);
       if (file.path) result.idsByPath.set(file.path, parsed.map((song) => song.id));
-      // Zbierku určuje samotná pieseň – záloha si ju nesie v sebe, takže
-      // jeden súbor môže obnoviť piesne do viacerých zbierok naraz.
+      // Zbierka je podľa priečinka; len záloha knižnice (options.restore)
+      // si ju nesie v sebe a obnoví piesne do viacerých zbierok naraz.
       for (const song of parsed) result.folders.add(song.folder);
     } catch (error) {
       result.errors.push(`${file.name}: ${error.message}`);
@@ -57,6 +60,7 @@ export async function importFiles(fileList, options = {}) {
   }
 
   if (songs.length) await store.putSongs(songs);
+  result.list = songs;
   for (const folder of result.folders) {
     const inFolder = songs.filter((song) => song.folder === folder);
     await store.putFolder({

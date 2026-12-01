@@ -10,7 +10,8 @@
 //   ids   – identifikátory piesní, ktoré z tohto súboru vznikli
 
 /** Zvýš pri zmene spôsobu čítania piesní – prvý štart potom načíta všetko. */
-export const INDEX_VERSION = 1;
+// 2 = a0.2.0: zbierka len podľa podpriečinka (predtým mala prednosť značka <zbierka>).
+export const INDEX_VERSION = 2;
 
 function sameFile(entry, file) {
   return entry
@@ -109,4 +110,39 @@ export function applyIndexUpdate(plan, files, idsByPath) {
   }
   const deleteIds = Array.from(drop).filter((id) => !kept.has(id));
   return { entries, deleteIds };
+}
+
+/** Časť identifikátora za zbierkou: „JKS/342.xml#2“ → „342.xml#2“. */
+function fileKey(id) {
+  const slash = String(id).indexOf('/');
+  return slash >= 0 ? String(id).slice(slash + 1) : String(id);
+}
+
+/**
+ * Piesne, ktoré z knižnice zmizli (zmazaný súbor, alebo pieseň bez súboru),
+ * porovná s piesňami zo súborov v priečinku. Keď je súbor s rovnakým názvom
+ * v inom podpriečinku, pieseň sa len presunula do inej zbierky.
+ *
+ * @param {string[]} lostIds    identifikátory, ktoré v knižnici končia
+ * @param {Iterable<string>} folderIds  identifikátory piesní zo súborov v priečinku
+ * @returns {{moved: Map<string,string>, elsewhere: Set<string>}}
+ *          moved     – staré id → nové id (len keď je kandidát jediný),
+ *          elsewhere – staré id, ktorých súbor je niekde inde (aj viackrát)
+ */
+export function matchMovedSongs(lostIds, folderIds) {
+  const byKey = new Map();
+  for (const id of folderIds) {
+    const key = fileKey(id);
+    if (!byKey.has(key)) byKey.set(key, []);
+    byKey.get(key).push(id);
+  }
+  const moved = new Map();
+  const elsewhere = new Set();
+  for (const id of lostIds) {
+    const candidates = (byKey.get(fileKey(id)) || []).filter((other) => other !== id);
+    if (!candidates.length) continue;
+    elsewhere.add(id);
+    if (candidates.length === 1) moved.set(id, candidates[0]);
+  }
+  return { moved, elsewhere };
 }

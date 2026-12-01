@@ -210,10 +210,13 @@ function buildSong(root, context) {
   const number = numberInfo ? numberInfo.number + numberInfo.suffix : '';
   const system = numberInfo && numberInfo.system ? numberInfo.system : (context.folderSystem || '');
 
-  // Záloha si nesie svoju zbierku aj názov súboru – tie majú prednosť pred
-  // priečinkom, z ktorého sa súbor práve načítava.
-  const folder = textOf(firstElement(root, 'zbierka', 'folder')).trim() || context.folder || 'Ostatné';
-  const fileName = textOf(firstElement(root, 'subor', 'file')).trim() || context.fileName || '';
+  // Zbierku určuje výlučne podpriečinok, v ktorom súbor leží (a0.2.0) –
+  // presunutím súboru do iného priečinka sa presunie aj pieseň. Značky
+  // <zbierka> a <subor> sa berú len pri obnove zo zálohy celej knižnice
+  // (context.restore), kde je všetko v jednom súbore.
+  const tag = (...names) => (context.restore ? textOf(firstElement(root, ...names)).trim() : '');
+  const folder = tag('zbierka', 'folder') || context.folder || 'Ostatné';
+  const fileName = tag('subor', 'file') || context.fileName || '';
 
   return {
     id: `${folder}/${fileName}`,
@@ -243,6 +246,7 @@ export function parseSongFile(xmlText, context = {}) {
     fileName: context.fileName || '',
     folderSystem: (context.folderSystem || '').toUpperCase(),
     importedAt: context.importedAt || Date.now(),
+    restore: false,
   };
 
   const songNodes = [];
@@ -254,6 +258,9 @@ export function parseSongFile(xmlText, context = {}) {
       songNodes.push(root);
     }
   }
+  // Záloha celej knižnice = súbor so zoznamom piesní (<piesne>); len v nej
+  // platí zbierka zapísaná v piesni (viď buildSong).
+  base.restore = !!context.restore && roots.some((root) => ['piesne', 'songs'].includes(root.localName));
 
   // Poradie sa počíta ešte pred zahodením piesní bez slôh, aby zostali
   // rovnaké identifikátory ako pri pôvodnom načítaní.
