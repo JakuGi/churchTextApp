@@ -1801,20 +1801,10 @@ function renderDisplayStatus({ connected, name }) {
     : 'Druhá obrazovka nie je pripojená – ťukni pre nastavenia zobrazenia';
   icon.setAttribute('aria-label', icon.title);
 
-  const hint = $('#displayHint');
   const detail = $('#displayDetail');
-  if (!hint || !detail) return;
-  if (connected) {
-    hint.textContent = 'Televízor je pripojený. Texty piesní sa naň premietajú automaticky, '
-      + 'na tablete zostáva ovládanie.';
-    detail.textContent = name || 'pripojená';
-    detail.className = 'badge badge--ok';
-  } else {
-    hint.textContent = 'Zatiaľ nie je pripojená žiadna druhá obrazovka. Pripoj televízor HDMI káblom, '
-      + 'alebo v nastaveniach tabletu zapni zrkadlenie obrazovky (Prenášať / Smart View). '
-      + 'Aplikácia si to všimne sama.';
-    detail.textContent = 'nepripojená';
-    detail.className = 'badge badge--warn';
+  if (detail) {
+    detail.textContent = connected ? `Pripojený: ${name || 'televízor'}` : 'Televízor nie je pripojený';
+    detail.className = connected ? 'badge badge--ok' : 'badge badge--warn';
   }
   publish();
 }
@@ -1823,7 +1813,7 @@ function renderDisplayStatus({ connected, name }) {
 function renderBackgroundPresenting() {
   const allowed = !!call('canPresentInBackground');
   const badge = $('#bgPresentStatus');
-  badge.textContent = allowed ? 'Povolené – premieta sa aj na pozadí' : 'Nepovolené – len kým je appka otvorená';
+  badge.textContent = allowed ? 'Povolené' : 'Nepovolené – premieta len otvorená appka';
   badge.className = allowed ? 'badge badge--ok' : 'badge badge--warn';
   $('#bgPresentAllow').textContent = allowed ? 'Zmeniť povolenie' : 'Povoliť premietanie na pozadí';
 }
