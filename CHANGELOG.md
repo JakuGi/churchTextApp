@@ -17,7 +17,7 @@ overená.
 - Tlačidlo **− Odobrať zo setu** v detaile piesne je červené (ako ✕ v Sete),
   nie zelené.
 - Detail piesne sa zatvára krížikom **✕** vpravo hore (tlačidlo *Zavrieť*
-  dole je preč).
+  dole je preč), vedľa neho je ceruzka **✎** na úpravu piesne.
 - Keď pieseň v sete už je, vedľa jej názvu v detaile svieti zelené
   **✓ V sete**.
 

@@ -489,12 +489,14 @@ jej druhý riadok."></textarea>
 </dialog>
 
 <dialog id="songDialog" class="dialog">
-  <button class="btn btn--icon dialog__x" data-close-dialog title="Zavrieť" aria-label="Zavrieť">✕</button>
+  <div class="dialog__corner">
+    <button class="btn btn--icon" id="dialogEdit" title="Upraviť pieseň" aria-label="Upraviť pieseň">✎</button>
+    <button class="btn btn--icon" data-close-dialog title="Zavrieť" aria-label="Zavrieť">✕</button>
+  </div>
   <h3 class="dialog__title"><span id="dialogTitle"></span><span class="dialog__inset" id="dialogInSet" hidden>✓ V sete</span></h3>
   <p class="hint" id="dialogMeta"></p>
   <div class="dialog__body" id="dialogBody"></div>
   <div class="dialog__actions">
-    <button class="btn" id="dialogEdit">✎ Upraviť</button>
     <button class="btn btn--inset" id="dialogAdd">+ Do setu</button>
     <button class="btn btn--primary" id="dialogPlay">▶ Premietať</button>
   </div>
