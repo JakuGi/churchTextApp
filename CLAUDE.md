@@ -115,7 +115,7 @@ repozitára. **Tajomstvá sú nastavené od 30. 11. 2026**, prvá podpísaná
 verzia je a0.1.22 (kľúč `organista.jks`, alias `organista`, SHA-256
 odtlačok certifikátu začína `DC:30:C4:28`; záloha kľúča je u používateľa).
 
-Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 55
+Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 57
 testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 
 ## 5. Dôležité rozhodnutia a prečo
@@ -363,6 +363,12 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   je select mimo neho).
   Vzhľad premietania má od a0.1.28 tri karty so skupinovými nadpismi
   `h3.card__group` (Písmo · Farby a prepínanie · Údaje; hlavička aj číslo slohy sú zaškrtávatká v `.checkgroup`; `#headerNumber` + `#headerTitle` sa skladajú do `settings.header` both/number/title/none).
+  Od a0.1.36 má každá zbierka voliteľne vlastné *Údaje*: `settings.folderLook`
+  (`{ zbierka: { header, showVerseLabel, verseNumberInline } }`), výber
+  `#lookFolder` + `#lookOwn` (`renderLookSettings`/`updateLook`/`setFolderLookOwn`);
+  bez vlastných sú zaškrtávatká zašednuté s predvolenými hodnotami. Uplatní sa
+  v `displayState` cez `lookSettings(settings, song)` z `bus.js` (TV, náhľady,
+  editor); `verseScreensKey` zahŕňa `folderLook` zbierky. Testy `tests/look.test.js`.
   Vysvetlivka k písmu `#fontInfo` je skrytá, ukáže ju `#fontInfoBtn` (`.infobtn`).
   Posuvníky `#fontScale` a `#fontMin` sú od a0.1.28 skryté (`label hidden`,
   prvky ostali kvôli väzbám v JS) a `loadSettings` vždy vráti `fontScale: 1`,

@@ -13,6 +13,10 @@ overená.
 ## a0.1.36
 
 - Okno *Žalm na dnes* aj jeho kalendár sa zavrú ťuknutím mimo okna, rovnako ako detail piesne.
+- *Údaje* (hlavička, číslo slohy) sa dajú nastaviť pre každú zbierku zvlášť.
+  V nastaveniach sa v *Pre zbierku* vyberie zbierka a zaškrtne *vlastné
+  nastavenie pre túto zbierku*; inak zbierka používa predvolené nastavenie.
+  Napríklad číslo slohy pred textom len pre JKS.
 
 ## a0.1.35
 

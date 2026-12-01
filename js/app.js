@@ -1904,6 +1904,7 @@ function verseScreensKey(song) {
     state.settings.theme, state.settings.fontScale, state.settings.fontMin, state.settings.fontMax,
     state.settings.header, state.settings.showVerseLabel, state.settings.verseNumberInline,
     state.settings.uppercase, state.settings.lineSpacing, state.settings.layout,
+    (state.settings.folderLook || {})[song.folder] || null,
   ];
   return JSON.stringify([song.id, song.verses.map((verse) => verse.lines.join('|')), look]);
 }
@@ -2229,11 +2230,8 @@ function renderSettings() {
   $('#lineSpacing').value = String(state.settings.lineSpacing);
   $('#lineSpacingValue').textContent = state.settings.lineSpacing.toFixed(2);
   renderFontLimits();
-  $('#headerNumber').checked = ['both', 'number'].includes(state.settings.header);
-  $('#headerTitle').checked = ['both', 'title'].includes(state.settings.header);
+  renderLookSettings();
   $('#fadeSelect').value = String(state.settings.fade);
-  $('#showVerseLabel').checked = state.settings.showVerseLabel;
-  $('#verseNumberInline').checked = state.settings.verseNumberInline;
   $('#blankOnStart').checked = state.settings.blankOnStart;
   $('#uppercase').checked = state.settings.uppercase;
   $('#keepAwake').checked = state.settings.keepAwake;
@@ -2292,6 +2290,68 @@ function renderFolderAdmin() {
     row.append(select, remove);
     box.appendChild(row);
   }
+}
+
+/**
+ * Časť „Údaje“ (hlavička, číslo slohy) – predvolená alebo vlastná pre zbierku
+ * (a0.1.36). Výber `#lookFolder`: prázdny = predvolené pre všetky zbierky.
+ * Zbierka bez vlastného nastavenia ukazuje predvolené hodnoty zašednuté.
+ */
+function renderLookSettings() {
+  const select = $('#lookFolder');
+  const folderLook = state.settings.folderLook || {};
+  const names = state.folders.map((folder) => folder.name);
+  if (select.value && !names.includes(select.value)) select.value = '';
+  const chosen = select.value;
+  select.innerHTML = '<option value="">Všetky zbierky (predvolené)</option>';
+  for (const name of names) {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = folderLook[name] ? `${name} – vlastné` : name;
+    select.appendChild(option);
+  }
+  select.value = chosen;
+  const own = chosen ? folderLook[chosen] : null;
+  $('#lookOwnRow').hidden = !chosen;
+  $('#lookOwn').checked = Boolean(own);
+  const look = { ...state.settings, ...(own || {}) };
+  $('#headerNumber').checked = ['both', 'number'].includes(look.header);
+  $('#headerTitle').checked = ['both', 'title'].includes(look.header);
+  $('#showVerseLabel').checked = look.showVerseLabel;
+  $('#verseNumberInline').checked = look.verseNumberInline;
+  const locked = Boolean(chosen && !own);
+  for (const id of ['headerNumber', 'headerTitle', 'showVerseLabel', 'verseNumberInline']) $(`#${id}`).disabled = locked;
+  $('#lookChecks').classList.toggle('is-locked', locked);
+}
+
+/** Zmena v „Údajoch“ ide do predvolených alebo do vlastných pre vybranú zbierku. */
+function updateLook(patch) {
+  const folder = $('#lookFolder').value;
+  if (!folder) {
+    updateSettings(patch);
+  } else {
+    const folderLook = { ...(state.settings.folderLook || {}) };
+    folderLook[folder] = { ...(folderLook[folder] || {}), ...patch };
+    updateSettings({ folderLook });
+  }
+  renderLookSettings();
+}
+
+function setFolderLookOwn(on) {
+  const folder = $('#lookFolder').value;
+  if (!folder) return;
+  const folderLook = { ...(state.settings.folderLook || {}) };
+  if (on) {
+    folderLook[folder] = {
+      header: state.settings.header,
+      showVerseLabel: state.settings.showVerseLabel,
+      verseNumberInline: state.settings.verseNumberInline,
+    };
+  } else {
+    delete folderLook[folder];
+  }
+  updateSettings({ folderLook });
+  renderLookSettings();
 }
 
 function updateSettings(patch) {
@@ -2533,13 +2593,15 @@ function bindEvents() {
   const onHeaderChange = () => {
     const number = $('#headerNumber').checked;
     const title = $('#headerTitle').checked;
-    updateSettings({ header: number && title ? 'both' : number ? 'number' : title ? 'title' : 'none' });
+    updateLook({ header: number && title ? 'both' : number ? 'number' : title ? 'title' : 'none' });
   };
   $('#headerNumber').onchange = onHeaderChange;
   $('#headerTitle').onchange = onHeaderChange;
   $('#fadeSelect').onchange = (event) => updateSettings({ fade: Number(event.target.value) });
-  $('#showVerseLabel').onchange = (event) => updateSettings({ showVerseLabel: event.target.checked });
-  $('#verseNumberInline').onchange = (event) => updateSettings({ verseNumberInline: event.target.checked });
+  $('#showVerseLabel').onchange = (event) => updateLook({ showVerseLabel: event.target.checked });
+  $('#verseNumberInline').onchange = (event) => updateLook({ verseNumberInline: event.target.checked });
+  $('#lookFolder').onchange = renderLookSettings;
+  $('#lookOwn').onchange = (event) => setFolderLookOwn(event.target.checked);
   $('#blankOnStart').onchange = (event) => updateSettings({ blankOnStart: event.target.checked });
   $('#uppercase').onchange = (event) => updateSettings({ uppercase: event.target.checked });
   $('#keepAwake').onchange = (event) => {

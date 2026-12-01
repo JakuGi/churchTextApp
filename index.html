@@ -241,6 +241,13 @@
       </div>
       <div class="card grid2">
         <h3 class="card__group">Údaje</h3>
+        <div class="card__wide lookfolder">
+          <label class="card__select">Pre zbierku
+            <select class="input" id="lookFolder"><option value="">Všetky zbierky (predvolené)</option></select>
+          </label>
+          <label class="check" id="lookOwnRow" hidden><input type="checkbox" id="lookOwn"> vlastné nastavenie pre túto zbierku</label>
+        </div>
+        <div id="lookChecks" class="card__wide lookchecks">
         <div class="checkgroup">
           <span class="checkgroup__title">Hlavička</span>
           <label class="check"><input type="checkbox" id="headerNumber"> číslo piesne</label>
@@ -250,6 +257,7 @@
           <span class="checkgroup__title">Číslo slohy</span>
           <label class="check"><input type="checkbox" id="showVerseLabel"> v rohu obrazovky</label>
           <label class="check"><input type="checkbox" id="verseNumberInline"> pred textom („1. Ó, Bože náš…“)</label>
+        </div>
         </div>
       </div>
 
