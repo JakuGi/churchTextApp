@@ -18,6 +18,7 @@ overená.
   riadkovanie, najmenšie a najväčšie písmo, veľké písmená), *Farby a
   prepínanie* (farebná téma, prelínanie, štart s čiernou obrazovkou,
   nezhasínanie tabletu) a *Čo sa zobrazí na televízore* (hlavička, číslo slohy).
+  Vysvetlenie k veľkostiam písma sa ukáže až po ťuknutí na tlačidlo *i*.
 
 ## a0.1.27
 

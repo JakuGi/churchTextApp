@@ -2270,6 +2270,12 @@ function bindEvents() {
     if (event.target.checked && state.view === 'live') enableWakeLock();
     else releaseWakeLock();
   };
+  $('#fontInfoBtn').onclick = () => {
+    const info = $('#fontInfo');
+    info.hidden = !info.hidden;
+    $('#fontInfoBtn').classList.toggle('is-on', !info.hidden);
+    $('#fontInfoBtn').setAttribute('aria-expanded', String(!info.hidden));
+  };
   $('#defaultSystem').onchange = (event) => updateSettings({ defaultSystem: event.target.value });
   $('#clearLibrary').onclick = async () => {
     const extra = isNative && call('hasSongsFolder')
