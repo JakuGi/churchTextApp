@@ -47,6 +47,8 @@ code { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; }
 }
 .topbar__brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
 .topbar__right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+/* „123 Číslo piesne“ v strede voľného miesta medzi záložkami a pravou časťou */
+.topbar__mid { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; }
 
 /* Ikonové tlačidlá v hlavičke (stav druhej obrazovky, nastavenia, úprava piesne) */
 .iconbtn {
@@ -72,6 +74,7 @@ code { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; }
 .topbar .btn { min-height: 48px; padding: 0 14px; font-size: 22px; display: inline-flex; align-items: center; gap: 8px; }
 /* Ikonky v hlavičke (Knižnica, Set, Premietanie, Okno na TV) */
 .tab__icon { width: 24px; height: 24px; flex: none; }
+#jumpToggle { color: var(--accent); border-color: var(--accent); background: transparent; }
 #jumpToggle.is-open { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
 /* Červená bodka na „Premietanie“ – text ide na TV, aj keď je organista inde */
@@ -166,7 +169,9 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .sidebar h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .sidebar__import { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
 /* Načítavanie piesní je oddelené od dvoch hlavných tlačidiel (Žalm, Nová pieseň) */
-.sidebar__import #newSong { margin-bottom: 16px; }
+.sidebar__import #newSong { margin-bottom: 28px; }
+/* Tlačidlá na načítanie piesní – rovnaké písmo ako Žalm / Nová pieseň */
+.sidebar__import .btn { font-size: 20px; }
 
 .folders { display: flex; flex-direction: column; gap: 8px; }
 .folder {
