@@ -579,38 +579,45 @@ function newestRelease(releases) {
   return best;
 }
 
-async function checkUpdate() {
-  const button = $('#checkUpdate');
+/**
+ * Zistí najnovšie vydanie na GitHube a stav ukáže vedľa tlačidla
+ * „Aktualizovať“ v nastaveniach. Volá sa pri každom spustení appky.
+ */
+async function findUpdate() {
   const badge = $('#updateStatus');
   const current = call('version') || '0.0.0';
-  button.disabled = true;
-  badge.textContent = 'Zisťujem…';
-  badge.className = 'badge';
-
   try {
     const releases = JSON.parse(await fetchNative(RELEASE_API));
     const latest = newestRelease(releases);
-    if (!latest) throw new Error('Na GitHube sa nenašlo žiadne vydanie s aplikáciou.');
+    if (!latest) throw new Error('Nenašla sa žiadna verzia na stiahnutie.');
     update.latest = latest;
-
-    if (!isNewer(latest.version, current)) {
-      badge.textContent = `Máš najnovšiu verziu (${current}).`;
-      badge.className = 'badge badge--ok';
-      return;
-    }
-    badge.textContent = `Je dostupná verzia ${latest.version}.`;
-    badge.className = 'badge badge--warn';
-
-    if (!confirm(`Je dostupná verzia ${latest.version} (máš ${current}).\n\n`
-      + 'Stiahnuť a nainštalovať? Piesne a sety zostanú zachované a pred inštaláciou '
-      + 'sa uloží záloha knižnice.')) return;
-
-    autoBackup();
-    badge.textContent = 'Sťahujem aktualizáciu…';
-    call('installUpdate', latest.url, latest.version);
+    const newer = isNewer(latest.version, current);
+    badge.textContent = newer ? `Dostupná nová verzia ${latest.version}` : 'Máš najnovšiu verziu';
+    badge.className = newer ? 'badge badge--warn' : 'badge badge--ok';
+    return newer ? latest : null;
   } catch (error) {
     badge.textContent = error.message;
     badge.className = 'badge badge--warn';
+    throw error;
+  }
+}
+
+/** Tlačidlo „Aktualizovať“: ak je nová verzia, stiahne ju a nainštaluje. */
+async function checkUpdate() {
+  const button = $('#checkUpdate');
+  const badge = $('#updateStatus');
+  button.disabled = true;
+  badge.textContent = 'Zisťujem…';
+  badge.className = 'badge';
+  try {
+    const latest = await findUpdate();
+    if (!latest) return;
+    autoBackup();
+    badge.textContent = `Sťahujem verziu ${latest.version}…`;
+    badge.className = 'badge';
+    call('installUpdate', latest.url, latest.version);
+  } catch {
+    /* chyba je už vedľa tlačidla */
   } finally {
     button.disabled = false;
   }
@@ -2681,6 +2688,9 @@ async function main() {
       call('pickSongsFolder');
     };
     $('#songsDirAllow').onclick = () => call('requestFileAccess');
+    // Pri každom spustení sa zistí, či nie je nová verzia (stav je vedľa
+    // tlačidla „Aktualizovať“ v nastaveniach). Chvíľu počká, nech nebrzdí štart.
+    setTimeout(() => { findUpdate().catch(() => {}); }, 3000);
 
     // Po návrate zo systémových nastavení sa prístup skontroluje znovu.
     // Po preinštalovaní appka prístup ešte nemá – sety aj piesne z priečinka

@@ -152,6 +152,21 @@
   <!-- ============================ NASTAVENIA ============================== -->
   <section class="view" data-view="settings">
     <div class="content content--wide">
+      <h2 class="section-title">O aplikácii</h2>
+      <div class="card">
+        <div class="about">
+          <img src="icon.svg" alt="" width="40" height="40">
+          <div>
+            <strong>Organista</strong>
+            <span class="song__sub">Verzia <span class="value" id="appVersion">–</span></span>
+          </div>
+        </div>
+        <div class="row only-native">
+          <button class="btn btn--big" id="checkUpdate">⬇ Aktualizovať</button>
+          <span class="badge" id="updateStatus"></span>
+        </div>
+      </div>
+
       <h2 class="section-title only-native">Druhá obrazovka (televízor)</h2>
       <div class="card only-native">
         <h3 class="card__point">Pripojenie televízora – HDMI, bezdrôtovo alebo zrkadlením</h3>
@@ -244,19 +259,6 @@
       <h2 class="section-title">Zbierky piesní</h2>
       <div class="card" id="folderAdmin"></div>
 
-      <h2 class="section-title only-native">Aktualizácia aplikácie</h2>
-      <div class="card only-native">
-        <div class="row">
-          <button class="btn btn--big" id="checkUpdate">⬇ Skontrolovať novú verziu</button>
-          <span class="badge" id="updateStatus"></span>
-        </div>
-        <p class="hint" id="updateHint">
-          Porovná verziu v tablete s najnovšou na GitHube. Ak je nová, stiahne ju a otvorí
-          inštalátor – aplikácia sa aktualizuje bez straty piesní a setov. Pred inštaláciou
-          sa automaticky uloží záloha knižnice.
-        </p>
-      </div>
-
       <h2 class="section-title only-native">Priečinok s piesňami</h2>
       <div class="card only-native">
         <p class="hint" id="songsDirInfo"></p>
@@ -290,16 +292,6 @@
         </p>
       </div>
 
-      <h2 class="section-title">O aplikácii</h2>
-      <div class="card">
-        <div class="about">
-          <img src="icon.svg" alt="" width="40" height="40">
-          <div>
-            <strong>Organista</strong>
-            <span class="song__sub">Verzia <span class="value" id="appVersion">–</span></span>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 <section class="view view--editor" data-view="editor">

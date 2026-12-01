@@ -15,6 +15,11 @@ overená.
 - V nastaveniach v časti **Druhá obrazovka** sú namiesto dlhých vysvetliviek
   len krátke bodové nadpisy: *Pripojenie televízora* a *Premietanie, aj keď
   je appka na pozadí*. Stav pri tlačidlách je tiež kratší.
+- Sekcia **O aplikácii** je v nastaveniach navrchu a je v nej aj tlačidlo
+  **⬇ Aktualizovať** (predtým *Skontrolovať novú verziu* v samostatnej
+  sekcii). Appka pri každom spustení zistí, či je nová verzia, a vedľa
+  tlačidla ukáže *Dostupná nová verzia …* alebo *Máš najnovšiu verziu*.
+  Tlačidlom sa nová verzia rovno stiahne a nainštaluje.
 
 ## a0.1.26
 
