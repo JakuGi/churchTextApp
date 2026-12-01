@@ -14,6 +14,10 @@ overená.
 
 - **Predvolený číselník** je v nastaveniach presunutý z časti *Vzhľad
   premietania* do časti **Zbierky piesní**, nad číselníky jednotlivých zbierok.
+- **Vzhľad premietania** je rozdelený do troch skupín: *Písmo* (veľkosť,
+  riadkovanie, najmenšie a najväčšie písmo, veľké písmená), *Farby a
+  prepínanie* (farebná téma, prelínanie, štart s čiernou obrazovkou,
+  nezhasínanie tabletu) a *Čo sa zobrazí na televízore* (hlavička, číslo slohy).
 
 ## a0.1.27
 

@@ -199,13 +199,7 @@
 
       <h2 class="section-title">Vzhľad premietania</h2>
       <div class="card grid2">
-        <label>Farebná téma
-          <select class="input" id="themeSelect">
-            <option value="dark">Tmavá (biely text na čiernom)</option>
-            <option value="light">Svetlá (čierny text na bielom)</option>
-            <option value="sepia">Teplá (krémová na hnedom)</option>
-          </select>
-        </label>
+        <h3 class="card__group">Písmo</h3>
         <label>Veľkosť písma <span class="value" id="fontScaleValue"></span>
           <input type="range" id="fontScale" min="0.6" max="1.4" step="0.05">
         </label>
@@ -218,18 +212,21 @@
         <label>Najväčšie písmo <span class="value" id="fontMaxValue"></span>
           <input type="range" id="fontMax" min="10" max="70" step="1">
         </label>
-        <p class="hint">
+        <p class="hint card__wide">
           Text sa vždy zväčší tak, aby zaplnil čo najviac obrazovky. Riadkovanie zo súboru
           zostáva zachované; riadok sa rozdelí až vtedy, keď by kvôli nemu bolo písmo menšie
           ako <em>najmenšie písmo</em>. <em>Najväčšie písmo</em> drží na uzde krátke slohy,
           aby jedno slovo nezaplnilo pol obrazovky. Hodnoty sú v % výšky plochy s textom.
         </p>
-        <label>Hlavička na televízore
-          <select class="input" id="headerMode">
-            <option value="both">číslo aj názov piesne</option>
-            <option value="number">len číslo piesne</option>
-            <option value="title">len názov piesne</option>
-            <option value="none">nezobrazovať nič</option>
+        <label class="check"><input type="checkbox" id="uppercase"> Veľké písmená</label>
+      </div>
+      <div class="card grid2">
+        <h3 class="card__group">Farby a prepínanie</h3>
+        <label>Farebná téma
+          <select class="input" id="themeSelect">
+            <option value="dark">Tmavá (biely text na čiernom)</option>
+            <option value="light">Svetlá (čierny text na bielom)</option>
+            <option value="sepia">Teplá (krémová na hnedom)</option>
           </select>
         </label>
         <label>Prelínanie pri zmene slohy
@@ -240,11 +237,21 @@
             <option value="400">pomalé</option>
           </select>
         </label>
+        <label class="check"><input type="checkbox" id="blankOnStart"> Spustiť premietanie s čiernou obrazovkou</label>
+        <label class="check"><input type="checkbox" id="keepAwake"> Nezhasínať tablet počas premietania</label>
+      </div>
+      <div class="card grid2">
+        <h3 class="card__group">Čo sa zobrazí na televízore</h3>
+        <label>Hlavička na televízore
+          <select class="input" id="headerMode">
+            <option value="both">číslo aj názov piesne</option>
+            <option value="number">len číslo piesne</option>
+            <option value="title">len názov piesne</option>
+            <option value="none">nezobrazovať nič</option>
+          </select>
+        </label>
         <label class="check"><input type="checkbox" id="showVerseLabel"> Zobrazovať číslo slohy v rohu obrazovky</label>
         <label class="check"><input type="checkbox" id="verseNumberInline"> Zobrazovať číslo slohy pred textom (napr. „1. Ó, Bože náš…“)</label>
-        <label class="check"><input type="checkbox" id="blankOnStart"> Spustiť premietanie s čiernou obrazovkou</label>
-        <label class="check"><input type="checkbox" id="uppercase"> Veľké písmená</label>
-        <label class="check"><input type="checkbox" id="keepAwake"> Nezhasínať tablet počas premietania</label>
       </div>
 
       <h2 class="section-title">Zbierky piesní</h2>

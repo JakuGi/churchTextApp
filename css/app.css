@@ -197,6 +197,9 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 /* Výber v karte nastavení, ktorý nemá byť cez celú šírku */
 .card__select { display: block; max-width: 320px; margin-bottom: 12px; }
 /* Nadpis položky v karte nastavení – rovnaké písmo ako popisky (Farebná téma…) */
+.card__group { grid-column: 1 / -1; margin: 0; font-size: 13px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.card__wide { grid-column: 1 / -1; }
 .card__point { font-size: 15px; font-weight: 400; margin: 0 0 -4px; }
 .card__point ~ .card__point { margin-top: 12px; }
 

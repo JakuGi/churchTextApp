@@ -352,6 +352,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   Od a0.1.28 je `#defaultSystem` (Predvolený číselník) v karte *Zbierky
   piesní* nad `#folderAdmin` (ten `renderFolderAdmin` celý prepisuje, preto
   je select mimo neho).
+  Vzhľad premietania má od a0.1.28 tri karty so skupinovými nadpismi
+  `h3.card__group` (Písmo · Farby a prepínanie · Čo sa zobrazí na televízore).
 - **Odložený zápis knižnice po uložení piesne** (od a0.1.26): `onSave`
   najprv zapíše súbor piesne (`writeSongFile`), prekreslí a ukáže toast,
   celú knižnicu zapíše až `store.replaceLibraryLater` (~350 ms). Každé iné
