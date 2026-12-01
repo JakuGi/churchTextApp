@@ -10,6 +10,20 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.24
+
+- V Knižnici v detaile piesne je späť tlačidlo **▶ Premietať**, s novým
+  správaním: pieseň pridá na koniec rozpracovaného setu (ak v ňom ešte nie
+  je), prepne na Premietanie a vyberie v ňom túto pieseň. Na televízore
+  zostáva doterajšia sloha, kým neťukneš na slohu novej piesne.
+- Hlavné (žlté) tlačidlo detailu zostáva **+ Do setu**.
+- Keď pieseň v sete už je, tlačidlo sa volá **− Odobrať zo setu**
+  (predtým *✓ V sete – odobrať*).
+- V **Sete** ťuknutie na pieseň otvorí ten istý detail piesne ako
+  v Knižnici (predtým hneď prepol na Premietanie). *▶ Premietať* tu pieseň
+  nikam nepridáva, len prepne na Premietanie s touto piesňou; v detaile sa
+  dá pieseň aj upraviť alebo odobrať zo setu.
+
 ## a0.1.23
 
 - V Knižnici v detaile piesne už nie je tlačidlo *▶ Premietať*. Hlavné

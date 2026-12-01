@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.23`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.24`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -413,6 +413,13 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   obnova rozpracovaného setu → až potom priečinok s piesňami (môže trvať).
   Kým beží, `songsLoading` ukazuje chýbajúce piesne setu ako „Načítavam
   pieseň…“ namiesto „Pieseň sa nenašla“.
+- **Detail piesne v Knižnici** (`openSongPreview`): hlavné žlté tlačidlo je
+  `#dialogAdd` (+ Do setu), od a0.1.24 je vedľa `#dialogPlay` (▶ Premietať)
+  = `playSong`: pridá pieseň na koniec setu (ak tam nie je), premietanie
+  mimo setu vráti na set, prepne na Premietanie a vyberie túto pieseň
+  (`air` nemení – na TV zostáva doterajšia sloha). Pieseň v sete má
+  tlačidlo „− Odobrať zo setu“. Ťuknutie na riadok v záložke **Set** otvorí
+  tiež tento detail (od a0.1.24; predtým hneď premietalo).
 - **Otvorený dialóg sa pri otvorenej klávesnici posunie nad ňu**
   (`visualViewport.resize`/`scroll` v `bindEvents()`).
 
