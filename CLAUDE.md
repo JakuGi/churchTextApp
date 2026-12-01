@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.30`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.31`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -449,8 +449,13 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   = `playSong`: pridá pieseň na koniec setu (ak tam nie je), premietanie
   mimo setu vráti na set, prepne na Premietanie a vyberie túto pieseň
   (`air` nemení – na TV zostáva doterajšia sloha). Pieseň v sete má
-  tlačidlo „− Odobrať zo setu“ (od a0.1.25 červené `btn--danger`). Vpravo hore je `.dialog__corner` s ✎ (`#dialogEdit`) a ✕ (`data-close-dialog`), a0.1.25; spodné „Zavrieť“ je preč. Ceruzka je všade SVG z `#liveEdit` (`EDIT_ICON` v `app.js`, trieda `.icon-edit`). Vedľa názvu je `#dialogInSet` („✓ V sete“). Ťuknutie na riadok v záložke **Set** otvorí
+  tlačidlo „− Odobrať zo setu“ (od a0.1.25 červené `btn--danger`). Vpravo hore je `.dialog__corner` s ✎ (`#dialogEdit`) a ✕ (`data-close-dialog`), a0.1.25; spodné „Zavrieť“ je preč. Ceruzka je všade SVG z `#liveEdit` (`EDIT_ICON` v `app.js`, trieda `.icon-edit`). Vedľa názvu je `#dialogInSet` („✓ V sete“). Od a0.1.31 je v rohu aj kôš `#dialogDelete` (`btn--danger`, `confirm`) → `deleteSong()` – spoločné s editorom (`onDelete`); pri dočasnej piesni je skrytý. Ťuknutie na riadok v záložke **Set** otvorí
   tiež tento detail (od a0.1.24; predtým hneď premietalo).
+- **Upraviť text naraz** v editore (`#edPasteAll`, od a0.1.31; predtým
+  „Vložiť celý text naraz“ s prázdnym oknom): `#pasteText` sa naplní slohami
+  z `form.verses` (sloha „N. “, refrén „R: “, prázdne riadky vnútri slohy sa
+  zlúčia, aby sa nerozdelila) – `splitPastedText` ich pri „Nahradiť“ znovu
+  rozdelí.
 - **Otvorený dialóg sa pri otvorenej klávesnici posunie nad ňu**
   (`visualViewport.resize`/`scroll` v `bindEvents()`).
 

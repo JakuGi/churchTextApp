@@ -440,8 +440,19 @@ export function createEditor(deps) {
     };
 
     // vloženie celého textu naraz
+    // Od a0.1.31 sa okno otvorí s textom všetkých slôh piesne („1. …“, „R: …“),
+    // takže sa dá upraviť naraz a potvrdiť cez „Nahradiť všetky slohy“.
     $('#edPasteAll').onclick = () => {
-      $('#pasteText').value = '';
+      let number = 0;
+      $('#pasteText').value = form.verses
+        .filter((verse) => verse.text.trim() !== '')
+        .map((verse) => {
+          const text = verse.text.replace(/\n\s*\n+/g, '\n');
+          if (verse.type === 'chorus') return `R: ${text}`;
+          number += 1;
+          return `${number}. ${text}`;
+        })
+        .join('\n\n');
       $('#pasteDialog').showModal();
     };
     const applyPaste = (replace) => {
