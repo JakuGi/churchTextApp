@@ -292,11 +292,11 @@ function openSongPreview(song) {
   };
   const addButton = $('#dialogAdd');
   const alreadyIn = isInSet(song.id);
-  addButton.textContent = alreadyIn ? '✓ V sete – odobrať' : '+ Do setu';
+  addButton.textContent = alreadyIn ? '− Odobrať zo setu' : '+ Do setu';
   addButton.title = alreadyIn ? 'Kliknutím pieseň odoberieš zo setu' : 'Pridať pieseň do setu';
   addButton.classList.toggle('btn--inset', alreadyIn);
   // Hlavné (žlté) tlačidlo detailu je „+ Do setu“; keď už pieseň v sete je,
-  // je zelené „✓ V sete – odobrať“.
+  // je zelené „− Odobrať zo setu“.
   addButton.classList.toggle('btn--primary', !alreadyIn);
   addButton.onclick = () => {
     if (isInSet(song.id)) removeSongFromSet(song.id);
@@ -305,17 +305,18 @@ function openSongPreview(song) {
   };
   $('#dialogPlay').onclick = () => {
     dialog.close();
-    playFromLibrary(song);
+    playSong(song);
   };
   dialog.showModal();
 }
 
 /**
- * „▶ Premietať“ v detaile piesne: pieseň sa pridá na koniec setu (ak tam
- * ešte nie je), prepne sa na Premietanie a vyberie sa táto pieseň. Na TV
+ * „▶ Premietať“ v detaile piesne (z Knižnice aj zo Setu): pieseň sa pridá
+ * na koniec setu (ak tam ešte nie je – zo Setu teda nikdy), prepne sa na
+ * Premietanie a vyberie sa táto pieseň. Na TV
  * zostáva doterajšia sloha, kým organista neťukne na slohu novej piesne.
  */
-function playFromLibrary(song) {
+function playSong(song) {
   if (!isInSet(song.id)) addToSet(song.id, { silent: true });
   // Premietanie mimo setu (napr. žalm „Premietať teraz“) sa vráti na set.
   if (!state.live.fromSet) {
@@ -1046,18 +1047,9 @@ function renderSetList() {
     row.onclick = (event) => {
       if (event.target.closest('button, .draghandle')) return;
       if (!song) return;
-      // Ťuknutie na pieseň = premietať ju (bežiaci set sa neprerušuje).
-      if (state.live.fromSet && state.live.songs.length) {
-        const liveIndex = state.live.songs.findIndex((item) => item.id === id);
-        if (liveIndex >= 0 && liveIndex !== state.live.songIndex) {
-          state.live.songIndex = liveIndex;
-          state.live.verseIndex = 0;
-        }
-        setView('live');
-        renderLive();
-      } else {
-        startLive(state.set.items, index);
-      }
+      // Ťuknutie na pieseň = detail piesne (ako v Knižnici); premieta sa
+      // tlačidlom „▶ Premietať“ v detaile.
+      openSongPreview(song);
     };
     box.appendChild(row);
   });

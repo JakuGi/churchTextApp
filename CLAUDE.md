@@ -415,9 +415,11 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   pieseň…“ namiesto „Pieseň sa nenašla“.
 - **Detail piesne v Knižnici** (`openSongPreview`): hlavné žlté tlačidlo je
   `#dialogAdd` (+ Do setu), od a0.1.24 je vedľa `#dialogPlay` (▶ Premietať)
-  = `playFromLibrary`: pridá pieseň na koniec setu (ak tam nie je), premietanie
+  = `playSong`: pridá pieseň na koniec setu (ak tam nie je), premietanie
   mimo setu vráti na set, prepne na Premietanie a vyberie túto pieseň
-  (`air` nemení – na TV zostáva doterajšia sloha).
+  (`air` nemení – na TV zostáva doterajšia sloha). Pieseň v sete má
+  tlačidlo „− Odobrať zo setu“. Ťuknutie na riadok v záložke **Set** otvorí
+  tiež tento detail (od a0.1.24; predtým hneď premietalo).
 - **Otvorený dialóg sa pri otvorenej klávesnici posunie nad ňu**
   (`visualViewport.resize`/`scroll` v `bindEvents()`).
 
