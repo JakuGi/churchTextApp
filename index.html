@@ -224,13 +224,6 @@
           ako <em>najmenšie písmo</em>. <em>Najväčšie písmo</em> drží na uzde krátke slohy,
           aby jedno slovo nezaplnilo pol obrazovky. Hodnoty sú v % výšky plochy s textom.
         </p>
-        <label>Predvolený číselník
-          <select class="input" id="defaultSystem">
-            <option value="JKS">JKS</option>
-            <option value="LS">LS</option>
-            <option value="">žiadny</option>
-          </select>
-        </label>
         <label>Hlavička na televízore
           <select class="input" id="headerMode">
             <option value="both">číslo aj názov piesne</option>
@@ -255,7 +248,16 @@
       </div>
 
       <h2 class="section-title">Zbierky piesní</h2>
-      <div class="card" id="folderAdmin"></div>
+      <div class="card">
+        <label class="card__select">Predvolený číselník
+          <select class="input" id="defaultSystem">
+            <option value="JKS">JKS</option>
+            <option value="LS">LS</option>
+            <option value="">žiadny</option>
+          </select>
+        </label>
+        <div id="folderAdmin"></div>
+      </div>
 
       <h2 class="section-title only-native">Priečinok s piesňami</h2>
       <div class="card only-native">

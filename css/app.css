@@ -194,6 +194,8 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .section-title { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-top: 10px; }
 /* Cesta k priečinku s piesňami môže byť dlhá – smie sa zalomiť */
 .badge--path { white-space: normal; word-break: break-all; }
+/* Výber v karte nastavení, ktorý nemá byť cez celú šírku */
+.card__select { display: block; max-width: 320px; margin-bottom: 12px; }
 /* Nadpis položky v karte nastavení – rovnaké písmo ako popisky (Farebná téma…) */
 .card__point { font-size: 15px; font-weight: 400; margin: 0 0 -4px; }
 .card__point ~ .card__point { margin-top: 12px; }

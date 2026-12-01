@@ -10,6 +10,11 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.28
+
+- **Predvolený číselník** je v nastaveniach presunutý z časti *Vzhľad
+  premietania* do časti **Zbierky piesní**, nad číselníky jednotlivých zbierok.
+
 ## a0.1.27
 
 - V nastaveniach v časti **Druhá obrazovka** sú namiesto dlhých vysvetliviek
