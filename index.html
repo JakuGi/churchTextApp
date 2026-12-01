@@ -201,18 +201,17 @@
       <div class="card grid2">
         <h3 class="card__group">Písmo <button type="button" class="infobtn" id="fontInfoBtn" aria-label="Vysvetlenie" aria-expanded="false">i</button></h3>
         <p class="hint card__wide" id="fontInfo" hidden>
-          Text sa vždy zväčší tak, aby zaplnil čo najviac obrazovky. Riadkovanie zo súboru
-          zostáva zachované; riadok sa rozdelí až vtedy, keď by kvôli nemu bolo písmo menšie
-          ako <em>najmenšie písmo</em>. <em>Najväčšie písmo</em> drží na uzde krátke slohy,
-          aby jedno slovo nezaplnilo pol obrazovky. Hodnoty sú v % výšky plochy s textom.
+          Text sa vždy zväčší tak, aby zaplnil čo najviac obrazovky. <em>Najväčšie písmo</em>
+          drží na uzde krátke slohy, aby jedno slovo nezaplnilo pol obrazovky. Hodnota je
+          v % výšky plochy s textom.
         </p>
-        <label>Veľkosť písma <span class="value" id="fontScaleValue"></span>
+        <label hidden>Veľkosť písma <span class="value" id="fontScaleValue"></span>
           <input type="range" id="fontScale" min="0.6" max="1.4" step="0.05">
         </label>
         <label>Riadkovanie <span class="value" id="lineSpacingValue"></span>
           <input type="range" id="lineSpacing" min="1" max="2" step="0.05">
         </label>
-        <label>Najmenšie písmo <span class="value" id="fontMinValue"></span>
+        <label hidden>Najmenšie písmo <span class="value" id="fontMinValue"></span>
           <input type="range" id="fontMin" min="4" max="30" step="1">
         </label>
         <label>Najväčšie písmo <span class="value" id="fontMaxValue"></span>

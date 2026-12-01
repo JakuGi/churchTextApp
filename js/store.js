@@ -311,7 +311,9 @@ export function loadSettings() {
     stored.layout = 'max';
     stored.layoutDefault = 2;
   }
-  return { ...DEFAULT_SETTINGS, ...stored };
+  // Veľkosť písma a najmenšie písmo sa od a0.1.28 v nastaveniach nezobrazujú,
+  // platia pevné hodnoty (aj keď boli predtým uložené iné).
+  return { ...DEFAULT_SETTINGS, ...stored, fontScale: 1, fontMin: 12 };
 }
 
 export function saveSettings(settings) {

@@ -355,6 +355,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   Vzhľad premietania má od a0.1.28 tri karty so skupinovými nadpismi
   `h3.card__group` (Písmo · Farby a prepínanie · Údaje; hlavička aj číslo slohy sú zaškrtávatká v `.checkgroup`; `#headerNumber` + `#headerTitle` sa skladajú do `settings.header` both/number/title/none).
   Vysvetlivka k písmu `#fontInfo` je skrytá, ukáže ju `#fontInfoBtn` (`.infobtn`).
+  Posuvníky `#fontScale` a `#fontMin` sú od a0.1.28 skryté (`label hidden`,
+  prvky ostali kvôli väzbám v JS) a `loadSettings` vždy vráti `fontScale: 1`,
+  `fontMin: 12`.
 - **Odložený zápis knižnice po uložení piesne** (od a0.1.26): `onSave`
   najprv zapíše súbor piesne (`writeSongFile`), prekreslí a ukáže toast,
   celú knižnicu zapíše až `store.replaceLibraryLater` (~350 ms). Každé iné
