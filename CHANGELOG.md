@@ -14,8 +14,9 @@ overená.
 
 - Okno *Žalm na dnes* aj jeho kalendár sa zavrú ťuknutím mimo okna, rovnako ako detail piesne.
 - *Údaje* (hlavička, číslo slohy) sa dajú nastaviť pre každú zbierku zvlášť.
-  V nastaveniach sa v *Pre zbierku* vyberie zbierka a zaškrtne *vlastné
-  nastavenie pre túto zbierku*; inak zbierka používa predvolené nastavenie.
+  Navrchu sú predvolené hodnoty, pod nimi zoznam zbierok; po zaškrtnutí
+  *použiť vlastné* sa pod zbierkou rozbalia jej nastavenia. Inak zbierka
+  používa predvolené.
   Napríklad číslo slohy pred textom len pre JKS.
 
 ## a0.1.35

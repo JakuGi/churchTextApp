@@ -233,11 +233,16 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .infobtn.is-on { background: var(--accent); color: #111; }
 .checkgroup { display: flex; flex-direction: column; gap: 10px; }
 /* „Údaje“ pre zbierku bez vlastného nastavenia – ukazujú sa predvolené, zašednuté (a0.1.36) */
-.lookfolder { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 24px; }
-.lookfolder .card__select { flex: 0 1 320px; margin-bottom: 0; }
-.lookfolder .check { min-height: 64px; }
 .lookchecks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 24px; }
-.lookchecks.is-locked { opacity: .5; }
+.lookfolders { display: flex; flex-direction: column; gap: 10px; margin-top: 6px;
+  padding-top: 14px; border-top: 1px solid var(--line); }
+#folderLookList { display: flex; flex-direction: column; gap: 8px; }
+.folderlook { border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); }
+.folderlook.is-open { border-color: var(--accent); }
+.folderlook__head { padding: 6px 12px; }
+.folderlook__head .song__sub { margin-left: auto; }
+.folderlook__body { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px 24px; padding: 4px 14px 14px 52px; }
 .checkgroup__title { font-size: 15px; }
 .card__wide { grid-column: 1 / -1; }
 .card__point { font-size: 15px; font-weight: 400; margin: 0 0 -4px; }

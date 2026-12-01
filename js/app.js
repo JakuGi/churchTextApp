@@ -2292,64 +2292,94 @@ function renderFolderAdmin() {
   }
 }
 
+const LOOK_OPTIONS = [
+  ['Hlavička', [['headerNumber', 'číslo piesne'], ['headerTitle', 'názov piesne']]],
+  ['Číslo slohy', [['showVerseLabel', 'v rohu obrazovky'], ['verseNumberInline', 'pred textom']]],
+];
+
+/** Zaškrtávatká Údajov → hodnoty nastavení a späť. */
+function lookToChecks(look) {
+  return {
+    headerNumber: ['both', 'number'].includes(look.header),
+    headerTitle: ['both', 'title'].includes(look.header),
+    showVerseLabel: Boolean(look.showVerseLabel),
+    verseNumberInline: Boolean(look.verseNumberInline),
+  };
+}
+function checksToLook(checks) {
+  const { headerNumber: number, headerTitle: title } = checks;
+  return {
+    header: number && title ? 'both' : number ? 'number' : title ? 'title' : 'none',
+    showVerseLabel: checks.showVerseLabel,
+    verseNumberInline: checks.verseNumberInline,
+  };
+}
+
 /**
- * Časť „Údaje“ (hlavička, číslo slohy) – predvolená alebo vlastná pre zbierku
- * (a0.1.36). Výber `#lookFolder`: prázdny = predvolené pre všetky zbierky.
- * Zbierka bez vlastného nastavenia ukazuje predvolené hodnoty zašednuté.
+ * Časť „Údaje“ (a0.1.36): navrchu predvolené zaškrtávatká, pod nimi zoznam
+ * zbierok so zaškrtávatkom „použiť vlastné“; po zaškrtnutí sa pod zbierkou
+ * rozbalia jej vlastné nastavenia (`settings.folderLook[zbierka]`).
  */
 function renderLookSettings() {
-  const select = $('#lookFolder');
+  const checks = lookToChecks(state.settings);
+  for (const id of Object.keys(checks)) $(`#${id}`).checked = checks[id];
+  const box = $('#folderLookList');
+  box.innerHTML = '';
   const folderLook = state.settings.folderLook || {};
-  const names = state.folders.map((folder) => folder.name);
-  if (select.value && !names.includes(select.value)) select.value = '';
-  const chosen = select.value;
-  select.innerHTML = '<option value="">Všetky zbierky (predvolené)</option>';
-  for (const name of names) {
-    const option = document.createElement('option');
-    option.value = name;
-    option.textContent = folderLook[name] ? `${name} – vlastné` : name;
-    select.appendChild(option);
+  if (!state.folders.length) {
+    box.innerHTML = '<p class="hint">Zatiaľ žiadne zbierky.</p>';
+    return;
   }
-  select.value = chosen;
-  const own = chosen ? folderLook[chosen] : null;
-  $('#lookOwnRow').hidden = !chosen;
-  $('#lookOwn').checked = Boolean(own);
-  const look = { ...state.settings, ...(own || {}) };
-  $('#headerNumber').checked = ['both', 'number'].includes(look.header);
-  $('#headerTitle').checked = ['both', 'title'].includes(look.header);
-  $('#showVerseLabel').checked = look.showVerseLabel;
-  $('#verseNumberInline').checked = look.verseNumberInline;
-  const locked = Boolean(chosen && !own);
-  for (const id of ['headerNumber', 'headerTitle', 'showVerseLabel', 'verseNumberInline']) $(`#${id}`).disabled = locked;
-  $('#lookChecks').classList.toggle('is-locked', locked);
+  for (const folder of state.folders) {
+    const own = folderLook[folder.name];
+    const item = document.createElement('div');
+    item.className = 'folderlook';
+    item.classList.toggle('is-open', Boolean(own));
+    const head = document.createElement('label');
+    head.className = 'check folderlook__head';
+    head.innerHTML = '<input type="checkbox"> <strong></strong> <span class="song__sub">použiť vlastné</span>';
+    $('strong', head).textContent = folder.name;
+    const toggle = $('input', head);
+    toggle.checked = Boolean(own);
+    toggle.onchange = () => setFolderLookOwn(folder.name, toggle.checked);
+    item.appendChild(head);
+    if (own) {
+      const values = lookToChecks({ ...state.settings, ...own });
+      const body = document.createElement('div');
+      body.className = 'folderlook__body';
+      for (const [title, options] of LOOK_OPTIONS) {
+        const group = document.createElement('div');
+        group.className = 'checkgroup';
+        group.innerHTML = '<span class="checkgroup__title"></span>';
+        $('.checkgroup__title', group).textContent = title;
+        for (const [key, label] of options) {
+          const row = document.createElement('label');
+          row.className = 'check';
+          row.innerHTML = '<input type="checkbox"> <span></span>';
+          $('span', row).textContent = label;
+          const input = $('input', row);
+          input.checked = values[key];
+          input.onchange = () => {
+            values[key] = input.checked;
+            const next = { ...(state.settings.folderLook || {}) };
+            next[folder.name] = checksToLook(values);
+            updateSettings({ folderLook: next });
+          };
+          group.appendChild(row);
+        }
+        body.appendChild(group);
+      }
+      item.appendChild(body);
+    }
+    box.appendChild(item);
+  }
 }
 
-/** Zmena v „Údajoch“ ide do predvolených alebo do vlastných pre vybranú zbierku. */
-function updateLook(patch) {
-  const folder = $('#lookFolder').value;
-  if (!folder) {
-    updateSettings(patch);
-  } else {
-    const folderLook = { ...(state.settings.folderLook || {}) };
-    folderLook[folder] = { ...(folderLook[folder] || {}), ...patch };
-    updateSettings({ folderLook });
-  }
-  renderLookSettings();
-}
-
-function setFolderLookOwn(on) {
-  const folder = $('#lookFolder').value;
-  if (!folder) return;
+/** Zapne / vypne vlastné Údaje zbierky – začína sa od predvolených hodnôt. */
+function setFolderLookOwn(name, on) {
   const folderLook = { ...(state.settings.folderLook || {}) };
-  if (on) {
-    folderLook[folder] = {
-      header: state.settings.header,
-      showVerseLabel: state.settings.showVerseLabel,
-      verseNumberInline: state.settings.verseNumberInline,
-    };
-  } else {
-    delete folderLook[folder];
-  }
+  if (on) folderLook[name] = checksToLook(lookToChecks(state.settings));
+  else delete folderLook[name];
   updateSettings({ folderLook });
   renderLookSettings();
 }
@@ -2593,15 +2623,13 @@ function bindEvents() {
   const onHeaderChange = () => {
     const number = $('#headerNumber').checked;
     const title = $('#headerTitle').checked;
-    updateLook({ header: number && title ? 'both' : number ? 'number' : title ? 'title' : 'none' });
+    updateSettings({ header: number && title ? 'both' : number ? 'number' : title ? 'title' : 'none' });
   };
   $('#headerNumber').onchange = onHeaderChange;
   $('#headerTitle').onchange = onHeaderChange;
   $('#fadeSelect').onchange = (event) => updateSettings({ fade: Number(event.target.value) });
-  $('#showVerseLabel').onchange = (event) => updateLook({ showVerseLabel: event.target.checked });
-  $('#verseNumberInline').onchange = (event) => updateLook({ verseNumberInline: event.target.checked });
-  $('#lookFolder').onchange = renderLookSettings;
-  $('#lookOwn').onchange = (event) => setFolderLookOwn(event.target.checked);
+  $('#showVerseLabel').onchange = (event) => updateSettings({ showVerseLabel: event.target.checked });
+  $('#verseNumberInline').onchange = (event) => updateSettings({ verseNumberInline: event.target.checked });
   $('#blankOnStart').onchange = (event) => updateSettings({ blankOnStart: event.target.checked });
   $('#uppercase').onchange = (event) => updateSettings({ uppercase: event.target.checked });
   $('#keepAwake').onchange = (event) => {

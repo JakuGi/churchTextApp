@@ -364,9 +364,10 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   Vzhľad premietania má od a0.1.28 tri karty so skupinovými nadpismi
   `h3.card__group` (Písmo · Farby a prepínanie · Údaje; hlavička aj číslo slohy sú zaškrtávatká v `.checkgroup`; `#headerNumber` + `#headerTitle` sa skladajú do `settings.header` both/number/title/none).
   Od a0.1.36 má každá zbierka voliteľne vlastné *Údaje*: `settings.folderLook`
-  (`{ zbierka: { header, showVerseLabel, verseNumberInline } }`), výber
-  `#lookFolder` + `#lookOwn` (`renderLookSettings`/`updateLook`/`setFolderLookOwn`);
-  bez vlastných sú zaškrtávatká zašednuté s predvolenými hodnotami. Uplatní sa
+  (`{ zbierka: { header, showVerseLabel, verseNumberInline } }`). Navrchu Údajov
+  sú predvolené zaškrtávatká, pod nimi `#folderLookList` – zbierky so
+  zaškrtávatkom „použiť vlastné“, po zaškrtnutí sa pod zbierkou rozbalia jej
+  nastavenia (`renderLookSettings`, `setFolderLookOwn`, `lookToChecks`/`checksToLook`). Uplatní sa
   v `displayState` cez `lookSettings(settings, song)` z `bus.js` (TV, náhľady,
   editor); `verseScreensKey` zahŕňa `folderLook` zbierky. Testy `tests/look.test.js`.
   Vysvetlivka k písmu `#fontInfo` je skrytá, ukáže ju `#fontInfoBtn` (`.infobtn`).
