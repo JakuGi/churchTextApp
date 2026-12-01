@@ -10,6 +10,10 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.34
+
+- Detail piesne (Knižnica, Set) sa zavrie aj ťuknutím mimo okna, na stmavené pozadie.
+
 ## a0.1.33
 
 - Pri nabíjaní už batéria pod 20 % nesvieti na červeno: nabíjanie sa zisťuje
