@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.34`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.35`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -219,6 +219,15 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **Presúvanie v sete prstom** (`startSetDrag`): úchyt `.draghandle`
   (`touch-action: none`), presúva sa priamo DOM uzol (prekreslenie by
   prerušilo ťahanie), listenery na `window`, poradie sa zapíše po pustení.
+- **Odobratie zo setu potiahnutím do strany** (`startSetSwipe`, od a0.1.35):
+  `.setrow` má `touch-action: pan-y` (zvislo sa zoznam posúva), vodorovný pohyb
+  > 12 px zapne švihanie, pod riadok sa vloží absolútny `.setswipe` (červený
+  pás; `.list--set` je `position: relative`). Za tretinou šírky / rýchlym
+  švihnutím riadok odletí, zmrští sa (výška 0, `margin-top: -8px` zje `gap`) a
+  až potom `removeFromSet`. `row.dataset.swiped` zahodí klik po švihnutí.
+  Poradové čísla sú od a0.1.35 mimo boxov: `#setList` je mriežka (40 px +
+  zvyšok), `.setpos` má pevné `grid-row`, `.setrow` idú v stĺpci 2 za sebou –
+  pri presúvaní aj švihaní čísla stoja. Drag/poradie berú len `.setrow`.
 - **Presúvanie v stĺpci SET v premietaní** (`startSetColumnDrag`, od a0.1.14):
   stĺpec nemá úchyt, aby sa dal posúvať a ťukať – ťahanie sa zapne až
   **podržaním ~350 ms** (pohyb > 10 px predtým = posúvanie). Počas ťahania

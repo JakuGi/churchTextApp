@@ -10,6 +10,15 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.35
+
+- V záložke *Set* sa pieseň dá odobrať potiahnutím do strany (doľava aj
+  doprava). Pod riadkom sa ukáže červený pás „🗑 Odobrať“, po potiahnutí cez
+  tretinu šírky (alebo rýchlom švihnutí) riadok odletí a zoznam sa zatiahne.
+  Kratšie potiahnutie riadok vráti na miesto.
+- Poradové čísla piesní v sete sú vľavo pred boxmi a pri presúvaní či
+  odoberaní stoja na mieste.
+
 ## a0.1.34
 
 - Detail piesne (Knižnica, Set) sa zavrie aj ťuknutím mimo okna, na stmavené pozadie.
