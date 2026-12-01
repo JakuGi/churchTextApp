@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.28`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.29`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -433,7 +433,13 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   Set (záloha aj uložený set) si ich nesie v poli `inline`
   (`inlineSongsFor`) a pri načítaní setov sa znovu zaregistrujú
   (`registerInlineSongs` v `reloadLibrary` a `loadSetsFolderAtStart`).
-  „▶ Premietať teraz“ používa tiež `tempSongs`.
+  „▶ Premietať“ (od a0.1.29, predtým „Premietať teraz“ mimo setu) robí
+  `tempPsalmSong()` + `playSong()` – žalm pridá do setu a prepne naň.
+  Dátum žalmu od a0.1.29 nie je `input type=date`, ale tlačidlo `#psalmDate`
+  (`dataset.value` = ISO, text `#psalmDateText`) a vlastný kalendár
+  `#calDialog` (`openCalendar`/`renderCalendar`/`pickCalendarDay`, týždeň od
+  pondelka) – systémový výber sa nedal zladiť s appkou.
+  Ťuknutie na `#calTitle` prepne `calendar.months` – mriežka `#calMonths`, šípky menia rok.
 - **Poradie pri štarte** (`main()`): `reloadLibrary()` → sety z priečinka a
   obnova rozpracovaného setu → až potom priečinok s piesňami (môže trvať).
   Kým beží, `songsLoading` ukazuje chýbajúce piesne setu ako „Načítavam

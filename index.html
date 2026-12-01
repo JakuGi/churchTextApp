@@ -422,6 +422,9 @@
 </dialog>
 
 <dialog id="psalmDialog" class="dialog dialog--wide">
+  <div class="dialog__corner">
+    <button class="btn btn--icon" data-close-dialog title="Zavrieť" aria-label="Zavrieť">✕</button>
+  </div>
   <h3>Responzóriový žalm</h3>
   <p class="hint">
     Žalm sa načíta z liturgického kalendára KBS (<code>lc.kbs.sk</code>) podľa dátumu.
@@ -434,9 +437,12 @@
       <button class="chip" data-day="tomorrow">Zajtra</button>
       <button class="chip" data-day="sunday">Najbližšia nedeľa</button>
     </div>
-    <label class="field field--date" for="psalmDate">Dátum
-      <input class="input" id="psalmDate" type="date">
-    </label>
+    <div class="field field--date">Dátum
+      <button type="button" class="input datebtn" id="psalmDate" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span id="psalmDateText"></span>
+      </button>
+    </div>
     <button class="btn btn--primary btn--big" id="psalmLoad">Načítať žalm</button>
   </div>
 
@@ -450,10 +456,24 @@
   </div>
 
   <div class="dialog__actions">
-    <button class="btn" data-close-dialog>Zavrieť</button>
     <button class="btn btn--big" id="psalmSave" disabled>Uložiť medzi žalmy</button>
-    <button class="btn btn--big" id="psalmAddSet" disabled title="Pridá žalm do setu bez uloženia medzi žalmy">+ Do setu (neukladať)</button>
-    <button class="btn btn--primary btn--big" id="psalmPlay" disabled>▶ Premietať teraz</button>
+    <button class="btn btn--big btn--inset" id="psalmAddSet" disabled title="Pridá žalm do setu bez uloženia medzi žalmy">+ Do setu (neukladať)</button>
+    <button class="btn btn--primary btn--big" id="psalmPlay" disabled>▶ Premietať</button>
+  </div>
+</dialog>
+
+<dialog id="calDialog" class="dialog cal" aria-label="Výber dátumu">
+  <div class="cal__head">
+    <button type="button" class="btn btn--icon cal__nav" id="calPrev" aria-label="Predošlý mesiac">‹</button>
+    <button type="button" class="cal__title" id="calTitle" aria-label="Vybrať mesiac"></button>
+    <button type="button" class="btn btn--icon cal__nav" id="calNext" aria-label="Ďalší mesiac">›</button>
+  </div>
+  <div class="cal__week"><span>Po</span><span>Ut</span><span>St</span><span>Št</span><span>Pi</span><span>So</span><span class="is-sun">Ne</span></div>
+  <div class="cal__grid" id="calGrid"></div>
+  <div class="cal__months" id="calMonths" hidden></div>
+  <div class="cal__foot">
+    <button type="button" class="btn" id="calToday">Dnes</button>
+    <button type="button" class="btn" data-close-dialog>Zrušiť</button>
   </div>
 </dialog>
 

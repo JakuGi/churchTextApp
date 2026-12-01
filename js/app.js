@@ -684,10 +684,115 @@ function nextSundayKey() {
   return dateKey(date);
 }
 
+const DAY_SHORT = ['ne', 'po', 'ut', 'st', 'št', 'pi', 'so'];
+const MONTHS = ['január', 'február', 'marec', 'apríl', 'máj', 'jún', 'júl', 'august',
+  'september', 'október', 'november', 'december'];
+
+/** „po 1. 12. 2026“ – text na tlačidle s dátumom. */
+function formatPsalmDay(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  return `${DAY_SHORT[date.getDay()]} ${d}. ${m}. ${y}`;
+}
+
+// Vlastný kalendár (od a0.1.29) – systémový výber dátumu sa nedal zladiť s appkou.
+const calendar = { year: 0, month: 0, months: false }; // months = výber mesiaca
+
+function openCalendar() {
+  const iso = $('#psalmDate').dataset.value || dateKeyToIso(todayKey());
+  const [y, m] = iso.split('-').map(Number);
+  calendar.year = y;
+  calendar.month = m - 1;
+  calendar.months = false;
+  renderCalendar();
+  $('#calDialog').showModal();
+}
+
+function dateKeyToIso(key) {
+  return `${key.slice(0, 4)}-${key.slice(4, 6)}-${key.slice(6, 8)}`;
+}
+
+function moveCalendar(delta) {
+  if (calendar.months) {
+    calendar.year += delta;
+    renderCalendar();
+    return;
+  }
+  const date = new Date(calendar.year, calendar.month + delta, 1);
+  calendar.year = date.getFullYear();
+  calendar.month = date.getMonth();
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const { year, month } = calendar;
+  $('#calTitle').textContent = calendar.months ? String(year) : `${MONTHS[month]} ${year} ▾`;
+  $('#calPrev').setAttribute('aria-label', calendar.months ? 'Predošlý rok' : 'Predošlý mesiac');
+  $('#calNext').setAttribute('aria-label', calendar.months ? 'Ďalší rok' : 'Ďalší mesiac');
+  $('#calGrid').hidden = calendar.months;
+  $('.cal__week').hidden = calendar.months;
+  $('#calMonths').hidden = !calendar.months;
+  if (calendar.months) {
+    renderCalendarMonths();
+    return;
+  }
+  const grid = $('#calGrid');
+  grid.innerHTML = '';
+  const selected = psalm.day;
+  const today = todayKey();
+  const first = new Date(year, month, 1);
+  const offset = (first.getDay() + 6) % 7; // pondelok = 0
+  const days = new Date(year, month + 1, 0).getDate();
+  for (let i = 0; i < offset; i += 1) grid.appendChild(document.createElement('span'));
+  for (let d = 1; d <= days; d += 1) {
+    const date = new Date(year, month, d);
+    const key = dateKey(date);
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = 'cal__day';
+    cell.textContent = String(d);
+    cell.classList.toggle('is-sun', date.getDay() === 0);
+    cell.classList.toggle('is-today', key === today);
+    cell.classList.toggle('is-selected', key === selected);
+    cell.onclick = () => pickCalendarDay(key);
+    grid.appendChild(cell);
+  }
+}
+
+/** Mriežka 12 mesiacov – ťuknutím na názov mesiaca. */
+function renderCalendarMonths() {
+  const box = $('#calMonths');
+  box.innerHTML = '';
+  const now = new Date();
+  const selected = psalm.day || '';
+  MONTHS.forEach((name, index) => {
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = 'cal__month';
+    cell.textContent = name;
+    cell.classList.toggle('is-today', calendar.year === now.getFullYear() && index === now.getMonth());
+    cell.classList.toggle('is-selected', selected.slice(0, 6)
+      === `${calendar.year}${String(index + 1).padStart(2, '0')}`);
+    cell.onclick = () => {
+      calendar.month = index;
+      calendar.months = false;
+      renderCalendar();
+    };
+    box.appendChild(cell);
+  });
+}
+
+function pickCalendarDay(key) {
+  $('#calDialog').close();
+  setPsalmDay(key);
+  loadPsalm();
+}
+
 function setPsalmDay(day) {
   psalm.day = day;
   const iso = `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`;
-  $('#psalmDate').value = iso;
+  $('#psalmDate').dataset.value = iso;
+  $('#psalmDateText').textContent = formatPsalmDay(iso);
   $$('#psalmQuick [data-day]').forEach((chip) => {
     const key = chip.dataset.day === 'today' ? todayKey()
       : chip.dataset.day === 'tomorrow' ? dateKey(new Date(Date.now() + 86400000))
@@ -770,13 +875,22 @@ async function savePsalm() {
   toast(`Žalm uložený: „${song.title}“`, 'ok');
 }
 
-/** Premietanie bez ukladania – pieseň žije len do zatvorenia aplikácie. */
+/** Neuložený žalm ako dočasná pieseň setu (pozri addPsalmToSet). */
+function tempPsalmSong() {
+  const song = { ...psalm.song, id: `docasny:${psalm.song.id}`, temporary: true };
+  tempSongs.set(song.id, song);
+  return song;
+}
+
+/**
+ * „▶ Premietať“ (od a0.1.29) – ako pri piesni: žalm (neuložený) pridá
+ * na koniec setu a premietanie prepne rovno naň.
+ */
 function playPsalm() {
   if (!psalm.song) return;
-  const song = { ...psalm.song, temporary: true };
-  tempSongs.set(song.id, song);
+  const song = tempPsalmSong();
   $('#psalmDialog').close();
-  startLive([song.id], 0);
+  playSong(song);
 }
 
 /**
@@ -785,8 +899,7 @@ function playPsalm() {
  */
 function addPsalmToSet() {
   if (!psalm.song) return;
-  const song = { ...psalm.song, id: `docasny:${psalm.song.id}`, temporary: true };
-  tempSongs.set(song.id, song);
+  const song = tempPsalmSong();
   if (addToSet(song.id)) $('#psalmDialog').close();
 }
 
@@ -2122,8 +2235,13 @@ function bindEvents() {
   $('#psalmSave').onclick = savePsalm;
   $('#psalmPlay').onclick = playPsalm;
   $('#psalmAddSet').onclick = addPsalmToSet;
-  $('#psalmDate').onchange = (event) => {
-    if (event.target.value) setPsalmDay(dateKey(event.target.value));
+  $('#psalmDate').onclick = openCalendar;
+  $('#calPrev').onclick = () => moveCalendar(-1);
+  $('#calNext').onclick = () => moveCalendar(1);
+  $('#calToday').onclick = () => pickCalendarDay(todayKey());
+  $('#calTitle').onclick = () => {
+    calendar.months = !calendar.months;
+    renderCalendar();
   };
   $$('#psalmQuick [data-day]').forEach((chip) => {
     chip.onclick = () => {
