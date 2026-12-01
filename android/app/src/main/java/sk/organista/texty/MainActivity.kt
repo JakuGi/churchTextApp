@@ -489,6 +489,12 @@ class MainActivity : ComponentActivity() {
             .getOrDefault(-1)
     }
 
+    /** Nabíja sa tablet? (od a0.1.32 – blesk v ikonke batérie) */
+    fun batteryCharging(): Boolean {
+        val manager = getSystemService(BATTERY_SERVICE) as? BatteryManager ?: return false
+        return runCatching { manager.isCharging }.getOrDefault(false)
+    }
+
     // ------------------------------------------- priečinok ako bežné súbory
 
     /**

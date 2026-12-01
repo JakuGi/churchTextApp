@@ -10,6 +10,20 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.32
+
+- Okná s otázkou (napr. *Naozaj zmazať pieseň?*) sú vlastné, v štýle appky,
+  namiesto systémových s adresou „https://assets.androidplatform.net“ v
+  hlavičke. Majú rozumný názov (*Zmazanie*, *Prepísanie*, *Vyprázdnenie setu*,
+  *Neuložené zmeny*), veľké tlačidlá *Zrušiť* a podľa akcie *Zmazať* (červené),
+  *Prepísať*, *Odísť* … Rovnako aj otázka na zbierku pri načítaní súborov.
+- Nevybraté záložky v hlavičke (*Knižnica*, *Set*, *Premietanie*) viac vyzerajú
+  ako tlačidlá: výraznejší rámik, svetlejšie pozadie s tieňom a žlté ikonky.
+  *Knižnica* je trochu ďalej od názvu *Organista*.
+- **Batéria** v hlavičke má vlastnú ikonku, ktorá sa plní podľa percent.
+  Pri 20 % a menej je celé políčko (ikonka aj percentá) červené a jemne bliká.
+  Keď sa tablet nabíja, ikonka má blesk a je zelená.
+
 ## a0.1.31
 
 - V detaile piesne (Knižnica aj Set) je vedľa ceruzky červené tlačidlo

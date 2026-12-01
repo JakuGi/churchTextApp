@@ -3,6 +3,7 @@
 import { composeSong, splitPastedText, songToXml, VERSE_TYPES, parseNumber } from './songs.js';
 import { createDisplay } from './display-core.js';
 import { displayState } from './bus.js';
+import { askConfirm } from './ask.js';
 
 const DRAFT_KEY = 'organista-koncept';
 
@@ -284,8 +285,8 @@ export function createEditor(deps) {
     renderVerses();
   }
 
-  function removeVerse(index) {
-    if (form.verses[index].text.trim() && !confirm('Zmazať túto slohu?')) return;
+  async function removeVerse(index) {
+    if (form.verses[index].text.trim() && !await askConfirm('Zmazať túto slohu?', { ok: 'Zmazať', danger: true })) return;
     form.verses.splice(index, 1);
     if (!form.verses.length) form.verses.push({ type: 'verse', text: '' });
     focusIndex = Math.max(0, Math.min(focusIndex, form.verses.length - 1));
@@ -428,13 +429,13 @@ export function createEditor(deps) {
     $('#editorExport').onclick = exportXml;
     $('#editorDelete').onclick = async () => {
       if (!editing) return;
-      if (!confirm(`Naozaj zmazať pieseň „${editing.title}“ z knižnice?`)) return;
+      if (!await askConfirm(`Naozaj zmazať pieseň „${editing.title}“ z knižnice?`, { ok: 'Zmazať', danger: true })) return;
       await deps.onDelete(editing);
       savedSnapshot = snapshot();
       clearDraft();
     };
-    $('#editorCancel').onclick = () => {
-      if (isDirty() && !confirm('Máš neuložené zmeny. Naozaj odísť bez uloženia?')) return;
+    $('#editorCancel').onclick = async () => {
+      if (isDirty() && !await askConfirm('Máš neuložené zmeny. Naozaj odísť bez uloženia?', { ok: 'Odísť' })) return;
       clearDraft();
       deps.onClose();
     };

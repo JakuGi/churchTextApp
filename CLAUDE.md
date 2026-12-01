@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.31`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.32`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -191,7 +191,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   nich; od a0.1.25 v `.topbar__mid` – v strede medzi záložkami a pravou časťou, žltý rámik a písmo), vpravo, `#displayStatus` (len natívne, ikonka `.dispstat.is-on/is-off`,
   ťuknutie = `openDisplaySettings`), ⚙ nastavenia (`.iconbtn[data-goto=settings]`)
   a úplne vpravo `.statusbar` (čas veľký, batéria pod ním). Záložky majú
-  ikonky `svg.tab__icon` (od a0.1.16; písmo 22 px od a0.1.20, do 1100 px 20 px, do 900 px 19 px); pod 900 px šírky sa
+  ikonky `svg.tab__icon` (nevybraté záložky majú od a0.1.32 výraznejší rámik, gradient, tieň a žlté ikonky; od a0.1.16; písmo 22 px od a0.1.20, do 1100 px 20 px, do 900 px 19 px); pod 900 px šírky sa
   skryje text „Číslo piesne“, pod 700 px sa zmenšia odstupy – natívna
   hlavička sa tak zmestí aj do 600 px (tablet na výšku). Štart:
   `showStartView()` – Premietanie, ale s prázdnym setom Knižnica (od
@@ -388,6 +388,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   spoločnú triedu (`.statusbar__time`, `.statusbar__battery`), nie id, lebo
   sa vykresľujú na dvoch miestach naraz (vrchný panel aj premietanie) a
   aktualizujú sa spolu (`$$(...).forEach`).
+  Od a0.1.32 je batéria SVG (`batteryIcon()` – naplnenie podľa %, blesk),
+  `is-low` (≤ 20 % a nenabíja sa: červené políčko, blikanie) a `is-charging`
+  (zelená); nabíjanie dáva natívne `batteryCharging()` (`BatteryManager.isCharging`).
 - **Opakovaná automatická záloha každých 20 minút je vypnutá**
   (`startAutoBackup()` už nevolá `setInterval`) – zbytočná odkedy sa
   knižnica zapisuje priamo do priečinka s piesňami pri každej zmene. Záloha
@@ -485,6 +488,11 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **V okne druhej obrazovky nie je `window.OrganistaNative`** (most sa pridáva
   len hlavnému WebView). Režim televízora sa preto pozná podľa `?rezim=tv`
   v adrese.
+- **Nepoužívaj `confirm()`/`alert()`/`prompt()`** – vo WebView majú v
+  systémovom okne hlavičku s adresou stránky (`https://assets.androidplatform.net`).
+  Od a0.1.32 je na to `js/ask.js`: `await askConfirm(text, { title, ok, danger })`
+  a `await askText(text, predvolené, { title, ok })` – vlastný `<dialog class="ask">`
+  (názov sa inak odhadne z textu, `danger` = červené `btn--danger-fill`).
 - **WebView na veľkej obrazovke sám zväčšuje písmo** („text autosizing“).
   Bez `settings.layoutAlgorithm = NORMAL` (a `textZoom = 100`) text vytečie
   a na televízore je vidieť menej riadkov než v náhľade.

@@ -17,6 +17,9 @@ class WebBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun batteryLevel(): Int = activity.batteryLevel()
 
+    @JavascriptInterface
+    fun batteryCharging(): Boolean = activity.batteryCharging()
+
     /** Stav (sloha, ktorá sa má premietať) pre druhú obrazovku. */
     @JavascriptInterface
     fun publish(stateJson: String) {
@@ -183,5 +186,5 @@ class WebBridge(private val activity: MainActivity) {
 
 /** Verzia aplikácie bez potreby generovaného BuildConfig. */
 object BuildConfigCompat {
-    const val versionName: String = "a0.1.31"
+    const val versionName: String = "a0.1.32"
 }
