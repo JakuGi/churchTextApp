@@ -17,6 +17,9 @@ overená.
   hlavičke. Majú rozumný názov (*Zmazanie*, *Prepísanie*, *Vyprázdnenie setu*,
   *Neuložené zmeny*), veľké tlačidlá *Zrušiť* a podľa akcie *Zmazať* (červené),
   *Prepísať*, *Odísť* … Rovnako aj otázka na zbierku pri načítaní súborov.
+- Nevybraté záložky v hlavičke (*Knižnica*, *Set*, *Premietanie*) viac vyzerajú
+  ako tlačidlá: výraznejší rámik, svetlejšie pozadie s tieňom a žlté ikonky.
+  *Knižnica* je trochu ďalej od názvu *Organista*.
 
 ## a0.1.31
 

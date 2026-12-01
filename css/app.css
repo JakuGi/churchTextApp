@@ -45,7 +45,7 @@ code { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; }
   border-bottom: 1px solid var(--line);
   padding-top: max(6px, env(safe-area-inset-top));
 }
-.topbar__brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
+.topbar__brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; margin-right: 14px; }
 .topbar__right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 /* „123 Číslo piesne“ v strede voľného miesta medzi záložkami a pravou časťou */
 .topbar__mid { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; }
@@ -103,6 +103,14 @@ code { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; }
   font-size: 22px; font-weight: 600; cursor: pointer;
   display: inline-flex; align-items: center; gap: 8px;
 }
+/* Nevybraté záložky (a0.1.32): výraznejší rámik, svetlejšie pozadie a tieň,
+   aby bolo jasné, že sú to tlačidlá. */
+.tabs .tab:not(.is-active) {
+  background: linear-gradient(180deg, #2c3640, #222a33);
+  border: 1.5px solid #4b5866;
+  box-shadow: 0 2px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.tabs .tab:not(.is-active) .tab__icon { color: var(--accent); }
 .tab.is-active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
 .pill {

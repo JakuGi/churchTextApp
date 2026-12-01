@@ -191,7 +191,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   nich; od a0.1.25 v `.topbar__mid` – v strede medzi záložkami a pravou časťou, žltý rámik a písmo), vpravo, `#displayStatus` (len natívne, ikonka `.dispstat.is-on/is-off`,
   ťuknutie = `openDisplaySettings`), ⚙ nastavenia (`.iconbtn[data-goto=settings]`)
   a úplne vpravo `.statusbar` (čas veľký, batéria pod ním). Záložky majú
-  ikonky `svg.tab__icon` (od a0.1.16; písmo 22 px od a0.1.20, do 1100 px 20 px, do 900 px 19 px); pod 900 px šírky sa
+  ikonky `svg.tab__icon` (nevybraté záložky majú od a0.1.32 výraznejší rámik, gradient, tieň a žlté ikonky; od a0.1.16; písmo 22 px od a0.1.20, do 1100 px 20 px, do 900 px 19 px); pod 900 px šírky sa
   skryje text „Číslo piesne“, pod 700 px sa zmenšia odstupy – natívna
   hlavička sa tak zmestí aj do 600 px (tablet na výšku). Štart:
   `showStartView()` – Premietanie, ale s prázdnym setom Knižnica (od
