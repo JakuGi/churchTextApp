@@ -343,8 +343,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **Nastavenia** (od a0.1.27): navrchu **O aplikácii** s verziou a
   tlačidlom `#checkUpdate` („⬇ Aktualizovať“) – `findUpdate()` sa volá 3 s
   po štarte (natívne) a do `#updateStatus` dá „Dostupná nová verzia …“ /
-  „Verzia je aktuálna – ťukni pre kontrolu“ (`#updateStatus` je tlačidlo,
-  ťuknutie = `findUpdate`). `#checkUpdate` je `disabled`, kým nie je nová
+  „Verzia je aktuálna“, vedľa malé `#updateRecheck` („↻ Skontrolovať“ =
+  `findUpdate`). `#checkUpdate` je `disabled`, kým nie je nová
   verzia; potom ju `installLatestUpdate` rovno stiahne a nainštaluje (bez
   `confirm`). Druhá obrazovka má len bodové nadpisy
   (`.card__point`) bez dlhých vysvetliviek.

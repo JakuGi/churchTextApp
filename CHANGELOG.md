@@ -19,8 +19,8 @@ overená.
   **⬇ Aktualizovať** (predtým *Skontrolovať novú verziu* v samostatnej
   sekcii). Appka pri každom spustení zistí, či je nová verzia, a vedľa
   tlačidla ukáže zelené *Dostupná nová verzia …* alebo *Verzia je aktuálna*.
-  Ťuknutím na tento text sa verzia skontroluje znova (*Kontroluje sa nová
-  verzia…*), bez ďalšieho okna. *Aktualizovať* je
+  Malým tlačidlom **↻ Skontrolovať** vedľa sa verzia overí znova
+  (*Kontroluje sa nová verzia…*). *Aktualizovať* je
   aktívne len vtedy, keď je nová verzia – vtedy ju rovno stiahne
   a nainštaluje.
 

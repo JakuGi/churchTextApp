@@ -526,10 +526,10 @@ window.organistaUpdateState = (info) => {
   if (!badge || !info) return;
   if (info.stage === 'installer') {
     badge.textContent = 'Spúšťam inštalátor…';
-    badge.className = 'badge badge--btn badge--ok';
+    badge.className = 'badge badge--ok';
   } else {
     badge.textContent = info.error || 'Aktualizácia zlyhala.';
-    badge.className = 'badge badge--btn badge--warn';
+    badge.className = 'badge badge--warn';
     $('#checkUpdate').disabled = !update.latest;
   }
 };
@@ -589,9 +589,10 @@ async function findUpdate() {
   const button = $('#checkUpdate');
   const badge = $('#updateStatus');
   const current = call('version') || '0.0.0';
+  const recheck = $('#updateRecheck');
   badge.textContent = 'Kontroluje sa nová verzia…';
-  badge.className = 'badge badge--btn';
-  badge.disabled = true;
+  badge.className = 'badge';
+  recheck.disabled = true;
   try {
     const releases = JSON.parse(await fetchNative(RELEASE_API));
     const latest = newestRelease(releases);
@@ -601,17 +602,17 @@ async function findUpdate() {
     button.disabled = !newer;
     badge.textContent = newer
       ? `Dostupná nová verzia ${latest.version}`
-      : 'Verzia je aktuálna – ťukni pre kontrolu';
-    badge.className = newer ? 'badge badge--btn badge--ok' : 'badge badge--btn';
+      : 'Verzia je aktuálna';
+    badge.className = newer ? 'badge badge--ok' : 'badge';
     return update.latest;
   } catch (error) {
     update.latest = null;
     button.disabled = true;
-    badge.textContent = 'Novú verziu sa nepodarilo overiť – ťukni pre kontrolu';
-    badge.className = 'badge badge--btn badge--warn';
+    badge.textContent = 'Novú verziu sa nepodarilo overiť';
+    badge.className = 'badge badge--warn';
     return null;
   } finally {
-    badge.disabled = false;
+    recheck.disabled = false;
   }
 }
 
@@ -623,7 +624,7 @@ function installLatestUpdate() {
   $('#checkUpdate').disabled = true;
   autoBackup();
   badge.textContent = `Sťahujem verziu ${latest.version}…`;
-  badge.className = 'badge badge--btn';
+  badge.className = 'badge';
   call('installUpdate', latest.url, latest.version);
 }
 
@@ -2275,7 +2276,7 @@ function bindEvents() {
   };
   $('#loadSamples').onclick = loadSampleSongs;
   if ($('#checkUpdate')) $('#checkUpdate').onclick = installLatestUpdate;
-  if ($('#updateStatus')) $('#updateStatus').onclick = () => { findUpdate(); };
+  if ($('#updateRecheck')) $('#updateRecheck').onclick = () => { findUpdate(); };
   $('#exportLibrary').onclick = exportLibrary;
 
   $$('[data-close-dialog]').forEach((node) => {
