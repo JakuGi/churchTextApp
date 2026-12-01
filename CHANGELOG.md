@@ -10,6 +10,12 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.33
+
+- Pri nabíjaní už batéria pod 20 % nesvieti na červeno: nabíjanie sa zisťuje
+  spoľahlivejšie (podľa pripojenej nabíjačky) a stav batérie sa obnovuje každých
+  5 sekúnd a pri návrate do appky, takže po pripojení nabíjačky sa zmena ukáže hneď.
+
 ## a0.1.32
 
 - Okná s otázkou (napr. *Naozaj zmazať pieseň?*) sú vlastné, v štýle appky,
@@ -23,6 +29,11 @@ overená.
 - **Batéria** v hlavičke má vlastnú ikonku, ktorá sa plní podľa percent.
   Pri 20 % a menej je celé políčko (ikonka aj percentá) červené a jemne bliká.
   Keď sa tablet nabíja, ikonka má blesk a je zelená.
+
+### Známe chyby (opravené vo verzii a0.1.33)
+
+- Pri nabíjaní pod 20 % batéria ďalej svietila na červeno – nabíjanie sa na
+  niektorých tabletoch nerozpoznalo a stav sa obnovoval len raz za minútu.
 
 ## a0.1.31
 

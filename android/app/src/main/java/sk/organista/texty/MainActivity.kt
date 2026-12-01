@@ -491,6 +491,19 @@ class MainActivity : ComponentActivity() {
 
     /** Nabíja sa tablet? (od a0.1.32 – blesk v ikonke batérie) */
     fun batteryCharging(): Boolean {
+        // Posledný stav batérie (sticky broadcast) – spoľahlivejší než BatteryManager.isCharging,
+        // ktorý na niektorých tabletoch hlási nabíjanie oneskorene alebo vôbec (a0.1.33).
+        val sticky = runCatching {
+            registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        }.getOrNull()
+        if (sticky != null) {
+            val status = sticky.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+            val plugged = sticky.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
+            if (plugged != 0 ||
+                status == BatteryManager.BATTERY_STATUS_CHARGING ||
+                status == BatteryManager.BATTERY_STATUS_FULL
+            ) return true
+        }
         val manager = getSystemService(BATTERY_SERVICE) as? BatteryManager ?: return false
         return runCatching { manager.isCharging }.getOrDefault(false)
     }

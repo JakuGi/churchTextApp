@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.32`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.33`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -390,7 +390,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   aktualizujú sa spolu (`$$(...).forEach`).
   Od a0.1.32 je batéria SVG (`batteryIcon()` – naplnenie podľa %, blesk),
   `is-low` (≤ 20 % a nenabíja sa: červené políčko, blikanie) a `is-charging`
-  (zelená); nabíjanie dáva natívne `batteryCharging()` (`BatteryManager.isCharging`).
+  (zelená); nabíjanie dáva natívne `batteryCharging()` – od a0.1.33 zo sticky
+  `ACTION_BATTERY_CHANGED` (`EXTRA_PLUGGED`/`EXTRA_STATUS`), `isCharging` je len záloha;
+  batéria sa obnovuje každých 5 s a pri návrate do appky.
 - **Opakovaná automatická záloha každých 20 minút je vypnutá**
   (`startAutoBackup()` už nevolá `setInterval`) – zbytočná odkedy sa
   knižnica zapisuje priamo do priečinka s piesňami pri každej zmene. Záloha

@@ -1960,7 +1960,9 @@ function startStatusBar() {
   renderClock();
   refreshBattery();
   setInterval(renderClock, 30 * 1000);
-  setInterval(refreshBattery, 60 * 1000);
+  // Nabíjačka sa má prejaviť hneď (inak zostane červená až minútu) – a0.1.33.
+  setInterval(refreshBattery, 5 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshBattery(); });
 }
 
 function renderDisplayStatus({ connected, name }) {
