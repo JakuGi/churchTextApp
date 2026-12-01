@@ -2573,19 +2573,23 @@ function bindEvents() {
     node.onclick = () => node.closest('dialog').close();
   });
 
-  // Detail piesne sa zavrie ťuknutím mimo okna (na stmavené pozadie) – a0.1.34.
-  // Ťuknutie musí začať aj skončiť mimo, aby ho nezavrelo napr. posúvanie textu.
-  const songDialog = $('#songDialog');
-  const outsideDialog = (event) => {
-    const rect = songDialog.getBoundingClientRect();
-    return event.clientX < rect.left || event.clientX > rect.right
-      || event.clientY < rect.top || event.clientY > rect.bottom;
-  };
-  let pressedOutside = false;
-  songDialog.addEventListener('pointerdown', (event) => { pressedOutside = outsideDialog(event); });
-  songDialog.addEventListener('click', (event) => {
-    if (event.target === songDialog && pressedOutside && outsideDialog(event)) songDialog.close();
-    pressedOutside = false;
+  // Detail piesne (a0.1.34), žalm a jeho kalendár (a0.1.36) sa zavrú ťuknutím
+  // mimo okna (na stmavené pozadie). Ťuknutie musí začať aj skončiť mimo,
+  // aby ho nezavrelo napr. posúvanie textu.
+  ['#songDialog', '#psalmDialog', '#calDialog'].forEach((selector) => {
+    const dialog = $(selector);
+    if (!dialog) return;
+    const outside = (event) => {
+      const rect = dialog.getBoundingClientRect();
+      return event.clientX < rect.left || event.clientX > rect.right
+        || event.clientY < rect.top || event.clientY > rect.bottom;
+    };
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', (event) => { pressedOutside = outside(event); });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog && pressedOutside && outside(event)) dialog.close();
+      pressedOutside = false;
+    });
   });
 
   // klávesnica / pedál
