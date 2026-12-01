@@ -294,9 +294,9 @@ function openSongPreview(song) {
   const alreadyIn = isInSet(song.id);
   addButton.textContent = alreadyIn ? '− Odobrať zo setu' : '+ Do setu';
   addButton.title = alreadyIn ? 'Kliknutím pieseň odoberieš zo setu' : 'Pridať pieseň do setu';
-  addButton.classList.toggle('btn--inset', alreadyIn);
+  addButton.classList.toggle('btn--danger', alreadyIn);
   // Hlavné (žlté) tlačidlo detailu je „+ Do setu“; keď už pieseň v sete je,
-  // je zelené „− Odobrať zo setu“.
+  // je červené „− Odobrať zo setu“ (farba ako ✕ v Sete).
   addButton.classList.toggle('btn--primary', !alreadyIn);
   addButton.onclick = () => {
     if (isInSet(song.id)) removeSongFromSet(song.id);
