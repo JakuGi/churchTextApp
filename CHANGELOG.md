@@ -20,6 +20,9 @@ overená.
   dole je preč), vedľa neho je ceruzka **✎** na úpravu piesne.
 - Ikonka *Upraviť* (ceruzka) je všade rovnaká ako v premietaní – v detaile
   piesne, v zozname Knižnice aj na tlačidle *Nová pieseň*.
+- V Knižnici je tlačidlo **📖 Žalm na dnes** zvýraznené žltým rámikom
+  a písmom a tlačidlá na načítanie piesní sú oddelené od dvoch hlavných
+  tlačidiel nad nimi.
 - Keď pieseň v sete už je, vedľa jej názvu v detaile svieti zelené
   **✓ V sete**.
 

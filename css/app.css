@@ -165,6 +165,8 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 }
 .sidebar h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .sidebar__import { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+/* Načítavanie piesní je oddelené od dvoch hlavných tlačidiel (Žalm, Nová pieseň) */
+.sidebar__import #newSong { margin-bottom: 16px; }
 
 .folders { display: flex; flex-direction: column; gap: 8px; }
 .folder {
@@ -631,6 +633,10 @@ body.is-jumping .toast { bottom: auto; top: 88px; }
   .editor__preview { max-width: none; min-width: 0; position: static; }
   .editor__preview .preview__screen { max-height: 30vh; }
 }
+
+/* Zvýraznené tlačidlo len rámikom a písmom (napr. Žalm na dnes) */
+.btn--outline { background: transparent; color: var(--accent); border-color: var(--accent); }
+.btn--outline:hover { background: rgba(255,176,32,.12); }
 
 /* Pieseň, ktorá už je v sete – kliknutím sa zo setu odoberie */
 .btn--inset {
