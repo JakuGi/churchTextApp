@@ -451,6 +451,11 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   (`air` nemení – na TV zostáva doterajšia sloha). Pieseň v sete má
   tlačidlo „− Odobrať zo setu“ (od a0.1.25 červené `btn--danger`). Vpravo hore je `.dialog__corner` s ✎ (`#dialogEdit`) a ✕ (`data-close-dialog`), a0.1.25; spodné „Zavrieť“ je preč. Ceruzka je všade SVG z `#liveEdit` (`EDIT_ICON` v `app.js`, trieda `.icon-edit`). Vedľa názvu je `#dialogInSet` („✓ V sete“). Od a0.1.31 je v rohu aj kôš `#dialogDelete` (`btn--danger`, `confirm`) → `deleteSong()` – spoločné s editorom (`onDelete`); pri dočasnej piesni je skrytý. Ťuknutie na riadok v záložke **Set** otvorí
   tiež tento detail (od a0.1.24; predtým hneď premietalo).
+- **Upraviť text naraz** v editore (`#edPasteAll`, od a0.1.31; predtým
+  „Vložiť celý text naraz“ s prázdnym oknom): `#pasteText` sa naplní slohami
+  z `form.verses` (sloha „N. “, refrén „R: “, prázdne riadky vnútri slohy sa
+  zlúčia, aby sa nerozdelila) – `splitPastedText` ich pri „Nahradiť“ znovu
+  rozdelí.
 - **Otvorený dialóg sa pri otvorenej klávesnici posunie nad ňu**
   (`visualViewport.resize`/`scroll` v `bindEvents()`).
 

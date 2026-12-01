@@ -15,6 +15,9 @@ overená.
 - V detaile piesne (Knižnica aj Set) je vedľa ceruzky červené tlačidlo
   s košom na zmazanie piesne (s potvrdením). Pieseň sa zmaže z knižnice,
   z priečinka s piesňami aj zo setu.
+- V editore sa tlačidlo *Vložiť celý text naraz* volá **Upraviť text naraz**
+  a okno sa otvorí s textom všetkých slôh piesne („1. …“, „R: …“), takže sa
+  dá upraviť naraz a potvrdiť cez *Nahradiť všetky slohy*.
 
 ## a0.1.30
 
