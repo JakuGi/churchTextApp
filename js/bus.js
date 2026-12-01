@@ -57,8 +57,21 @@ export function createLocalBus() {
   };
 }
 
+/** Polia z časti „Údaje“, ktoré si zbierka môže nastaviť po svojom (a0.1.36). */
+export const LOOK_FIELDS = ['header', 'showVerseLabel', 'verseNumberInline'];
+
+/** Nastavenia pre pieseň: predvolené + vlastné „Údaje“ jej zbierky, ak ich má. */
+export function lookSettings(settings, song) {
+  const own = song && settings.folderLook && settings.folderLook[song.folder];
+  if (!own) return settings;
+  const merged = { ...settings };
+  for (const field of LOOK_FIELDS) if (field in own) merged[field] = own[field];
+  return merged;
+}
+
 /** Stav, ktorý sa posiela na obrazovku. */
-export function displayState({ song, verse, blank, settings, position }) {
+export function displayState({ song, verse, blank, settings: base, position }) {
+  const settings = lookSettings(base, song);
   return {
     v: 1,
     blank: !!blank,

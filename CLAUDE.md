@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.35`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.36`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -115,7 +115,7 @@ repozitára. **Tajomstvá sú nastavené od 30. 11. 2026**, prvá podpísaná
 verzia je a0.1.22 (kľúč `organista.jks`, alias `organista`, SHA-256
 odtlačok certifikátu začína `DC:30:C4:28`; záloha kľúča je u používateľa).
 
-Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 55
+Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 57
 testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 
 ## 5. Dôležité rozhodnutia a prečo
@@ -363,6 +363,13 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   je select mimo neho).
   Vzhľad premietania má od a0.1.28 tri karty so skupinovými nadpismi
   `h3.card__group` (Písmo · Farby a prepínanie · Údaje; hlavička aj číslo slohy sú zaškrtávatká v `.checkgroup`; `#headerNumber` + `#headerTitle` sa skladajú do `settings.header` both/number/title/none).
+  Od a0.1.36 má každá zbierka voliteľne vlastné *Údaje*: `settings.folderLook`
+  (`{ zbierka: { header, showVerseLabel, verseNumberInline } }`). Navrchu Údajov
+  sú predvolené zaškrtávatká, pod nimi `#folderLookList` – zbierky so
+  zaškrtávatkom „použiť vlastné“, po zaškrtnutí sa pod zbierkou rozbalia jej
+  nastavenia (`renderLookSettings`, `setFolderLookOwn`, `lookToChecks`/`checksToLook`). Uplatní sa
+  v `displayState` cez `lookSettings(settings, song)` z `bus.js` (TV, náhľady,
+  editor); `verseScreensKey` zahŕňa `folderLook` zbierky. Testy `tests/look.test.js`.
   Vysvetlivka k písmu `#fontInfo` je skrytá, ukáže ju `#fontInfoBtn` (`.infobtn`).
   Posuvníky `#fontScale` a `#fontMin` sú od a0.1.28 skryté (`label hidden`,
   prvky ostali kvôli väzbám v JS) a `loadSettings` vždy vráti `fontScale: 1`,
@@ -463,7 +470,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   = `playSong`: pridá pieseň na koniec setu (ak tam nie je), premietanie
   mimo setu vráti na set, prepne na Premietanie a vyberie túto pieseň
   (`air` nemení – na TV zostáva doterajšia sloha). Pieseň v sete má
-  tlačidlo „− Odobrať zo setu“ (od a0.1.25 červené `btn--danger`). Vpravo hore je `.dialog__corner` s ✎ (`#dialogEdit`) a ✕ (`data-close-dialog`), a0.1.25; spodné „Zavrieť“ je preč. Ceruzka je všade SVG z `#liveEdit` (`EDIT_ICON` v `app.js`, trieda `.icon-edit`). Vedľa názvu je `#dialogInSet` („✓ V sete“). Od a0.1.31 je v rohu aj kôš `#dialogDelete` (`btn--danger`, `confirm`) → `deleteSong()` – spoločné s editorom (`onDelete`); pri dočasnej piesni je skrytý. Od a0.1.34 sa zavrie aj ťuknutím mimo okna (`pointerdown` aj `click` mimo obdĺžnika dialógu). Ťuknutie na riadok v záložke **Set** otvorí
+  tlačidlo „− Odobrať zo setu“ (od a0.1.25 červené `btn--danger`). Vpravo hore je `.dialog__corner` s ✎ (`#dialogEdit`) a ✕ (`data-close-dialog`), a0.1.25; spodné „Zavrieť“ je preč. Ceruzka je všade SVG z `#liveEdit` (`EDIT_ICON` v `app.js`, trieda `.icon-edit`). Vedľa názvu je `#dialogInSet` („✓ V sete“). Od a0.1.31 je v rohu aj kôš `#dialogDelete` (`btn--danger`, `confirm`) → `deleteSong()` – spoločné s editorom (`onDelete`); pri dočasnej piesni je skrytý. Od a0.1.34 sa zavrie aj ťuknutím mimo okna (`pointerdown` aj `click` mimo obdĺžnika dialógu; od a0.1.36 rovnako `#psalmDialog` a `#calDialog`). Ťuknutie na riadok v záložke **Set** otvorí
   tiež tento detail (od a0.1.24; predtým hneď premietalo).
 - **Upraviť text naraz** v editore (`#edPasteAll`, od a0.1.31; predtým
   „Vložiť celý text naraz“ s prázdnym oknom): `#pasteText` sa naplní slohami

@@ -1904,6 +1904,7 @@ function verseScreensKey(song) {
     state.settings.theme, state.settings.fontScale, state.settings.fontMin, state.settings.fontMax,
     state.settings.header, state.settings.showVerseLabel, state.settings.verseNumberInline,
     state.settings.uppercase, state.settings.lineSpacing, state.settings.layout,
+    (state.settings.folderLook || {})[song.folder] || null,
   ];
   return JSON.stringify([song.id, song.verses.map((verse) => verse.lines.join('|')), look]);
 }
@@ -2229,11 +2230,8 @@ function renderSettings() {
   $('#lineSpacing').value = String(state.settings.lineSpacing);
   $('#lineSpacingValue').textContent = state.settings.lineSpacing.toFixed(2);
   renderFontLimits();
-  $('#headerNumber').checked = ['both', 'number'].includes(state.settings.header);
-  $('#headerTitle').checked = ['both', 'title'].includes(state.settings.header);
+  renderLookSettings();
   $('#fadeSelect').value = String(state.settings.fade);
-  $('#showVerseLabel').checked = state.settings.showVerseLabel;
-  $('#verseNumberInline').checked = state.settings.verseNumberInline;
   $('#blankOnStart').checked = state.settings.blankOnStart;
   $('#uppercase').checked = state.settings.uppercase;
   $('#keepAwake').checked = state.settings.keepAwake;
@@ -2292,6 +2290,98 @@ function renderFolderAdmin() {
     row.append(select, remove);
     box.appendChild(row);
   }
+}
+
+const LOOK_OPTIONS = [
+  ['Hlavička', [['headerNumber', 'číslo piesne'], ['headerTitle', 'názov piesne']]],
+  ['Číslo slohy', [['showVerseLabel', 'v rohu obrazovky'], ['verseNumberInline', 'pred textom']]],
+];
+
+/** Zaškrtávatká Údajov → hodnoty nastavení a späť. */
+function lookToChecks(look) {
+  return {
+    headerNumber: ['both', 'number'].includes(look.header),
+    headerTitle: ['both', 'title'].includes(look.header),
+    showVerseLabel: Boolean(look.showVerseLabel),
+    verseNumberInline: Boolean(look.verseNumberInline),
+  };
+}
+function checksToLook(checks) {
+  const { headerNumber: number, headerTitle: title } = checks;
+  return {
+    header: number && title ? 'both' : number ? 'number' : title ? 'title' : 'none',
+    showVerseLabel: checks.showVerseLabel,
+    verseNumberInline: checks.verseNumberInline,
+  };
+}
+
+/**
+ * Časť „Údaje“ (a0.1.36): navrchu predvolené zaškrtávatká, pod nimi zoznam
+ * zbierok so zaškrtávatkom „použiť vlastné“; po zaškrtnutí sa pod zbierkou
+ * rozbalia jej vlastné nastavenia (`settings.folderLook[zbierka]`).
+ */
+function renderLookSettings() {
+  const checks = lookToChecks(state.settings);
+  for (const id of Object.keys(checks)) $(`#${id}`).checked = checks[id];
+  const box = $('#folderLookList');
+  box.innerHTML = '';
+  const folderLook = state.settings.folderLook || {};
+  if (!state.folders.length) {
+    box.innerHTML = '<p class="hint">Zatiaľ žiadne zbierky.</p>';
+    return;
+  }
+  for (const folder of state.folders) {
+    const own = folderLook[folder.name];
+    const item = document.createElement('div');
+    item.className = 'folderlook';
+    item.classList.toggle('is-open', Boolean(own));
+    const head = document.createElement('label');
+    head.className = 'check folderlook__head';
+    head.innerHTML = '<input type="checkbox"> <strong></strong>';
+    $('strong', head).textContent = folder.name;
+    const toggle = $('input', head);
+    toggle.checked = Boolean(own);
+    toggle.onchange = () => setFolderLookOwn(folder.name, toggle.checked);
+    item.appendChild(head);
+    if (own) {
+      const values = lookToChecks({ ...state.settings, ...own });
+      const body = document.createElement('div');
+      body.className = 'folderlook__body';
+      for (const [title, options] of LOOK_OPTIONS) {
+        const group = document.createElement('div');
+        group.className = 'checkgroup';
+        group.innerHTML = '<span class="checkgroup__title"></span>';
+        $('.checkgroup__title', group).textContent = title;
+        for (const [key, label] of options) {
+          const row = document.createElement('label');
+          row.className = 'check';
+          row.innerHTML = '<input type="checkbox"> <span></span>';
+          $('span', row).textContent = label;
+          const input = $('input', row);
+          input.checked = values[key];
+          input.onchange = () => {
+            values[key] = input.checked;
+            const next = { ...(state.settings.folderLook || {}) };
+            next[folder.name] = checksToLook(values);
+            updateSettings({ folderLook: next });
+          };
+          group.appendChild(row);
+        }
+        body.appendChild(group);
+      }
+      item.appendChild(body);
+    }
+    box.appendChild(item);
+  }
+}
+
+/** Zapne / vypne vlastné Údaje zbierky – začína sa od predvolených hodnôt. */
+function setFolderLookOwn(name, on) {
+  const folderLook = { ...(state.settings.folderLook || {}) };
+  if (on) folderLook[name] = checksToLook(lookToChecks(state.settings));
+  else delete folderLook[name];
+  updateSettings({ folderLook });
+  renderLookSettings();
 }
 
 function updateSettings(patch) {
@@ -2573,19 +2663,23 @@ function bindEvents() {
     node.onclick = () => node.closest('dialog').close();
   });
 
-  // Detail piesne sa zavrie ťuknutím mimo okna (na stmavené pozadie) – a0.1.34.
-  // Ťuknutie musí začať aj skončiť mimo, aby ho nezavrelo napr. posúvanie textu.
-  const songDialog = $('#songDialog');
-  const outsideDialog = (event) => {
-    const rect = songDialog.getBoundingClientRect();
-    return event.clientX < rect.left || event.clientX > rect.right
-      || event.clientY < rect.top || event.clientY > rect.bottom;
-  };
-  let pressedOutside = false;
-  songDialog.addEventListener('pointerdown', (event) => { pressedOutside = outsideDialog(event); });
-  songDialog.addEventListener('click', (event) => {
-    if (event.target === songDialog && pressedOutside && outsideDialog(event)) songDialog.close();
-    pressedOutside = false;
+  // Detail piesne (a0.1.34), žalm a jeho kalendár (a0.1.36) sa zavrú ťuknutím
+  // mimo okna (na stmavené pozadie). Ťuknutie musí začať aj skončiť mimo,
+  // aby ho nezavrelo napr. posúvanie textu.
+  ['#songDialog', '#psalmDialog', '#calDialog'].forEach((selector) => {
+    const dialog = $(selector);
+    if (!dialog) return;
+    const outside = (event) => {
+      const rect = dialog.getBoundingClientRect();
+      return event.clientX < rect.left || event.clientX > rect.right
+        || event.clientY < rect.top || event.clientY > rect.bottom;
+    };
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', (event) => { pressedOutside = outside(event); });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog && pressedOutside && outside(event)) dialog.close();
+      pressedOutside = false;
+    });
   });
 
   // klávesnica / pedál

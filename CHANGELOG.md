@@ -10,6 +10,15 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.36
+
+- Okno *Žalm na dnes* aj jeho kalendár sa zavrú ťuknutím mimo okna, rovnako ako detail piesne.
+- *Údaje* (hlavička, číslo slohy) sa dajú nastaviť pre každú zbierku zvlášť.
+  Navrchu sú predvolené hodnoty, pod nimi zoznam zbierok; po zaškrtnutí
+  *použiť vlastné* sa pod zbierkou rozbalia jej nastavenia. Inak zbierka
+  používa predvolené.
+  Napríklad číslo slohy pred textom len pre JKS.
+
 ## a0.1.35
 
 - V záložke *Set* sa pieseň dá odobrať potiahnutím do strany (doľava aj

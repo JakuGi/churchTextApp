@@ -290,6 +290,7 @@ export const DEFAULT_SETTINGS = {
   keepAwake: true,
   blankOnStart: true,       // premietanie začína čiernou obrazovkou
   defaultSystem: 'JKS',
+  folderLook: {},           // vlastné „Údaje“ pre zbierku: { JKS: { header, showVerseLabel, verseNumberInline } } (a0.1.36)
 };
 
 export function loadSettings() {
