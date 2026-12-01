@@ -10,6 +10,13 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.32
+
+- Okná s otázkou (napr. *Naozaj zmazať pieseň?*) už nemajú v hlavičke adresu
+  „https://assets.androidplatform.net“, ale rozumný názov – *Zmazanie*,
+  *Prepísanie*, *Vyprázdnenie setu*, *Neuložené zmeny*, inak *Organista* –
+  a tlačidlo hovorí, čo sa stane (*Zmazať*, *Prepísať*, …) a *Zrušiť*.
+
 ## a0.1.31
 
 - V detaile piesne (Knižnica aj Set) je vedľa ceruzky červené tlačidlo

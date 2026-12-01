@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.31`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.1.32`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -485,6 +485,10 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **V okne druhej obrazovky nie je `window.OrganistaNative`** (most sa pridáva
   len hlavnému WebView). Režim televízora sa preto pozná podľa `?rezim=tv`
   v adrese.
+- **`confirm()`/`alert()`/`prompt()` vo WebView** majú v systémovom okne
+  hlavičku s adresou stránky (`https://assets.androidplatform.net`). Od
+  a0.1.32 ich `MainActivity` kreslí sama (`onJsConfirm`/`onJsAlert`/
+  `onJsPrompt` → `AlertDialog`, názov podľa textu otázky v `jsDialogTitle`).
 - **WebView na veľkej obrazovke sám zväčšuje písmo** („text autosizing“).
   Bez `settings.layoutAlgorithm = NORMAL` (a `textZoom = 100`) text vytečie
   a na televízore je vidieť menej riadkov než v náhľade.
