@@ -64,3 +64,21 @@ test('keď zmena riadkov nepomôže, zostanú pôvodné riadky', () => {
   const result = bestLayout(lines, { measure, width: 700, height: 600, lineHeight: 1.25, cap: 1000 });
   assert.deepEqual(result.lines, lines);
 });
+
+test('prázdny riadok je pevný predel a zostane vo výsledku (a0.1.37)', () => {
+  const lines = ['aaaa bbbb', 'cccc dddd', '', 'eeee ffff', 'gggg hhhh'];
+  const result = bestLayout(lines, { measure, width: 1920, height: 1080, lineHeight: 1.25, cap: 1000 });
+  const gap = result.lines.indexOf('');
+  assert.ok(gap > 0, `čakal som prázdny riadok, je ${JSON.stringify(result.lines)}`);
+  assert.equal(result.lines.filter((line) => line === '').length, 1);
+  // Pred predelom len slová prvej časti, za ním druhej – nič sa cez neho neprelialo.
+  assert.equal(result.lines.slice(0, gap).join(' '), 'aaaa bbbb cccc dddd');
+  assert.equal(result.lines.slice(gap + 1).join(' '), 'eeee ffff gggg hhhh');
+  // Prázdny riadok zaberá výšku: písmo ≤ výška / (riadky vrátane prázdneho × riadkovanie).
+  assert.ok(result.fontSize <= 1080 / (result.lines.length * 1.25) + 1);
+});
+
+test('prázdne riadky na konci slohy sa ignorujú', () => {
+  const result = bestLayout(['aaaa bbbb', ''], { measure, width: 1920, height: 1080, lineHeight: 1.25, cap: 1000 });
+  assert.ok(!result.lines.includes(''));
+});

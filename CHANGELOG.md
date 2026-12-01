@@ -10,6 +10,12 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.1.37
+
+- Prázdny riadok vnútri slohy (v editore dvakrát Enter v poli slohy) sa na
+  televízore zobrazí aj v rozložení *Najväčší text*: je to pevný predel,
+  slová cez neho neprechádzajú a medzera zostane.
+
 ## a0.1.36
 
 - Okno *Žalm na dnes* aj jeho kalendár sa zavrú ťuknutím mimo okna, rovnako ako detail piesne.
@@ -18,6 +24,11 @@ overená.
   *použiť vlastné* sa pod zbierkou rozbalia jej nastavenia. Inak zbierka
   používa predvolené.
   Napríklad číslo slohy pred textom len pre JKS.
+
+### Známe chyby (opravené vo verzii a0.1.37)
+
+- V rozložení *Najväčší text* sa prázdny riadok vnútri slohy stratil – slová
+  sa preliali cez neho.
 
 ## a0.1.35
 
