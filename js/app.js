@@ -589,7 +589,7 @@ async function findUpdate() {
   const button = $('#checkUpdate');
   const badge = $('#updateStatus');
   const current = call('version') || '0.0.0';
-  badge.textContent = 'Zisťujem…';
+  badge.textContent = 'Kontroluje sa nová verzia…';
   badge.className = 'badge badge--btn';
   badge.disabled = true;
   try {
