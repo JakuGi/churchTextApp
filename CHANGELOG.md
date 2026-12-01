@@ -15,6 +15,7 @@ overená.
 - V detaile piesne je žlté aj tlačidlo **▶ Premietať** (nielen *+ Do setu*).
 - Tlačidlo **− Odobrať zo setu** v detaile piesne je červené (ako ✕ v Sete),
   nie zelené.
+- Detail piesne sa dá zavrieť aj krížikom **✕** vpravo hore.
 
 ## a0.1.24
 
