@@ -666,10 +666,11 @@ body.is-jumping .toast { bottom: auto; top: 88px; }
 .view--editor { background: var(--bg); }
 .editor { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 14px; gap: 12px; }
 
-/* Editor piesne (a0.2.2): v hlavičke len nápis Úprava / Nová pieseň + názov,
-   záložky a ostatné tlačidlá sa skryjú, čas a batéria ostávajú. Ovládanie
-   editora (Späť, názov, kôš, uloženie) je v .editor__top pod hlavičkou. */
-.topbar__editor { display: none; flex: 1; min-width: 0; align-items: baseline; gap: 12px; padding-left: 6px; }
+/* Editor piesne (a0.2.2): v hlavičke ← Späť, nápis Úprava / Nová pieseň +
+   názov, kôš a uloženie; záložky a ostatné tlačidlá sa skryjú, čas a batéria
+   ostávajú. Pole s názvom je v .editor__top pod hlavičkou. */
+.topbar__editor { display: none; flex: 1; min-width: 0; align-items: center; gap: 10px; }
+.topbar__edtitle { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; padding-left: 6px; }
 body.is-editor .topbar__editor { display: flex; }
 body.is-editor .topbar > :not(.topbar__editor):not(.topbar__right),
 body.is-editor .topbar__right > :not(.statusbar) { display: none; }

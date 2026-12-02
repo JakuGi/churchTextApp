@@ -12,9 +12,9 @@ overená.
 
 ## a0.2.2
 
-- Editor piesní: ovládanie (← Späť, názov piesne, kôš, uloženie) je znovu
-  pod hlavičkou. V hlavičke je len nápis *Úprava piesne* alebo *Nová pieseň*
-  s aktuálnym názvom piesne, čas a batéria.
+- Editor piesní: v hlavičke je ← Späť, nápis *Úprava piesne* alebo *Nová
+  pieseň* s aktuálnym názvom piesne, kôš, uloženie, čas a batéria. Pole na
+  úpravu názvu je pod hlavičkou cez celú šírku.
 
 ## a0.2.1
 

@@ -505,15 +505,16 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   z `form.verses` (sloha „N. “, refrén „R: “, prázdne riadky vnútri slohy sa
   zlúčia, aby sa nerozdelila) – `splitPastedText` ich pri „Nahradiť“ znovu
   rozdelí.
-- **Editor piesní** (od a0.2.1, hlavička upravená v a0.2.2): v hlavičke je
-  pri `body.is-editor` len `.topbar__editor` – `#editorHeading` (Úprava /
-  Nová pieseň, žltý) + `#editorHeadTitle` („· názov“, `renderHeadTitle` pri
-  písaní) a `.statusbar`; ostatné časti hlavičky CSS skryje. Ovládanie je
-  v `.editor__top` pod hlavičkou: ← Späť, `#edTitle`, `#editorDirty`, kôš
-  `#editorDelete`, disketa `#editorSave` (ikonové `.iconbtn--danger/--primary`;
-  `#editorExport` je zatiaľ `hidden`). Zbierka, Číslovanie (predtým
-  „Spevník“), číslo a autor sú v `.editor__meta` pod „Náhľadom“ v pravom
-  stĺpci; na výšku je náhľad a údaje vedľa seba nad slohami
+- **Editor piesní** (od a0.2.1, hlavička upravená v a0.2.2): pri
+  `body.is-editor` je v hlavičke len `.topbar__editor` – ← Späť
+  (`#editorCancel`), `.topbar__edtitle` s `#editorHeading` (Úprava / Nová
+  pieseň, žltý) a `#editorHeadTitle` („· názov“, `renderHeadTitle` pri
+  písaní), `#editorDirty`, kôš `#editorDelete`, disketa `#editorSave`
+  (ikonové `.iconbtn--danger/--primary`; `#editorExport` je zatiaľ `hidden`)
+  – a `.statusbar`; ostatné časti hlavičky CSS skryje. Pole `#edTitle` je
+  v `.editor__top` pod hlavičkou cez celú šírku. Zbierka, Číslovanie
+  (predtým „Spevník“), číslo a autor sú v `.editor__meta` pod „Náhľadom“
+  v pravom stĺpci; na výšku je náhľad a údaje vedľa seba nad slohami
   (`column-reverse`, grid). Pri ukladaní sa ikona dočasne nahradí „…“.
 - **Otvorený dialóg sa pri otvorenej klávesnici posunie nad ňu**
   (`visualViewport.resize`/`scroll` v `bindEvents()`).
