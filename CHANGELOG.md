@@ -10,6 +10,13 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.1
+
+- Zmena zbierky v editore piesne presunie súbor piesne do podpriečinka novej
+  zbierky (starý sa zmaže) a set, uložené sety aj premietanie prejdú na
+  presunutú pieseň. Ak v novej zbierke už je súbor s rovnakým názvom, appka
+  sa spýta, či ho nahradiť.
+
 ## a0.2.0
 
 - Po *↻ Znovu načítať priečinok* (alebo inom znovunačítaní knižnice) sa
@@ -30,6 +37,12 @@ overená.
 - Úprava alebo zmazanie piesne zo súboru s viacerými piesňami už neprepíše
   ostatné piesne z toho istého súboru.
 
+
+### Známe chyby (opravené vo verzii a0.2.1)
+
+- Zmena zbierky v editore zapísala pieseň do novej zbierky, ale starý súbor
+  ostal – po ďalšom načítaní priečinka bola pieseň v oboch zbierkach
+  (v pôvodnej so starým textom).
 ## a0.1.37
 
 - Prázdny riadok vnútri slohy (v editore dvakrát Enter v poli slohy) sa na

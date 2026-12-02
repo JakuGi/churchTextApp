@@ -310,8 +310,11 @@ export function createEditor(deps) {
   }
 
   function currentSong() {
+    // Zbierka = podpriečinok (a0.2.0): pri zmene zbierky dostane pieseň nové
+    // id „zbierka/súbor“, aby sa jej súbor presunul (onSave zmaže starý).
+    const sameFolder = editing && String(form.folder || '').trim() === editing.folder;
     return composeSong(form, editing
-      ? { id: editing.id, fileName: editing.fileName, importedAt: editing.importedAt }
+      ? { id: sameFolder ? editing.id : undefined, fileName: editing.fileName, importedAt: editing.importedAt }
       : {});
   }
 
@@ -333,6 +336,9 @@ export function createEditor(deps) {
     const song = currentSong();
     // Zmena zbierky alebo názvu mení aj id – starý záznam treba odstrániť.
     const replacedId = editing && editing.id !== song.id ? editing.id : null;
+    // V cieľovej zbierke už je súbor s rovnakým názvom (iná pieseň) – prepísal by sa.
+    const taken = replacedId && deps.getSongs().find((item) => item.id === song.id);
+    if (taken && !await askConfirm(`V zbierke ${song.folder} už je pieseň „${taken.title}“ v súbore ${song.fileName}. Nahradiť ju?`, { ok: 'Nahradiť', danger: true })) return;
     // Okamžitá odozva: tlačidlo ukáže „Ukladám…“ a prehliadač ho stihne
     // vykresliť skôr, než začne samotné ukladanie.
     const button = $('#editorSave');

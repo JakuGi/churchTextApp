@@ -1063,6 +1063,8 @@ function setupEditor() {
         ? withoutOld.map((item, index) => (index === existingIndex ? song : item))
         : [...withoutOld, song];
       state.songs = nextSongs.sort(compareSongs);
+      // Presun do inej zbierky: uložené sety a premietanie prejdú na nové id.
+      if (replacedId) await remapSongIds(new Map([[replacedId, song.id]]));
 
       const others = state.songs.filter((item) => item.folder === song.folder && item.id !== song.id).length;
       const folder = {

@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.0`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.1`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -160,6 +160,10 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   platí pre súbor presunutý medzi podpriečinkami. `INDEX_VERSION` = 2.
   `writeSongFile`/`removeSongFile` pri piesni s `#` zapíšu celý súbor so
   zvyšnými piesňami (`fileSiblings`, `songsXml`).
+  Editor (a0.2.1): pri zmene zbierky `currentSong()` nepodá pôvodné id, takže
+  pieseň dostane nové `zbierka/súbor` → `replacedId` → `onSave` zmaže starý
+  súbor a `remapSongIds` prepne sety a premietanie; obsadené id v cieľovej
+  zbierke sa potvrdzuje (`askConfirm`).
 - **Súpis súborov s piesňami** (`js/songindex.js`, od a0.1.11): pri štarte
   `loadSongsFolder()` zavolá natívne `scanSongsFolder` (len cesta, zbierka,
   veľkosť, čas zmeny – bez obsahu; v SAF jedným dotazom
