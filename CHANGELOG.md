@@ -13,7 +13,8 @@ overená.
 ## a0.2.2
 
 - Editor piesní: v hlavičke je ← Späť, nápis *Úprava piesne* alebo *Nová
-  pieseň* s aktuálnym názvom piesne, kôš, uloženie, čas a batéria. Pole na
+  pieseň* s aktuálnym názvom piesne, Zmazať, Uložiť, čas a batéria. Tlačidlá
+  majú ikonku aj popis, Späť má výraznú žltú šípku v štýle záložiek. Pole na
   úpravu názvu je pod hlavičkou cez celú šírku.
 
 ## a0.2.1

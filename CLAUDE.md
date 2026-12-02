@@ -509,13 +509,14 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `body.is-editor` je v hlavičke len `.topbar__editor` – ← Späť
   (`#editorCancel`), `.topbar__edtitle` s `#editorHeading` (Úprava / Nová
   pieseň, žltý) a `#editorHeadTitle` („· názov“, `renderHeadTitle` pri
-  písaní), `#editorDirty`, kôš `#editorDelete`, disketa `#editorSave`
-  (ikonové `.iconbtn--danger/--primary`; `#editorExport` je zatiaľ `hidden`)
+  písaní), `#editorDirty`, `#editorDelete` (kôš + Zmazať), `#editorSave`
+  (disketa + Uložiť) – `.btn.edbtn` s `svg.tab__icon`, Späť `.edbtn--back`
+  v štýle nevybranej záložky so žltou šípkou; `#editorExport` je zatiaľ `hidden`
   – a `.statusbar`; ostatné časti hlavičky CSS skryje. Pole `#edTitle` je
   v `.editor__top` pod hlavičkou cez celú šírku. Zbierka, Číslovanie
   (predtým „Spevník“), číslo a autor sú v `.editor__meta` pod „Náhľadom“
   v pravom stĺpci; na výšku je náhľad a údaje vedľa seba nad slohami
-  (`column-reverse`, grid). Pri ukladaní sa ikona dočasne nahradí „…“.
+  (`column-reverse`, grid). Pri ukladaní sa obsah `#editorSave` dočasne nahradí „…“.
 - **Otvorený dialóg sa pri otvorenej klávesnici posunie nad ňu**
   (`visualViewport.resize`/`scroll` v `bindEvents()`).
 

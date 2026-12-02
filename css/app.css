@@ -678,6 +678,14 @@ body.is-editor .topbar__right > :not(.statusbar) { display: none; }
 .editor__headtitle { font-size: 22px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .editor__top { display: flex; align-items: center; gap: 10px; }
 .editor__top .btn { min-height: 48px; }
+/* Tlačidlá editora v hlavičke (a0.2.2): ikonka + popis, Späť v štýle záložiek. */
+.topbar .edbtn { font-weight: 700; }
+.topbar .edbtn--back {
+  background: linear-gradient(180deg, #2c3640, #222a33); border: 1.5px solid #4b5866;
+  box-shadow: 0 2px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.edbtn--back .tab__icon { color: var(--accent); }
+.topbar .btn--danger.edbtn { background: rgba(226,87,76,.10); border-width: 1.5px; }
 .iconbtn--danger { color: var(--danger); border-color: rgba(226,87,76,.55); background: rgba(226,87,76,.10); }
 .iconbtn--primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); width: 64px; }
 .iconbtn--primary:disabled { opacity: .6; }
