@@ -16,7 +16,8 @@ overená.
   pieseň* s aktuálnym názvom piesne, Zmazať, Uložiť, čas a batéria. Tlačidlá
   majú ikonku aj popis, Späť má výraznú žltú šípku v štýle záložiek. Pole na
   úpravu názvu je pod hlavičkou v jednom riadku so zbierkou, číslovaním
-  a číslom; pod náhľadom ostal autor a melódia.
+  a číslom. Pod náhľadom je *Upraviť text naraz* a autor s melódiou – riadok
+  „Slohy“ nad textom zmizol, slohy začínajú hneď pod údajmi.
 
 ## a0.2.1
 

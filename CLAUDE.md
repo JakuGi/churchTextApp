@@ -516,7 +516,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `.editor__top` – v jednom riadku polia Názov (`#edTitle`), Zbierka
   (`#edFolder` / `#edNewFolderField`), Číslovanie (`#edSystem`, predtým
   „Spevník“) a Číslo (`.field--title/--folder/--system/--number`), pod ním
-  `#edNumberWarn`. V `.editor__meta` pod „Náhľadom“ ostal autor a melódia; na výšku je náhľad a údaje vedľa seba nad slohami
+  `#edNumberWarn`. V `.editor__meta` pod „Náhľadom“ je `#edPasteAll` (Upraviť text
+  naraz, `.editor__pasteall`; riadok `.verses-head` so „Slohy“ je od a0.2.2
+  preč) a autor s melódiou; na výšku je náhľad a údaje vedľa seba nad slohami
   (`column-reverse`, grid). Pri ukladaní sa obsah `#editorSave` dočasne nahradí „…“.
 - **Otvorený dialóg sa pri otvorenej klávesnici posunie nad ňu**
   (`visualViewport.resize`/`scroll` v `bindEvents()`).

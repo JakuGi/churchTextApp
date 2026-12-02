@@ -702,6 +702,8 @@ body.is-editor .topbar__right > :not(.statusbar) { display: none; }
 .editor__top .editor__title { font-size: 20px; font-weight: 700; padding: 4px 12px; }
 .editor__meta { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; }
 .editor__meta .input { min-height: 48px; }
+/* „Upraviť text naraz“ pod náhľadom (a0.2.2) – nad slohami ostane viac miesta. */
+.editor__pasteall { min-height: 48px; width: 100%; }
 .editor__meta .field-more { padding: 6px 12px; }
 
 .draftbar {
