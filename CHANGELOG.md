@@ -10,6 +10,15 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.2
+
+- Editor piesní: v hlavičke je ← Späť, nápis *Úprava piesne* alebo *Nová
+  pieseň* s aktuálnym názvom piesne, Zmazať, Uložiť, čas a batéria. Tlačidlá
+  majú ikonku aj popis, Späť má výraznú žltú šípku v štýle záložiek. Pole na
+  úpravu názvu je pod hlavičkou v jednom riadku so zbierkou, číslovaním
+  a číslom. Pod náhľadom je *Upraviť text naraz* a autor s melódiou – riadok
+  „Slohy“ nad textom zmizol, slohy začínajú hneď pod údajmi.
+
 ## a0.2.1
 
 - Zmena zbierky v editore piesne presunie súbor piesne do podpriečinka novej

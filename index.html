@@ -29,17 +29,17 @@
       <b class="numicon">123</b><span class="jumptoggle__text">Číslo piesne</span>
     </button>
   </div>
-  <!-- Editor piesne: v hlavičke namiesto záložiek (a0.2.1), čas a batéria ostávajú. -->
+  <!-- Editor piesne (a0.2.2): v hlavičke ← Späť, nápis Úprava / Nová pieseň + názov, kôš, uloženie; čas a batéria ostávajú. -->
   <div class="topbar__editor">
-    <button class="btn" id="editorCancel">← Späť</button>
-    <div class="editor__titlebox">
+    <button class="btn edbtn edbtn--back" id="editorCancel"><svg class="tab__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>Späť</button>
+    <div class="topbar__edtitle">
       <span class="editor__heading" id="editorHeading">Nová pieseň</span>
-      <input class="input editor__title" id="edTitle" placeholder="Názov piesne, napr. Ó, Bože náš" autocomplete="off" aria-label="Názov piesne">
+      <span class="editor__headtitle" id="editorHeadTitle"></span>
     </div>
     <span class="badge badge--warn" id="editorDirty" hidden>neuložené</span>
     <button class="btn" id="editorExport" hidden title="Uloží pieseň ako .xml súbor do tabletu">Stiahnuť XML</button>
-    <button class="iconbtn iconbtn--danger" id="editorDelete" hidden title="Zmazať pieseň" aria-label="Zmazať pieseň"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
-    <button class="iconbtn iconbtn--primary" id="editorSave" title="Uložiť pieseň" aria-label="Uložiť pieseň"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg></button>
+    <button class="btn edbtn btn--danger" id="editorDelete" hidden title="Zmazať pieseň"><svg class="tab__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>Zmazať</button>
+    <button class="btn edbtn btn--primary" id="editorSave" title="Uložiť pieseň"><svg class="tab__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>Uložiť</button>
   </div>
   <div class="topbar__right">
     <button class="iconbtn layoutbtn" id="layoutToggle" type="button" aria-pressed="false"
@@ -321,6 +321,33 @@
   </section>
 <section class="view view--editor" data-view="editor">
   <div class="editor">
+    <div class="editor__top">
+      <div class="field field--title">
+        <label for="edTitle">Názov piesne</label>
+        <input class="input editor__title" id="edTitle" placeholder="Názov piesne, napr. Ó, Bože náš" autocomplete="off">
+      </div>
+      <div class="field field--folder">
+        <label for="edFolder">Zbierka</label>
+        <select class="input" id="edFolder"></select>
+      </div>
+      <div class="field field--folder" id="edNewFolderField" hidden>
+        <label for="edNewFolder">Názov novej zbierky</label>
+        <input class="input" id="edNewFolder" placeholder="napr. Vlastné piesne" autocomplete="off">
+      </div>
+      <div class="field field--system">
+        <label for="edSystem">Číslovanie</label>
+        <select class="input" id="edSystem">
+          <option value="">bez čísla</option>
+          <option value="JKS">JKS</option>
+          <option value="LS">LS</option>
+        </select>
+      </div>
+      <div class="field field--number">
+        <label for="edNumber">Číslo</label>
+        <input class="input" id="edNumber" inputmode="numeric" placeholder="342" autocomplete="off">
+      </div>
+    </div>
+    <p class="field__warn" id="edNumberWarn" hidden></p>
     <p class="field__error" id="edTitleError" hidden>Zadaj názov piesne.</p>
 
     <div class="draftbar" id="editorDraft" hidden>
@@ -331,10 +358,6 @@
 
     <div class="editor__body">
       <div class="editor__form">
-        <div class="verses-head">
-          <h2 class="section-title">Slohy</h2>
-          <button class="btn" id="edPasteAll">Upraviť text naraz</button>
-        </div>
         <div class="verses" id="edVerses"></div>
         <p class="field__error" id="edVersesError" hidden>Pridaj aspoň jednu slohu s textom.</p>
         <div class="verses-add">
@@ -348,31 +371,7 @@
         <div class="preview__screen" id="edPreview"></div>
 
         <div class="editor__meta">
-          <div class="field-row">
-            <div class="field">
-              <label for="edFolder">Zbierka</label>
-              <select class="input" id="edFolder"></select>
-            </div>
-            <div class="field" id="edNewFolderField" hidden>
-              <label for="edNewFolder">Názov novej zbierky</label>
-              <input class="input" id="edNewFolder" placeholder="napr. Vlastné piesne" autocomplete="off">
-            </div>
-          </div>
-          <div class="field-row">
-            <div class="field">
-              <label for="edSystem">Číslovanie</label>
-              <select class="input" id="edSystem">
-                <option value="">bez čísla</option>
-                <option value="JKS">JKS</option>
-                <option value="LS">LS</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="edNumber">Číslo</label>
-              <input class="input" id="edNumber" inputmode="numeric" placeholder="342" autocomplete="off">
-            </div>
-          </div>
-          <p class="field__warn" id="edNumberWarn" hidden></p>
+          <button class="btn editor__pasteall" id="edPasteAll">Upraviť text naraz</button>
           <details class="field-more">
             <summary>Autor a melódia (nepovinné)</summary>
             <div class="field-row">

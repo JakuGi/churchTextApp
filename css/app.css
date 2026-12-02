@@ -666,22 +666,44 @@ body.is-jumping .toast { bottom: auto; top: 88px; }
 .view--editor { background: var(--bg); }
 .editor { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 14px; gap: 12px; }
 
-/* Editor piesne v hlavičke (a0.2.1): záložky a ostatné tlačidlá sa skryjú,
-   ostane ovládanie editora + čas a batéria. */
+/* Editor piesne (a0.2.2): v hlavičke ← Späť, nápis Úprava / Nová pieseň +
+   názov, kôš a uloženie; záložky a ostatné tlačidlá sa skryjú, čas a batéria
+   ostávajú. Pole s názvom je v .editor__top pod hlavičkou. */
 .topbar__editor { display: none; flex: 1; min-width: 0; align-items: center; gap: 10px; }
+.topbar__edtitle { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; padding-left: 6px; }
 body.is-editor .topbar__editor { display: flex; }
 body.is-editor .topbar > :not(.topbar__editor):not(.topbar__right),
 body.is-editor .topbar__right > :not(.statusbar) { display: none; }
+.topbar__editor .editor__heading { font-size: 22px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.editor__headtitle { font-size: 22px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor__top { display: flex; gap: 10px; }
+.editor__top .btn { min-height: 48px; }
+/* Tlačidlá editora v hlavičke (a0.2.2): ikonka + popis, Späť v štýle záložiek. */
+.topbar .edbtn { font-weight: 700; }
+.topbar .edbtn--back {
+  background: linear-gradient(180deg, #2c3640, #222a33); border: 1.5px solid #4b5866;
+  box-shadow: 0 2px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.edbtn--back .tab__icon { color: var(--accent); }
+.topbar .btn--danger.edbtn { background: rgba(226,87,76,.10); border-width: 1.5px; }
 .iconbtn--danger { color: var(--danger); border-color: rgba(226,87,76,.55); background: rgba(226,87,76,.10); }
 .iconbtn--primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); width: 64px; }
 .iconbtn--primary:disabled { opacity: .6; }
 /* Názov piesne priamo v hlavičke editora, nad ním malý nápis Úprava / Nová pieseň (a0.2.1). */
-.editor__titlebox { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.editor__heading { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding-left: 4px; }
-.editor__titlebox .editor__title { font-size: 20px; font-weight: 700; min-height: 40px; padding: 4px 12px; }
-.editor__heading { line-height: 1; }
+/* Názov, zbierka, číslovanie a číslo v jednom riadku pod hlavičkou (a0.2.2). */
+.editor__top { align-items: flex-end; }
+.editor__top .field { gap: 4px; }
+.editor__top .field label { font-size: 13px; }
+.editor__top .input { min-height: 48px; }
+.editor__top .field--title { flex: 2.2 1 0; }
+.editor__top .field--folder { flex: 1 1 0; }
+.editor__top .field--system { flex: 0 0 150px; }
+.editor__top .field--number { flex: 0 0 100px; }
+.editor__top .editor__title { font-size: 20px; font-weight: 700; padding: 4px 12px; }
 .editor__meta { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; }
 .editor__meta .input { min-height: 48px; }
+/* „Upraviť text naraz“ pod náhľadom (a0.2.2) – nad slohami ostane viac miesta. */
+.editor__pasteall { min-height: 48px; width: 100%; }
 .editor__meta .field-more { padding: 6px 12px; }
 
 .draftbar {
