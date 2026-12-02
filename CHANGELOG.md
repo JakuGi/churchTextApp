@@ -15,7 +15,8 @@ overená.
 - Editor piesní: v hlavičke je ← Späť, nápis *Úprava piesne* alebo *Nová
   pieseň* s aktuálnym názvom piesne, Zmazať, Uložiť, čas a batéria. Tlačidlá
   majú ikonku aj popis, Späť má výraznú žltú šípku v štýle záložiek. Pole na
-  úpravu názvu je pod hlavičkou cez celú šírku.
+  úpravu názvu je pod hlavičkou v jednom riadku so zbierkou, číslovaním
+  a číslom; pod náhľadom ostal autor a melódia.
 
 ## a0.2.1
 

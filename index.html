@@ -322,8 +322,32 @@
 <section class="view view--editor" data-view="editor">
   <div class="editor">
     <div class="editor__top">
-      <input class="input editor__title" id="edTitle" placeholder="Názov piesne, napr. Ó, Bože náš" autocomplete="off" aria-label="Názov piesne">
+      <div class="field field--title">
+        <label for="edTitle">Názov piesne</label>
+        <input class="input editor__title" id="edTitle" placeholder="Názov piesne, napr. Ó, Bože náš" autocomplete="off">
+      </div>
+      <div class="field field--folder">
+        <label for="edFolder">Zbierka</label>
+        <select class="input" id="edFolder"></select>
+      </div>
+      <div class="field field--folder" id="edNewFolderField" hidden>
+        <label for="edNewFolder">Názov novej zbierky</label>
+        <input class="input" id="edNewFolder" placeholder="napr. Vlastné piesne" autocomplete="off">
+      </div>
+      <div class="field field--system">
+        <label for="edSystem">Číslovanie</label>
+        <select class="input" id="edSystem">
+          <option value="">bez čísla</option>
+          <option value="JKS">JKS</option>
+          <option value="LS">LS</option>
+        </select>
+      </div>
+      <div class="field field--number">
+        <label for="edNumber">Číslo</label>
+        <input class="input" id="edNumber" inputmode="numeric" placeholder="342" autocomplete="off">
+      </div>
     </div>
+    <p class="field__warn" id="edNumberWarn" hidden></p>
     <p class="field__error" id="edTitleError" hidden>Zadaj názov piesne.</p>
 
     <div class="draftbar" id="editorDraft" hidden>
@@ -351,31 +375,6 @@
         <div class="preview__screen" id="edPreview"></div>
 
         <div class="editor__meta">
-          <div class="field-row">
-            <div class="field">
-              <label for="edFolder">Zbierka</label>
-              <select class="input" id="edFolder"></select>
-            </div>
-            <div class="field" id="edNewFolderField" hidden>
-              <label for="edNewFolder">Názov novej zbierky</label>
-              <input class="input" id="edNewFolder" placeholder="napr. Vlastné piesne" autocomplete="off">
-            </div>
-          </div>
-          <div class="field-row">
-            <div class="field">
-              <label for="edSystem">Číslovanie</label>
-              <select class="input" id="edSystem">
-                <option value="">bez čísla</option>
-                <option value="JKS">JKS</option>
-                <option value="LS">LS</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="edNumber">Číslo</label>
-              <input class="input" id="edNumber" inputmode="numeric" placeholder="342" autocomplete="off">
-            </div>
-          </div>
-          <p class="field__warn" id="edNumberWarn" hidden></p>
           <details class="field-more">
             <summary>Autor a melódia (nepovinné)</summary>
             <div class="field-row">

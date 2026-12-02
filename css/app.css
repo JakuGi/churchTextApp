@@ -676,7 +676,7 @@ body.is-editor .topbar > :not(.topbar__editor):not(.topbar__right),
 body.is-editor .topbar__right > :not(.statusbar) { display: none; }
 .topbar__editor .editor__heading { font-size: 22px; font-weight: 700; color: var(--accent); white-space: nowrap; }
 .editor__headtitle { font-size: 22px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.editor__top { display: flex; align-items: center; gap: 10px; }
+.editor__top { display: flex; gap: 10px; }
 .editor__top .btn { min-height: 48px; }
 /* Tlačidlá editora v hlavičke (a0.2.2): ikonka + popis, Späť v štýle záložiek. */
 .topbar .edbtn { font-weight: 700; }
@@ -690,7 +690,16 @@ body.is-editor .topbar__right > :not(.statusbar) { display: none; }
 .iconbtn--primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); width: 64px; }
 .iconbtn--primary:disabled { opacity: .6; }
 /* Názov piesne priamo v hlavičke editora, nad ním malý nápis Úprava / Nová pieseň (a0.2.1). */
-.editor__top .editor__title { flex: 1; min-width: 0; font-size: 20px; font-weight: 700; min-height: 48px; padding: 4px 12px; }
+/* Názov, zbierka, číslovanie a číslo v jednom riadku pod hlavičkou (a0.2.2). */
+.editor__top { align-items: flex-end; }
+.editor__top .field { gap: 4px; }
+.editor__top .field label { font-size: 13px; }
+.editor__top .input { min-height: 48px; }
+.editor__top .field--title { flex: 2.2 1 0; }
+.editor__top .field--folder { flex: 1 1 0; }
+.editor__top .field--system { flex: 0 0 150px; }
+.editor__top .field--number { flex: 0 0 100px; }
+.editor__top .editor__title { font-size: 20px; font-weight: 700; padding: 4px 12px; }
 .editor__meta { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; }
 .editor__meta .input { min-height: 48px; }
 .editor__meta .field-more { padding: 6px 12px; }

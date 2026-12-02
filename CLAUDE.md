@@ -512,10 +512,11 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   písaní), `#editorDirty`, `#editorDelete` (kôš + Zmazať), `#editorSave`
   (disketa + Uložiť) – `.btn.edbtn` s `svg.tab__icon`, Späť `.edbtn--back`
   v štýle nevybranej záložky so žltou šípkou; `#editorExport` je zatiaľ `hidden`
-  – a `.statusbar`; ostatné časti hlavičky CSS skryje. Pole `#edTitle` je
-  v `.editor__top` pod hlavičkou cez celú šírku. Zbierka, Číslovanie
-  (predtým „Spevník“), číslo a autor sú v `.editor__meta` pod „Náhľadom“
-  v pravom stĺpci; na výšku je náhľad a údaje vedľa seba nad slohami
+  – a `.statusbar`; ostatné časti hlavičky CSS skryje. Pod hlavičkou je
+  `.editor__top` – v jednom riadku polia Názov (`#edTitle`), Zbierka
+  (`#edFolder` / `#edNewFolderField`), Číslovanie (`#edSystem`, predtým
+  „Spevník“) a Číslo (`.field--title/--folder/--system/--number`), pod ním
+  `#edNumberWarn`. V `.editor__meta` pod „Náhľadom“ ostal autor a melódia; na výšku je náhľad a údaje vedľa seba nad slohami
   (`column-reverse`, grid). Pri ukladaní sa obsah `#editorSave` dočasne nahradí „…“.
 - **Otvorený dialóg sa pri otvorenej klávesnici posunie nad ňu**
   (`visualViewport.resize`/`scroll` v `bindEvents()`).
