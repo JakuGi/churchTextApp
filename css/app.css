@@ -666,20 +666,22 @@ body.is-jumping .toast { bottom: auto; top: 88px; }
 .view--editor { background: var(--bg); }
 .editor { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 14px; gap: 12px; }
 
-/* Editor piesne v hlavičke (a0.2.1): záložky a ostatné tlačidlá sa skryjú,
-   ostane ovládanie editora + čas a batéria. */
-.topbar__editor { display: none; flex: 1; min-width: 0; align-items: center; gap: 10px; }
+/* Editor piesne (a0.2.2): v hlavičke len nápis Úprava / Nová pieseň + názov,
+   záložky a ostatné tlačidlá sa skryjú, čas a batéria ostávajú. Ovládanie
+   editora (Späť, názov, kôš, uloženie) je v .editor__top pod hlavičkou. */
+.topbar__editor { display: none; flex: 1; min-width: 0; align-items: baseline; gap: 12px; padding-left: 6px; }
 body.is-editor .topbar__editor { display: flex; }
 body.is-editor .topbar > :not(.topbar__editor):not(.topbar__right),
 body.is-editor .topbar__right > :not(.statusbar) { display: none; }
+.topbar__editor .editor__heading { font-size: 22px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.editor__headtitle { font-size: 22px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor__top { display: flex; align-items: center; gap: 10px; }
+.editor__top .btn { min-height: 48px; }
 .iconbtn--danger { color: var(--danger); border-color: rgba(226,87,76,.55); background: rgba(226,87,76,.10); }
 .iconbtn--primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); width: 64px; }
 .iconbtn--primary:disabled { opacity: .6; }
 /* Názov piesne priamo v hlavičke editora, nad ním malý nápis Úprava / Nová pieseň (a0.2.1). */
-.editor__titlebox { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.editor__heading { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding-left: 4px; }
-.editor__titlebox .editor__title { font-size: 20px; font-weight: 700; min-height: 40px; padding: 4px 12px; }
-.editor__heading { line-height: 1; }
+.editor__top .editor__title { flex: 1; min-width: 0; font-size: 20px; font-weight: 700; min-height: 48px; padding: 4px 12px; }
 .editor__meta { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; }
 .editor__meta .input { min-height: 48px; }
 .editor__meta .field-more { padding: 6px 12px; }

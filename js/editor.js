@@ -150,6 +150,12 @@ export function createEditor(deps) {
     }
   }
 
+  /** Názov piesne v hlavičke vedľa „Úprava piesne“ / „Nová pieseň“ (a0.2.2). */
+  function renderHeadTitle() {
+    const title = String(form.title || '').trim();
+    $('#editorHeadTitle').textContent = title ? `· ${title}` : '';
+  }
+
   function renderPreview() {
     if (!preview) return;
     const verse = form.verses[focusIndex];
@@ -245,6 +251,7 @@ export function createEditor(deps) {
     $('#editorHeading').textContent = editing ? 'Úprava piesne' : 'Nová pieseň';
     $('#editorDelete').hidden = !editing;
     $('#edTitle').value = form.title;
+    renderHeadTitle();
     $('#edSystem').value = form.system;
     $('#edNumber').value = form.number;
     $('#edAuthor').value = form.author;
@@ -387,7 +394,7 @@ export function createEditor(deps) {
         renderPreview();
       };
     };
-    bindField('#edTitle', 'title');
+    bindField('#edTitle', 'title', renderHeadTitle);
     bindField('#edAuthor', 'author');
     bindField('#edMelody', 'melody');
     $('#edNumber').oninput = (event) => {

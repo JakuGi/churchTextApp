@@ -10,6 +10,12 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.2
+
+- Editor piesní: ovládanie (← Späť, názov piesne, kôš, uloženie) je znovu
+  pod hlavičkou. V hlavičke je len nápis *Úprava piesne* alebo *Nová pieseň*
+  s aktuálnym názvom piesne, čas a batéria.
+
 ## a0.2.1
 
 - Zmena zbierky v editore piesne presunie súbor piesne do podpriečinka novej

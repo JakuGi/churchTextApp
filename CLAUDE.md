@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.1`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.2`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -505,15 +505,16 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   z `form.verses` (sloha „N. “, refrén „R: “, prázdne riadky vnútri slohy sa
   zlúčia, aby sa nerozdelila) – `splitPastedText` ich pri „Nahradiť“ znovu
   rozdelí.
-- **Editor piesní** (od a0.2.1): ovládanie je v hlavnej hlavičke –
-  `.topbar__editor` (← Späť, `#editorHeading` malý nad `#edTitle`,
-  `#editorDirty`, kôš `#editorDelete`, disketa `#editorSave` – ikonové
-  `.iconbtn--danger/--primary`; `#editorExport` je zatiaľ `hidden`).
-  `setView` dáva `body.is-editor`, CSS potom skryje ostatné časti hlavičky
-  okrem `.statusbar`. Zbierka, Číslovanie (predtým „Spevník“), číslo a autor
-  sú v `.editor__meta` pod „Náhľadom“ v pravom stĺpci; na výšku je náhľad
-  a údaje vedľa seba nad slohami (`column-reverse`, grid). Pri ukladaní sa
-  ikona dočasne nahradí „…“ (`innerHTML` sa obnoví).
+- **Editor piesní** (od a0.2.1, hlavička upravená v a0.2.2): v hlavičke je
+  pri `body.is-editor` len `.topbar__editor` – `#editorHeading` (Úprava /
+  Nová pieseň, žltý) + `#editorHeadTitle` („· názov“, `renderHeadTitle` pri
+  písaní) a `.statusbar`; ostatné časti hlavičky CSS skryje. Ovládanie je
+  v `.editor__top` pod hlavičkou: ← Späť, `#edTitle`, `#editorDirty`, kôš
+  `#editorDelete`, disketa `#editorSave` (ikonové `.iconbtn--danger/--primary`;
+  `#editorExport` je zatiaľ `hidden`). Zbierka, Číslovanie (predtým
+  „Spevník“), číslo a autor sú v `.editor__meta` pod „Náhľadom“ v pravom
+  stĺpci; na výšku je náhľad a údaje vedľa seba nad slohami
+  (`column-reverse`, grid). Pri ukladaní sa ikona dočasne nahradí „…“.
 - **Otvorený dialóg sa pri otvorenej klávesnici posunie nad ňu**
   (`visualViewport.resize`/`scroll` v `bindEvents()`).
 
