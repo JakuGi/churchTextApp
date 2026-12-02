@@ -16,6 +16,11 @@ overená.
   zbierky (starý sa zmaže) a set, uložené sety aj premietanie prejdú na
   presunutú pieseň. Ak v novej zbierke už je súbor s rovnakým názvom, appka
   sa spýta, či ho nahradiť.
+- Editor piesní (návrh): ovládanie editora je v hlavnej hlavičke (← Späť,
+  názov piesne, kôš, uloženie ikonou; čas a batéria ostávajú), zbierka,
+  číslovanie, číslo a autor sú pod náhľadom – slohám ostal celý ľavý stĺpec.
+  „Náhľad na televízore“ → „Náhľad“, „Spevník“ → „Číslovanie“. Náhľad
+  uplatní aj vlastné Údaje zbierky.
 
 ## a0.2.0
 

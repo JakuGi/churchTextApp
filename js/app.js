@@ -111,6 +111,7 @@ function setView(view) {
   // Hlavička je rovnaká vo všetkých režimoch – zvýrazní sa ten, v ktorom sme.
   $$('[data-goto]').forEach((node) => node.classList.toggle('is-active', node.dataset.goto === view));
   document.body.classList.toggle('is-live', view === 'live');
+  document.body.classList.toggle('is-editor', view === 'editor');
   // Rýchly výber čísla: v premietaní skočí na pieseň, v knižnici a v sete ju
   // pridá do setu. V nastaveniach a v editore je tlačidlo neaktívne.
   $('#jumpToggle').disabled = !JUMP_VIEWS.includes(view);
