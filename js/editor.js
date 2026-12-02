@@ -156,7 +156,7 @@ export function createEditor(deps) {
     const lines = verse ? verse.text.split('\n').map((line) => line.replace(/\s+$/, '')) : [];
     const hasText = lines.join('').trim() !== '';
     preview.render(displayState({
-      song: { title: form.title || 'Bez názvu', number: form.number, system: form.system },
+      song: { title: form.title || 'Bez názvu', number: form.number, system: form.system, folder: form.folder },
       verse: hasText ? { label: labelFor(form.verses, focusIndex), type: verse.type, lines } : null,
       blank: !hasText,
       settings: deps.getSettings(),
@@ -199,7 +199,7 @@ export function createEditor(deps) {
       const tool = (label, title, action, extra = '') => {
         const button = document.createElement('button');
         button.className = `btn btn--icon ${extra}`;
-        button.textContent = label;
+        button.innerHTML = label;
         button.title = title;
         button.onclick = action;
         return button;
@@ -310,8 +310,11 @@ export function createEditor(deps) {
   }
 
   function currentSong() {
+    // Zbierka = podpriečinok (a0.2.0): pri zmene zbierky dostane pieseň nové
+    // id „zbierka/súbor“, aby sa jej súbor presunul (onSave zmaže starý).
+    const sameFolder = editing && String(form.folder || '').trim() === editing.folder;
     return composeSong(form, editing
-      ? { id: editing.id, fileName: editing.fileName, importedAt: editing.importedAt }
+      ? { id: sameFolder ? editing.id : undefined, fileName: editing.fileName, importedAt: editing.importedAt }
       : {});
   }
 
@@ -333,18 +336,21 @@ export function createEditor(deps) {
     const song = currentSong();
     // Zmena zbierky alebo názvu mení aj id – starý záznam treba odstrániť.
     const replacedId = editing && editing.id !== song.id ? editing.id : null;
+    // V cieľovej zbierke už je súbor s rovnakým názvom (iná pieseň) – prepísal by sa.
+    const taken = replacedId && deps.getSongs().find((item) => item.id === song.id);
+    if (taken && !await askConfirm(`V zbierke ${song.folder} už je pieseň „${taken.title}“ v súbore ${song.fileName}. Nahradiť ju?`, { ok: 'Nahradiť', danger: true })) return;
     // Okamžitá odozva: tlačidlo ukáže „Ukladám…“ a prehliadač ho stihne
     // vykresliť skôr, než začne samotné ukladanie.
     const button = $('#editorSave');
-    const label = button.textContent;
+    const label = button.innerHTML;
     button.disabled = true;
-    button.textContent = 'Ukladám…';
+    button.textContent = '…';
     await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
     try {
       await deps.onSave(song, replacedId);
     } finally {
       button.disabled = false;
-      button.textContent = label;
+      button.innerHTML = label;
     }
     savedSnapshot = snapshot();
     clearDraft();

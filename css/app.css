@@ -666,8 +666,23 @@ body.is-jumping .toast { bottom: auto; top: 88px; }
 .view--editor { background: var(--bg); }
 .editor { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 14px; gap: 12px; }
 
-.editor__top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.editor__top h1 { font-size: 22px; flex: 1; min-width: 160px; }
+/* Editor piesne v hlavičke (a0.2.1): záložky a ostatné tlačidlá sa skryjú,
+   ostane ovládanie editora + čas a batéria. */
+.topbar__editor { display: none; flex: 1; min-width: 0; align-items: center; gap: 10px; }
+body.is-editor .topbar__editor { display: flex; }
+body.is-editor .topbar > :not(.topbar__editor):not(.topbar__right),
+body.is-editor .topbar__right > :not(.statusbar) { display: none; }
+.iconbtn--danger { color: var(--danger); border-color: rgba(226,87,76,.55); background: rgba(226,87,76,.10); }
+.iconbtn--primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); width: 64px; }
+.iconbtn--primary:disabled { opacity: .6; }
+/* Názov piesne priamo v hlavičke editora, nad ním malý nápis Úprava / Nová pieseň (a0.2.1). */
+.editor__titlebox { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.editor__heading { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding-left: 4px; }
+.editor__titlebox .editor__title { font-size: 20px; font-weight: 700; min-height: 40px; padding: 4px 12px; }
+.editor__heading { line-height: 1; }
+.editor__meta { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; }
+.editor__meta .input { min-height: 48px; }
+.editor__meta .field-more { padding: 6px 12px; }
 
 .draftbar {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -677,9 +692,9 @@ body.is-jumping .toast { bottom: auto; top: 88px; }
 .draftbar span { flex: 1; min-width: 200px; }
 
 .editor__body { flex: 1; min-height: 0; display: flex; gap: 16px; }
-.editor__form { flex: 1.5; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; }
+.editor__form { flex: 1.5; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
 .editor__preview {
-  flex: 1; min-width: 280px; max-width: 460px;
+  flex: 1; min-width: 280px; max-width: 460px; min-height: 0;
   display: flex; flex-direction: column; gap: 8px; position: sticky; top: 0;
 }
 .editor__preview .preview__screen { flex: 0 0 auto; aspect-ratio: 16 / 9; }
@@ -702,6 +717,7 @@ body.is-jumping .toast { bottom: auto; top: 88px; }
 
 .verses-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .verses-head .section-title { margin: 0; }
+.verses-head .btn { min-height: 44px; }
 .verses { display: flex; flex-direction: column; gap: 12px; }
 .verses-add { display: flex; gap: 12px; flex-wrap: wrap; }
 .verses-add .btn { flex: 1; min-width: 180px; }
@@ -720,10 +736,21 @@ body.is-jumping .toast { bottom: auto; top: 88px; }
 }
 .versecard__tools { margin-left: auto; display: flex; gap: 6px; }
 
+/* Tablet na šírku (~1000 × 600 CSS px): stĺpce zostanú vedľa seba, náhľad je užší. */
 @media (max-width: 1100px) {
-  .editor__body { flex-direction: column; }
-  .editor__preview { max-width: none; min-width: 0; position: static; }
-  .editor__preview .preview__screen { max-height: 30vh; }
+  .editor__preview { min-width: 260px; max-width: 340px; }
+}
+/* Na výšku: náhľad a údaje navrch, slohy pod nimi. */
+@media (orientation: portrait) and (max-width: 1024px) {
+  .editor__body { flex-direction: column-reverse; justify-content: flex-end; }
+  /* náhľad vľavo, údaje vpravo vedľa neho – slohám ostane väčšina výšky */
+  .editor__preview {
+    max-width: none; min-width: 0; position: static; flex: none;
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 12px;
+  }
+  .editor__preview .preview__label { display: none; }
+  .editor__meta { gap: 6px; }
+  .editor__meta .field label { font-size: 13px; }
 }
 
 /* Zvýraznené tlačidlo len rámikom a písmom (napr. Žalm na dnes) */

@@ -111,6 +111,7 @@ function setView(view) {
   // Hlavička je rovnaká vo všetkých režimoch – zvýrazní sa ten, v ktorom sme.
   $$('[data-goto]').forEach((node) => node.classList.toggle('is-active', node.dataset.goto === view));
   document.body.classList.toggle('is-live', view === 'live');
+  document.body.classList.toggle('is-editor', view === 'editor');
   // Rýchly výber čísla: v premietaní skočí na pieseň, v knižnici a v sete ju
   // pridá do setu. V nastaveniach a v editore je tlačidlo neaktívne.
   $('#jumpToggle').disabled = !JUMP_VIEWS.includes(view);
@@ -1063,6 +1064,8 @@ function setupEditor() {
         ? withoutOld.map((item, index) => (index === existingIndex ? song : item))
         : [...withoutOld, song];
       state.songs = nextSongs.sort(compareSongs);
+      // Presun do inej zbierky: uložené sety a premietanie prejdú na nové id.
+      if (replacedId) await remapSongIds(new Map([[replacedId, song.id]]));
 
       const others = state.songs.filter((item) => item.folder === song.folder && item.id !== song.id).length;
       const folder = {
