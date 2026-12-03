@@ -13,7 +13,7 @@ overená.
 ## a0.2.14
 
 - **Číselná klávesnica v Knižnici len píše do hľadania:** tlačidlo „123“
-  vedľa poľa hľadania otvorí vľavo dole menšiu číselnú klávesnicu, ktorá
+  vedľa poľa hľadania otvorí dole (v strede, na 2/3 šírky) číselnú klávesnicu, ktorá
   píše čísla priamo do poľa hľadania; nájdené piesne ukazuje zoznam
   Knižnice (klávesnica už nemá vlastný zoznam).
 - **Prepínanie na bežnú klávesnicu:** vedľa „123“ je tlačidlo s ikonkou

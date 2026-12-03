@@ -96,14 +96,17 @@ code { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; }
 .statusbar__battery { display: inline-flex; align-items: center; gap: 4px; border-radius: 6px; }
 .statusbar__battery[hidden] { display: none !important; }
 /* Číselná klávesnica pre hľadanie v Knižnici (a0.2.14): len klávesy, píše do
-   poľa hľadania; zoznam ukazuje Knižnica. Vľavo dole, list má dole rezervu. */
+   poľa hľadania; zoznam ukazuje Knižnica. Dole v strede (2/3 šírky), list má dole rezervu. */
 #jumpAbc { display: none; }
-.jumppanel.is-search { inset: auto auto 12px 12px; width: min(400px, calc(100vw - 24px)); }
+.jumppanel.is-search {
+  inset: auto auto 0 50%; transform: translateX(-50%); width: min(66.67vw, 100vw);
+  border-bottom: 0; border-radius: 18px 18px 0 0; padding-bottom: 14px;
+}
 .jumppanel.is-search #jumpSystem, .jumppanel.is-search #jumpValue,
 .jumppanel.is-search #jumpResults { display: none; }
 .jumppanel.is-search #jumpAbc { display: inline-flex; flex: 1; min-height: 52px; }
 .jumppanel.is-search .key { min-height: 58px; }
-body.is-kbdsearch #songList { padding-bottom: 440px; }
+body.is-kbdsearch #songList { padding-bottom: 400px; }
 .battery__icon { width: 24px; height: 18px; flex: none; }
 .battery__fill { fill: currentColor; }
 .battery__bolt { fill: #fff; stroke: var(--panel); stroke-width: 1; }
@@ -574,15 +577,6 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
   display: flex; flex-direction: column; gap: 8px;
 }
 [hidden] { display: none !important; }
-/* Číselná klávesnica pre hľadanie v Knižnici (a0.2.14): len klávesy, píše do
-   poľa hľadania; zoznam ukazuje Knižnica. Vľavo dole, list má dole rezervu. */
-#jumpAbc { display: none; }
-.jumppanel.is-search { inset: auto auto 12px 12px; width: min(400px, calc(100vw - 24px)); }
-.jumppanel.is-search #jumpSystem, .jumppanel.is-search #jumpValue,
-.jumppanel.is-search #jumpResults { display: none; }
-.jumppanel.is-search #jumpAbc { display: inline-flex; flex: 1; min-height: 52px; }
-.jumppanel.is-search .key { min-height: 58px; }
-body.is-kbdsearch #songList { padding-bottom: 440px; }
 .jumppanel__head { display: flex; align-items: center; gap: 16px; }
 .chips { display: flex; gap: 8px; }
 .chip {

@@ -474,7 +474,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `focusin` na ľubovoľnom `input`/`textarea` mimo panela (inak ostal pod
   systémovou klávesnicou). Od a0.2.14 `#searchKbd` otvára panel v režime
   hľadania (`toggleJumpPanel(true, { search: true })`, `jump.search`,
-  `.jumppanel.is-search` vľavo dole, `body.is-kbdsearch` dá `#songList`
+  `.jumppanel.is-search` dole v strede na 2/3 šírky, `body.is-kbdsearch` dá `#songList`
   rezervu dole): klávesy píšu do `#searchInput` (`state.query`,
   `renderSongList`), chips/hodnota/výsledky sú skryté. `#searchAbc` (ikonka
   klávesnice vedľa 123) a `#jumpAbc` (ABC v paneli) panel zavrú a dajú
