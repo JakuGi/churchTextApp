@@ -10,6 +10,12 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.6
+
+- **Šípky ▲▼ v Sete:** prvá pieseň má šípku hore a posledná šípku dole
+  vypnutú. Pri presune sa pieseň plynulo posunie na nové miesto a krátko sa
+  rozsvieti, takže je vidno, že sa presun vykonal.
+
 ## a0.2.5
 
 - **Úprava piesne sa hneď prejaví v premietaní:** keď upravíš pieseň z
