@@ -599,7 +599,7 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
   opacity: 0; transition: opacity .2s ease;
 }
 .toast.is-visible { opacity: 1; transition: none; }
-body.is-live .toast { bottom: auto; top: 88px; }
+body.is-live .toast, body.is-editor .toast { bottom: auto; top: 76px; }
 /* Otvorená číselná klávesnica je dole – správa („Pridané…“) ide nahor. */
 body.is-jumping .toast { bottom: auto; top: 88px; }
 .toast--ok { border-color: rgba(46,204,113,.6); }
