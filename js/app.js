@@ -2877,6 +2877,14 @@ function bindEvents() {
     $('#searchInput').blur();
     toggleJumpPanel(true);
   };
+  // Ťuknutie do textového poľa otvorí systémovú klávesnicu – číselná
+  // klávesnica sa vtedy zavrie, aby nezostala schovaná pod ňou (a0.2.13).
+  document.addEventListener('focusin', (event) => {
+    const target = event.target;
+    if (!target.matches || !target.matches('input, textarea')) return;
+    if (target.closest('#jumpPanel') || $('#jumpPanel').hidden) return;
+    toggleJumpPanel(false);
+  });
   $('#searchClear').onclick = () => {
     state.query = '';
     $('#searchInput').value = '';
