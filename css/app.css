@@ -252,6 +252,20 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 /* Knižnica: vyhľadávanie stojí na mieste, posúva sa len zoznam piesní */
 .view[data-view="library"] > .content { overflow: hidden; }
 #songList { overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
+/* Knižnica: zoznam + pás so stovkami vpravo (a0.2.10) */
+.librow { flex: 1; min-height: 0; display: flex; gap: 10px; }
+.librow > #songList { flex: 1; min-width: 0; }
+.hundreds {
+  flex: 0 0 76px; display: flex; flex-direction: column; gap: 6px;
+  overflow-y: auto; padding-bottom: 8px; scrollbar-width: none;
+}
+.hundreds__btn {
+  flex: 1 0 44px; max-height: 64px; border-radius: 12px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--panel-2), var(--panel)); color: var(--accent);
+  font: inherit; font-size: 19px; font-weight: 800; cursor: pointer;
+}
+.hundreds__btn.is-active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+@media (max-width: 700px) { .hundreds { flex-basis: 60px; } .hundreds__btn { font-size: 16px; } }
 
 .song, .setrow, .savedset {
   display: flex; align-items: center; gap: 14px;

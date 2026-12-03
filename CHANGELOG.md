@@ -10,6 +10,14 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.10
+
+- **Rýchly skok na stovky v Knižnici:** keď je vybraná zbierka s číslovaním
+  (napr. JKS) a nič sa nehľadá, vpravo od zoznamu sú tlačidlá 1, 100, 200 …
+  Ťuknutím sa zoznam posunie na prvú pieseň s takým číslom; žltá je stovka,
+  na ktorej zoznam práve stojí. V takejto zbierke sa ukážu všetky piesne
+  (predtým najviac 400).
+
 ## a0.2.9
 
 - **Zamknutie piesne v sete:** v záložke Set má každá pieseň tlačidlo so

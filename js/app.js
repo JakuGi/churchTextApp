@@ -238,6 +238,7 @@ function visibleSongs() {
 function songRow(song, { action, actionLabel, subtitle }) {
   const row = document.createElement('div');
   row.className = 'song';
+  if (song.number) row.dataset.number = String(parseInt(song.number, 10));
   const number = songLabel(song);
   row.innerHTML = `
     <div class="song__num">${number || '—'}</div>
@@ -292,11 +293,15 @@ function renderSongList() {
     return;
   }
   if (!songs.length) {
+    renderHundreds([]);
     box.innerHTML = '<div class="empty"><h3>Nič sa nenašlo</h3><p>Skús iný názov alebo číslo.</p></div>';
     return;
   }
+  // Pri zbierke s číslovaním bez hľadania sa ukážu všetky piesne (pás so
+  // stovkami musí vedieť skočiť aj na 500), inak stačí prvých 400.
+  const jumpable = renderHundreds(songs);
   const fragment = document.createDocumentFragment();
-  for (const song of songs.slice(0, 400)) {
+  for (const song of jumpable ? songs : songs.slice(0, 400)) {
     fragment.appendChild(songRow(song, {
       actionLabel: '+ Do setu',
       action: (target) => {
@@ -306,6 +311,66 @@ function renderSongList() {
     }));
   }
   box.appendChild(fragment);
+  if (jumpable) updateHundredsActive();
+}
+
+/**
+ * Pás so stovkami vpravo od zoznamu (a0.2.10): pri zvolenej zbierke
+ * s číslovaním (napr. JKS) a prázdnom hľadaní tlačidlá 1, 100, 200 …
+ * posunú zoznam na prvú pieseň s aspoň takým číslom. Zvýraznená je stovka,
+ * na ktorej zoznam práve stojí.
+ * @returns {boolean} true, keď sa pás ukazuje
+ */
+function renderHundreds(songs) {
+  const nav = $('#hundreds');
+  const numbered = state.activeFolder && !state.query.trim()
+    ? songs.filter((song) => song.number && Number.isFinite(parseInt(song.number, 10)))
+    : [];
+  const max = numbered.reduce((top, song) => Math.max(top, parseInt(song.number, 10)), 0);
+  const show = numbered.length >= 20 && max >= 100;
+  nav.hidden = !show;
+  nav.innerHTML = '';
+  if (!show) return false;
+  for (let start = 0; start <= max; start += 100) {
+    if (!numbered.some((song) => {
+      const n = parseInt(song.number, 10);
+      return n >= start && n < start + 100;
+    })) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'hundreds__btn';
+    button.dataset.from = String(start);
+    button.textContent = start === 0 ? '1' : String(start);
+    button.onclick = () => jumpToHundred(start);
+    nav.appendChild(button);
+  }
+  return true;
+}
+
+function jumpToHundred(start) {
+  const list = $('#songList');
+  const rows = [...list.querySelectorAll('.song')];
+  const target = rows.find((row) => {
+    const n = parseInt(row.dataset.number, 10);
+    return Number.isFinite(n) && n >= start;
+  });
+  if (!target) return;
+  const top = target.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+  list.scrollTo({ top });
+}
+
+/** Zvýrazní stovku, ktorá je navrchu zoznamu. */
+function updateHundredsActive() {
+  const nav = $('#hundreds');
+  if (nav.hidden) return;
+  const list = $('#songList');
+  const top = list.getBoundingClientRect().top + 4;
+  const first = [...list.querySelectorAll('.song')].find((row) => row.getBoundingClientRect().bottom > top);
+  const n = first ? parseInt(first.dataset.number, 10) : NaN;
+  const current = Number.isFinite(n) ? Math.floor(n / 100) * 100 : -1;
+  nav.querySelectorAll('.hundreds__btn').forEach((button) => {
+    button.classList.toggle('is-active', Number(button.dataset.from) === current);
+  });
 }
 
 function openSongPreview(song) {
@@ -1939,6 +2004,7 @@ function renderSetColumn() {
  * do setu (syncLiveToSet).
  */
 const setColumnDrag = { justDropped: false };
+let hundredsFrame = 0;
 
 const TRASH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12M3 12h8M3 18h6"/><circle cx="17.5" cy="16.5" r="5"/><path d="M15 16.5h5"/></svg>';
 
@@ -2953,6 +3019,10 @@ function bindEvents() {
     toast('Knižnica vymazaná.', 'ok');
   };
   $('#loadSamples').onclick = loadSampleSongs;
+  $('#songList').addEventListener('scroll', () => {
+    if (hundredsFrame) return;
+    hundredsFrame = requestAnimationFrame(() => { hundredsFrame = 0; updateHundredsActive(); });
+  }, { passive: true });
   if ($('#checkUpdate')) $('#checkUpdate').onclick = onUpdateButton;
   $('#exportLibrary').onclick = exportLibrary;
 
