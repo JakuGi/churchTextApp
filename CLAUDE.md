@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.5`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.6`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -235,6 +235,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   obrazovkou. Premietanie mimo setu (žalm „Premietať teraz“, `fromSet:
   false`) sa neprepisuje – späť na set sa ide ťuknutím na pieseň v sete.
   Opačný smer (rýchly výber čísla) robí ďalej `syncLiveToSet`.
+- **Šípky ▲▼ v Sete** (`moveInSet`, od a0.2.6): krajné sú `disabled`;
+  presun je animovaný (FLIP cez `element.animate` – polohy `.setrow` pred
+  a po `renderSetList`, presunutá má `z-index` a žltý rámik ~650 ms).
 - **Presúvanie v sete prstom** (`startSetDrag`): úchyt `.draghandle`
   (`touch-action: none`), presúva sa priamo DOM uzol (prekreslenie by
   prerušilo ťahanie), listenery na `window`, poradie sa zapíše po pustení.

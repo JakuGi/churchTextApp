@@ -1226,7 +1226,29 @@ function moveInSet(index, delta) {
   if (target < 0 || target >= state.set.items.length) return;
   const [item] = state.set.items.splice(index, 1);
   state.set.items.splice(target, 0, item);
+  // Animácia presunu (FLIP): zapamätá sa poloha riadkov, prekreslí sa
+  // a riadky sa plynulo dosunú z pôvodného miesta na nové. Presunutá pieseň
+  // sa navyše krátko rozsvieti – inak len preblikla a nebolo vidno, že sa
+  // niečo stalo.
+  const box = $('#setList');
+  const before = new Map([...box.querySelectorAll('.setrow')]
+    .map((row) => [row.dataset.id, row.getBoundingClientRect().top]));
   renderSetList();
+  box.querySelectorAll('.setrow').forEach((row) => {
+    const old = before.get(row.dataset.id);
+    if (old === undefined || !row.animate) return;
+    const dy = old - row.getBoundingClientRect().top;
+    const moved = row.dataset.id === item;
+    if (!dy && !moved) return;
+    // Presúvaná pieseň ide ponad ostatné (grid položka – z-index stačí).
+    if (moved) row.style.zIndex = '2';
+    const anim = row.animate([
+      { transform: `translateY(${dy}px)`, ...(moved ? { boxShadow: '0 0 0 3px var(--accent)' } : {}) },
+      { transform: 'translateY(0)', ...(moved ? { boxShadow: '0 0 0 3px var(--accent)', offset: 0.7 } : {}) },
+      ...(moved ? [{ transform: 'translateY(0)', boxShadow: '0 0 0 0 transparent' }] : []),
+    ], { duration: moved ? 650 : 260, easing: 'ease-out' });
+    if (moved) anim.onfinish = () => { row.style.zIndex = ''; };
+  });
 }
 
 function renderSetList() {
@@ -1264,8 +1286,8 @@ function renderSetList() {
         <div class="song__sub"></div>
       </div>
       <div class="setrow__tools">
-        <button class="btn btn--icon" data-up title="Hore">▲</button>
-        <button class="btn btn--icon" data-down title="Dole">▼</button>
+        <button class="btn btn--icon" data-up title="Hore"${index === 0 ? ' disabled' : ''}>▲</button>
+        <button class="btn btn--icon" data-down title="Dole"${index === state.set.items.length - 1 ? ' disabled' : ''}>▼</button>
         <button class="btn btn--icon btn--danger" data-del title="Odobrať">✕</button>
       </div>`;
     $('.song__title', row).textContent = song ? song.title : missingTitle;
