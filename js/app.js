@@ -1698,20 +1698,11 @@ function stepVerse(delta) {
     selectVerse(state.live.verseIndex);
     return;
   }
+  // Šípky slôh neprechádzajú do inej piesne (od a0.2.8) – na prvej / poslednej
+  // slohe sú vypnuté, pieseň sa mení v stĺpci SET.
   const next = state.live.verseIndex + delta;
-  if (next < 0) {
-    if (state.live.songIndex > 0) {
-      state.live.songIndex -= 1;
-      state.live.verseIndex = Math.max(0, currentSong().verses.length - 1);
-    }
-  } else if (next >= song.verses.length) {
-    if (state.live.songIndex < state.live.songs.length - 1) {
-      state.live.songIndex += 1;
-      state.live.verseIndex = 0;
-    }
-  } else {
-    state.live.verseIndex = next;
-  }
+  if (next < 0 || next >= song.verses.length) return;
+  state.live.verseIndex = next;
   putOnAir();
   renderLive();
 }
@@ -2066,9 +2057,11 @@ function renderLive() {
 
   renderVerseScreens();
 
-  $('#prevVerse').disabled = !song || (state.live.verseIndex === 0 && state.live.songIndex === 0);
-  $('#nextVerse').disabled = !song
-    || (state.live.verseIndex >= song.verses.length - 1 && state.live.songIndex >= state.live.songs.length - 1);
+  // Len v rámci piesne; „Ďalšia sloha“ ostane zapnutá, kým vybraná pieseň
+  // nie je na TV (prvé ťuknutie ju premietne).
+  const songOnAir = !!(song && state.live.air && state.live.air.song.id === song.id);
+  $('#prevVerse').disabled = !song || state.live.verseIndex === 0;
+  $('#nextVerse').disabled = !song || (songOnAir && state.live.verseIndex >= song.verses.length - 1);
 
   publish();
 }

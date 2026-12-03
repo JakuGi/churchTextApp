@@ -273,6 +273,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `publish()` posiela `airSong()`, `screenBlank()` = `blank || !air`.
   Zvýraznenie slohy (`is-active`, `is-selected`, `is-live`) = `isOnAir`.
   „Ďalšia sloha“ v piesni, ktorá nie je na TV, premietne vybranú (prvú).
+  Od a0.2.8 `stepVerse` neprechádza do inej piesne: `#prevVerse` je vypnuté
+  na prvej slohe, `#nextVerse` na poslednej (len keď je pieseň na TV).
 - **Šírka stĺpca s náhľadmi bez JS:** `.live__body` je `container-type: size`
   a `.live__left` má šírku `52px + 4px + ((100cqh - 8px)/2 - 12px)*16/9 + 14px`
   (max 62cqw) – box je presne taký široký ako obrazovka 16:9 v riadku

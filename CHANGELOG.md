@@ -15,6 +15,9 @@ overená.
 - Políčko „Odobrať zo setu“ v stĺpci SET v premietaní je vždy presne vedľa
   podržanej piesne (aj pri piesňach nižšie v sete).
 - Presúvanie v stĺpci SET sa zapne kratším podržaním prsta (asi 0,2 s namiesto 0,35 s).
+- **Predošlá / Ďalšia sloha v premietaní neprechádzajú do inej piesne.**
+  Na prvej slohe je „Predošlá sloha“ vypnutá, na poslednej „Ďalšia sloha“.
+  Pieseň sa mení v stĺpci SET.
 
 ## a0.2.7
 
