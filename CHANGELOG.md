@@ -10,6 +10,13 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.12
+
+- **Oprava:** riadok premietanej piesne v Sete má zelený okraj presne na
+  mieste rámika a je rovnako vysoký ako ostatné.
+- Premietaná pieseň má v Sete aj jemný zelený nádych pozadia (ako vybraná
+  pieseň žltý).
+
 ## a0.2.11
 
 - **Stovky aj vo Všetkých piesňach:** pás s tlačidlami 1, 100, 200 … v
@@ -25,6 +32,11 @@ overená.
 - Zamknutá pieseň v sete už nemá žltý rámik, ostal len žltý zámok.
 - **Oprava:** zvýraznená (žltá) pieseň v záložke Set teraz vždy zodpovedá
   piesni vybranej v Premietaní.
+
+### Známe chyby (opravené vo verzii a0.2.12)
+
+- Zelený rámik premietanej piesne v Sete bol vnútri sivého okraja a značka so
+  slohou zväčšila riadok textu, takže riadok vyzeral nižší než ostatné.
 
 ## a0.2.10
 
