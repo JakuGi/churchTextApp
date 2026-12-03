@@ -1698,20 +1698,11 @@ function stepVerse(delta) {
     selectVerse(state.live.verseIndex);
     return;
   }
+  // Šípky slôh neprechádzajú do inej piesne (od a0.2.8) – na prvej / poslednej
+  // slohe sú vypnuté, pieseň sa mení v stĺpci SET.
   const next = state.live.verseIndex + delta;
-  if (next < 0) {
-    if (state.live.songIndex > 0) {
-      state.live.songIndex -= 1;
-      state.live.verseIndex = Math.max(0, currentSong().verses.length - 1);
-    }
-  } else if (next >= song.verses.length) {
-    if (state.live.songIndex < state.live.songs.length - 1) {
-      state.live.songIndex += 1;
-      state.live.verseIndex = 0;
-    }
-  } else {
-    state.live.verseIndex = next;
-  }
+  if (next < 0 || next >= song.verses.length) return;
+  state.live.verseIndex = next;
   putOnAir();
   renderLive();
 }
@@ -1876,13 +1867,17 @@ function startSetColumnDrag(event, item) {
   const colRect = box.getBoundingClientRect();
 
   // Kôš je na šírku vpravo od stĺpca, na výšku pod pásom; ide s prstom.
-  const placeTrash = (x, y) => {
+  // Poloha sa berie z políčka piesne (nie zo súradníc prsta) – na tablete
+  // sa súradnice dotyku s rozložením stránky nižšie rozchádzali a kôš bol
+  // tým nižšie, čím nižšie bola pieseň (a0.2.8).
+  const placeTrash = () => {
+    const rect = item.getBoundingClientRect();
     if (horizontal) {
-      trash.style.left = `${Math.max(8, Math.min(window.innerWidth - trash.offsetWidth - 8, x - trash.offsetWidth / 2))}px`;
+      trash.style.left = `${Math.max(8, Math.min(window.innerWidth - trash.offsetWidth - 8, rect.left + (rect.width - trash.offsetWidth) / 2))}px`;
       trash.style.top = `${colRect.bottom + 14}px`;
     } else {
       trash.style.left = `${colRect.right + 14}px`;
-      trash.style.top = `${Math.max(8, Math.min(window.innerHeight - trash.offsetHeight - 8, y - trash.offsetHeight / 2))}px`;
+      trash.style.top = `${Math.max(8, Math.min(window.innerHeight - trash.offsetHeight - 8, rect.top + (rect.height - trash.offsetHeight) / 2))}px`;
     }
   };
   const inTrash = (x, y) => (horizontal ? y > colRect.bottom + 4 : x > colRect.right + 4);
@@ -1899,9 +1894,9 @@ function startSetColumnDrag(event, item) {
     trash.style.borderRadius = getComputedStyle(item).borderRadius;
     trash.hidden = false;
     trash.classList.remove('is-over');
-    placeTrash(lastX, lastY);
+    placeTrash();
     if (navigator.vibrate) navigator.vibrate(15);
-  }, 350);
+  }, 220);
   let lastPos = pos(event);
   let lastX = event.clientX;
   let lastY = event.clientY;
@@ -1917,7 +1912,6 @@ function startSetColumnDrag(event, item) {
       return;
     }
     moveEvent.preventDefault();
-    placeTrash(lastX, lastY);
     overTrash = inTrash(lastX, lastY);
     trash.classList.toggle('is-over', overTrash);
     item.classList.toggle('is-removing', overTrash);
@@ -1934,6 +1928,7 @@ function startSetColumnDrag(event, item) {
     }
     const shift = lastPos - start - offset;
     item.style.transform = horizontal ? `translateX(${shift}px)` : `translateY(${shift}px)`;
+    placeTrash();
   };
 
   const finish = (commit) => {
@@ -2062,9 +2057,11 @@ function renderLive() {
 
   renderVerseScreens();
 
-  $('#prevVerse').disabled = !song || (state.live.verseIndex === 0 && state.live.songIndex === 0);
-  $('#nextVerse').disabled = !song
-    || (state.live.verseIndex >= song.verses.length - 1 && state.live.songIndex >= state.live.songs.length - 1);
+  // Len v rámci piesne; „Ďalšia sloha“ ostane zapnutá, kým vybraná pieseň
+  // nie je na TV (prvé ťuknutie ju premietne).
+  const songOnAir = !!(song && state.live.air && state.live.air.song.id === song.id);
+  $('#prevVerse').disabled = !song || state.live.verseIndex === 0;
+  $('#nextVerse').disabled = !song || (songOnAir && state.live.verseIndex >= song.verses.length - 1);
 
   publish();
 }
