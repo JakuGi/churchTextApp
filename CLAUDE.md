@@ -238,7 +238,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   Žltý riadok v záložke Set (`.setrow.is-active`, do a0.2.11 zelený) = pieseň
   vybraná v premietaní, zelený `inset` rámik `.setrow.is-onair` = na TV; `renderLive` volá `updateSetActive()` (od a0.2.11 – predtým sa
   obnovoval len pri zmene setu a ukazoval starú pieseň). Tá istá funkcia
-  ukazuje v riadku setu značku `.setrow__onair` („Premieta sa · N. sloha“) pre
+  ukazuje v riadku setu značku `.setrow__onair` („N. sloha“ / „Refrén“, v `.setrow__subline` vedľa `.song__sub`) pre
   `state.live.air`, keď nie je `screenBlank()`; volá ju aj
   `updatePresentingIndicator`.
 - **Šípky ▲▼ v Sete** (`moveInSet`, od a0.2.6): krajné sú `disabled`;

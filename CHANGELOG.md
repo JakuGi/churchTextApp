@@ -18,8 +18,9 @@ overená.
   posunie (vždy asi pätinu sekundy, aj cez stovky piesní), takže je vidieť,
   kam sa skočilo. Ťuknutie do zoznamu posun zastaví.
 - **Set ukazuje, čo je na TV:** pieseň, ktorej text sa práve premieta, má
-  v záložke Set zelený rámik a značku „Premieta sa · 1. sloha“ (pri čiernej
-  obrazovke sa neukazuje). Pieseň vybraná v Premietaní je v Sete žltá, rovnako
+  v záložke Set zelený rámik a vedľa počtu slôh zelenú
+  značku so slohou, ktorá je na TV (napr. „1. sloha“, „Refrén“); pri čiernej
+  obrazovke sa neukazuje. Pieseň vybraná v Premietaní je v Sete žltá, rovnako
   ako v stĺpci SET v premietaní (predtým zelená).
 - Zamknutá pieseň v sete už nemá žltý rámik, ostal len žltý zámok.
 - **Oprava:** zvýraznená (žltá) pieseň v záložke Set teraz vždy zodpovedá

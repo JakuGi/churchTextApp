@@ -1439,8 +1439,8 @@ function updateSetActive() {
     badge.hidden = !live;
     if (!live) return;
     const verse = (airSong() || onAir.song).verses[onAir.verseIndex];
-    const label = verse ? (verse.type === 'chorus' ? 'refrén' : `${verse.label}. sloha`) : '';
-    $('.setrow__onairtext', badge).textContent = label ? `Premieta sa · ${label}` : 'Premieta sa';
+    const label = verse ? (verse.type === 'chorus' ? 'Refrén' : `${verse.label}. sloha`) : '';
+    $('.setrow__onairtext', badge).textContent = label || 'Na TV';
   });
 }
 
@@ -1476,8 +1476,10 @@ function renderSetList() {
       <div class="song__num">${song && song.number ? songLabel(song) : '—'}</div>
       <div class="setrow__body">
         <div class="song__title"></div>
-        <div class="song__sub"></div>
-        <div class="setrow__onair" hidden><span class="tab__live"></span><span class="setrow__onairtext">Premieta sa</span></div>
+        <div class="setrow__subline">
+          <div class="song__sub"></div>
+          <span class="setrow__onair" hidden title="Táto sloha sa práve premieta"><span class="setrow__onairtext"></span></span>
+        </div>
       </div>
       <div class="setrow__tools">
         <button class="btn btn--icon" data-up title="Hore"${index === 0 ? ' disabled' : ''}>▲</button>
