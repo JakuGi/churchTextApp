@@ -235,8 +235,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   obrazovkou. Premietanie mimo setu (žalm „Premietať teraz“, `fromSet:
   false`) sa neprepisuje – späť na set sa ide ťuknutím na pieseň v sete.
   Opačný smer (rýchly výber čísla) robí ďalej `syncLiveToSet`.
-  Zelený riadok v záložke Set (`.setrow.is-active`) = pieseň vybraná v
-  premietaní; `renderLive` volá `updateSetActive()` (od a0.2.11 – predtým sa
+  Žltý riadok v záložke Set (`.setrow.is-active`, do a0.2.11 zelený) = pieseň
+  vybraná v premietaní, zelený `inset` rámik `.setrow.is-onair` = na TV; `renderLive` volá `updateSetActive()` (od a0.2.11 – predtým sa
   obnovoval len pri zmene setu a ukazoval starú pieseň). Tá istá funkcia
   ukazuje v riadku setu značku `.setrow__onair` („Premieta sa · N. sloha“) pre
   `state.live.air`, keď nie je `screenBlank()`; volá ju aj
