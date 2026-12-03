@@ -1381,6 +1381,15 @@ function moveInSet(index, delta) {
   });
 }
 
+// Zelená v záložke Set = pieseň vybraná v premietaní; obnovuje sa pri
+// každom prekreslení premietania, nielen pri zmene setu.
+function updateSetActive() {
+  const playing = state.live.fromSet ? currentSong() : null;
+  $$('#setList .setrow').forEach((row) => {
+    row.classList.toggle('is-active', !!(playing && playing.id === row.dataset.id));
+  });
+}
+
 function renderSetList() {
   persistCurrentSetBackup();
   const box = $('#setList');
@@ -2193,6 +2202,7 @@ function renderLayoutToggle() {
 function renderLive() {
   const song = currentSong();
   const verse = currentVerse();
+  updateSetActive();
 
   $('#liveTitle').textContent = song ? song.title
     : 'Set je prázdny – pridaj piesne v Knižnici';

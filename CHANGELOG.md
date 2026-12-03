@@ -10,6 +10,11 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.11
+
+- **Oprava:** zelená pieseň v záložke Set teraz vždy zodpovedá piesni
+  vybranej v Premietaní.
+
 ## a0.2.10
 
 - **Rýchly skok na stovky v Knižnici:** keď je vybraná zbierka s číslovaním
@@ -17,6 +22,11 @@ overená.
   Ťuknutím sa zoznam posunie na prvú pieseň s takým číslom; žltá je stovka,
   na ktorej zoznam práve stojí. V takejto zbierke sa ukážu všetky piesne
   (predtým najviac 400).
+
+### Známe chyby (opravené vo verzii a0.2.11)
+
+- Zelené zvýraznenie v záložke Set sa obnovovalo len pri zmene setu, takže
+  po prepnutí piesne v Premietaní ukazovalo inú pieseň, než bola vybraná.
 
 ## a0.2.9
 
