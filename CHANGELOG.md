@@ -10,12 +10,27 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.13
+
+- **Oprava:** keď je otvorená číselná klávesnica (napr. „123“ v Knižnici) a
+  ťukneš do poľa na hľadanie, číselná klávesnica sa zavrie a ostane len
+  systémová.
+- **▶ Premietať v detaile piesne:** keď sa práve nič nepremieta (čierna
+  obrazovka), pripraví sa na TV prvá sloha tejto piesne – „Zobraziť text“
+  potom ukáže ju, nie slohu piesne premietanej predtým. Keď sa premieta, na
+  TV ostáva doterajšia sloha.
+
 ## a0.2.12
 
 - **Oprava:** riadok premietanej piesne v Sete má zelený okraj presne na
   mieste rámika a je rovnako vysoký ako ostatné.
 - Premietaná pieseň má v Sete aj jemný zelený nádych pozadia (ako vybraná
   pieseň žltý).
+
+### Známe chyby (opravené vo verzii a0.2.13)
+
+- Po otvorení číselnej klávesnice v Knižnici a ťuknutí do poľa na hľadanie
+  zostala číselná klávesnica otvorená pod systémovou.
 
 ## a0.2.11
 
