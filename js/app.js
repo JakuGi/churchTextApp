@@ -1243,10 +1243,10 @@ function moveInSet(index, delta) {
     // Presúvaná pieseň ide ponad ostatné (grid položka – z-index stačí).
     if (moved) row.style.zIndex = '2';
     const anim = row.animate([
-      { transform: `translateY(${dy}px)`, ...(moved ? { boxShadow: '0 0 0 3px var(--accent)' } : {}) },
-      { transform: 'translateY(0)', ...(moved ? { boxShadow: '0 0 0 3px var(--accent)', offset: 0.7 } : {}) },
-      ...(moved ? [{ transform: 'translateY(0)', boxShadow: '0 0 0 0 transparent' }] : []),
-    ], { duration: moved ? 650 : 260, easing: 'ease-out' });
+      { transform: `translateY(${dy}px)`, ...(moved ? { boxShadow: 'inset 0 0 0 3px var(--accent)' } : {}) },
+      { transform: 'translateY(0)', ...(moved ? { boxShadow: 'inset 0 0 0 3px var(--accent)', offset: 0.7 } : {}) },
+      ...(moved ? [{ transform: 'translateY(0)', boxShadow: 'inset 0 0 0 0 transparent' }] : []),
+    ], { duration: moved ? 480 : 200, easing: 'ease-out' });
     if (moved) anim.onfinish = () => { row.style.zIndex = ''; };
   });
 }

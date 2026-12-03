@@ -10,11 +10,20 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.7
+
+- Žltý rámik presúvanej piesne v Sete je celý viditeľný (je vnútri riadku).
+- Animácia presunu piesne šípkami v Sete je o niečo rýchlejšia.
+
 ## a0.2.6
 
 - **Šípky ▲▼ v Sete:** prvá pieseň má šípku hore a posledná šípku dole
   vypnutú. Pri presune sa pieseň plynulo posunie na nové miesto a krátko sa
   rozsvieti, takže je vidno, že sa presun vykonal.
+
+### Známe chyby (opravené vo verzii a0.2.7)
+
+- Žltý rámik presúvanej piesne v Sete bol vpravo odrezaný.
 
 ## a0.2.5
 
