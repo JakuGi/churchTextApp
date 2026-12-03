@@ -1087,6 +1087,10 @@ function setupEditor() {
       renderSongList();
       renderSetList();
       renderSavedSets();
+      // Pieseň môže byť v premietaní (aj keď sa práve nepremieta) – úprava
+      // z Knižnice alebo Setu sa tam musí prejaviť hneď, nielen po návrate
+      // z premietania (a0.2.5).
+      refreshLiveSongs();
       toast(stored
         ? `Pieseň „${song.title}“ uložená do zbierky ${song.folder}.`
         : `Pieseň „${song.title}“ uložená.`, 'ok');
