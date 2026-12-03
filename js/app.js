@@ -256,10 +256,13 @@ function songRow(song, { action, actionLabel, subtitle }) {
 
   // Zelené tlačidlo „✓ V sete“ pieseň zo setu zase odoberie.
   const inSet = isInSet(song.id);
+  const locked = inSet && isLocked(song.id);
   const button = document.createElement('button');
-  button.className = `btn btn--add${inSet ? ' btn--inset' : ''}`;
-  button.textContent = inSet ? '✓ V sete' : actionLabel;
-  button.title = inSet ? 'Kliknutím pieseň odoberieš zo setu' : 'Pridať pieseň do setu';
+  button.className = `btn btn--add${inSet ? ' btn--inset' : ''}${locked ? ' is-locked' : ''}`;
+  if (locked) button.innerHTML = `${LOCK_ICON}<span>V sete</span>`;
+  else button.textContent = inSet ? '✓ V sete' : actionLabel;
+  button.title = locked ? 'Zamknutá v sete – odomkneš ju v Sete alebo v detaile piesne'
+    : inSet ? 'Kliknutím pieseň odoberieš zo setu' : 'Pridať pieseň do setu';
   button.onclick = (event) => {
     event.stopPropagation();
     if (isInSet(song.id)) removeSongFromSet(song.id);
@@ -327,9 +330,24 @@ function openSongPreview(song) {
   };
   const addButton = $('#dialogAdd');
   const alreadyIn = isInSet(song.id);
+  const locked = alreadyIn && isLocked(song.id);
   $('#dialogInSet').hidden = !alreadyIn;
+  $('#dialogInSet').innerHTML = locked ? `${LOCK_ICON} Zamknutá v sete` : '✓ V sete';
+  $('#dialogInSet').classList.toggle('is-locked', locked);
   addButton.textContent = alreadyIn ? '− Odobrať zo setu' : '+ Do setu';
-  addButton.title = alreadyIn ? 'Kliknutím pieseň odoberieš zo setu' : 'Pridať pieseň do setu';
+  addButton.title = locked ? 'Zamknutá pieseň sa nedá odobrať – najprv ju odomkni'
+    : alreadyIn ? 'Kliknutím pieseň odoberieš zo setu' : 'Pridať pieseň do setu';
+  addButton.disabled = locked;
+  // Zámok (a0.2.9) – len pre pieseň v sete; dialóg ostane otvorený.
+  const lockButton = $('#dialogLock');
+  lockButton.hidden = !alreadyIn;
+  lockButton.innerHTML = `${locked ? LOCK_ICON : UNLOCK_ICON}<span>${locked ? 'Odomknúť' : 'Zamknúť'}</span>`;
+  lockButton.classList.toggle('is-on', locked);
+  lockButton.title = locked ? 'Odomknúť – pieseň sa potom dá zo setu odobrať' : 'Zamknúť v sete – nedá sa odobrať, ani Vyprázdniť ju nezmaže';
+  lockButton.onclick = () => {
+    toggleLock(song.id);
+    openSongPreview(song);
+  };
   // „+ Do setu“ je zelené (rámik a písmo), „− Odobrať zo setu“ červené.
   addButton.classList.toggle('btn--inset', !alreadyIn);
   addButton.classList.toggle('btn--danger', alreadyIn);
@@ -343,7 +361,7 @@ function openSongPreview(song) {
     dialog.close();
     playSong(song);
   };
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
 }
 
 /**
@@ -356,6 +374,7 @@ function openSongPreview(song) {
 async function deleteSong(song) {
   removeSongFile(song);
   await store.deleteSongs([song.id]);
+  if (isLocked(song.id)) setLockedSongIds(lockedSongIds().filter((id) => id !== song.id));
   state.set.items = state.set.items.filter((id) => id !== song.id);
   state.live.songs = state.live.songs.filter((item) => item.id !== song.id);
   state.live.songIndex = Math.min(state.live.songIndex, Math.max(0, state.live.songs.length - 1));
@@ -1190,6 +1209,44 @@ function isInSet(songId) {
   return state.set.items.includes(songId);
 }
 
+// ------------------------------------------------ zamknuté piesne v sete
+// Zamknutá pieseň (a0.2.9) v sete ostane, kým ju organista neodomkne: nedá
+// sa odobrať (✕, švihnutie, kôš v premietaní, „Odobrať zo setu“),
+// Vyprázdniť ju nechá a pri otvorení uloženého setu sa pridá na koniec.
+// Dá sa len preradiť. Zoznam id je v nastaveniach (settings.lockedSongs).
+
+const LOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const UNLOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
+
+function lockedSongIds() {
+  return Array.isArray(state.settings.lockedSongs) ? state.settings.lockedSongs : [];
+}
+
+function isLocked(songId) {
+  return lockedSongIds().includes(songId);
+}
+
+function setLockedSongIds(ids) {
+  state.settings = saveSettings({ ...state.settings, lockedSongs: [...new Set(ids)] });
+}
+
+function toggleLock(songId) {
+  const song = songById(songId);
+  const locked = isLocked(songId);
+  setLockedSongIds(locked ? lockedSongIds().filter((id) => id !== songId) : [...lockedSongIds(), songId]);
+  renderSetList();
+  renderSetColumn();
+  renderSongList();
+  toast(locked
+    ? `Odomknuté: ${song ? song.title : 'pieseň'}`
+    : `Zamknuté v sete: ${song ? song.title : 'pieseň'} – ostane tam, kým ju neodomkneš.`, 'ok');
+}
+
+function warnLocked(songId) {
+  const song = songById(songId);
+  toast(`„${song ? song.title : 'Pieseň'}“ je v sete zamknutá – najprv ju odomkni.`, 'warn');
+}
+
 /** @returns {boolean} true, ak pieseň pribudla; false, ak už v sete bola */
 function addToSet(songId, { silent } = {}) {
   const song = songById(songId);
@@ -1206,6 +1263,10 @@ function addToSet(songId, { silent } = {}) {
 }
 
 function removeFromSet(index) {
+  if (isLocked(state.set.items[index])) {
+    warnLocked(state.set.items[index]);
+    return;
+  }
   state.set.items.splice(index, 1);
   renderSetList();
   renderSongList();
@@ -1215,6 +1276,10 @@ function removeFromSet(index) {
 function removeSongFromSet(songId) {
   const index = state.set.items.indexOf(songId);
   if (index < 0) return false;
+  if (isLocked(songId)) {
+    warnLocked(songId);
+    return false;
+  }
   const song = songById(songId);
   removeFromSet(index);
   toast(`Odobraté zo setu: ${song ? song.title : 'pieseň'}`, 'ok');
@@ -1288,8 +1353,19 @@ function renderSetList() {
       <div class="setrow__tools">
         <button class="btn btn--icon" data-up title="Hore"${index === 0 ? ' disabled' : ''}>▲</button>
         <button class="btn btn--icon" data-down title="Dole"${index === state.set.items.length - 1 ? ' disabled' : ''}>▼</button>
+        <button class="btn btn--icon btn--lock" data-lock></button>
         <button class="btn btn--icon btn--danger" data-del title="Odobrať">✕</button>
       </div>`;
+    const locked = isLocked(id);
+    row.classList.toggle('is-locked', locked);
+    const lockBtn = $('[data-lock]', row);
+    lockBtn.innerHTML = locked ? LOCK_ICON : UNLOCK_ICON;
+    lockBtn.classList.toggle('is-on', locked);
+    lockBtn.title = locked ? 'Zamknutá – ťuknutím odomkneš' : 'Zamknúť v sete (nedá sa odobrať)';
+    lockBtn.setAttribute('aria-pressed', String(locked));
+    lockBtn.onclick = () => toggleLock(id);
+    // ✕ zmizne, ale miesto si nechá, aby tlačidlá v riadkoch stáli pod sebou.
+    $('[data-del]', row).style.visibility = locked ? 'hidden' : '';
     $('.song__title', row).textContent = song ? song.title : missingTitle;
     $('.song__sub', row).textContent = sub;
     $('[data-up]', row).onclick = () => moveInSet(index, -1);
@@ -1365,6 +1441,29 @@ function startSetDrag(event, row) {
  */
 function startSetSwipe(event, row, index) {
   if (event.button > 0 || event.target.closest('button, .draghandle')) return;
+  if (isLocked(row.dataset.id)) {
+    // Zamknutá pieseň sa švihnutím neodoberie – len upozornenie a ťuknutie
+    // po potiahnutí neotvorí detail piesne.
+    const x0 = event.clientX;
+    const y0 = event.clientY;
+    const lockedMove = (e) => {
+      if (Math.abs(e.clientX - x0) > 30 && Math.abs(e.clientX - x0) > Math.abs(e.clientY - y0)) {
+        row.dataset.swiped = '1';
+        setTimeout(() => { delete row.dataset.swiped; }, 350);
+        warnLocked(row.dataset.id);
+        lockedEnd();
+      }
+    };
+    const lockedEnd = () => {
+      window.removeEventListener('pointermove', lockedMove);
+      window.removeEventListener('pointerup', lockedEnd);
+      window.removeEventListener('pointercancel', lockedEnd);
+    };
+    window.addEventListener('pointermove', lockedMove);
+    window.addEventListener('pointerup', lockedEnd);
+    window.addEventListener('pointercancel', lockedEnd);
+    return;
+  }
   const box = $('#setList');
   const startX = event.clientX;
   const startY = event.clientY;
@@ -1507,7 +1606,9 @@ function renderSavedSets() {
     open.className = 'btn';
     open.textContent = 'Otvoriť';
     open.onclick = () => {
-      state.set = { id: saved.id, name: saved.name, items: saved.items.slice() };
+      const items = saved.items.slice();
+      for (const id of lockedSongIds()) if (state.set.items.includes(id) && !items.includes(id)) items.push(id);
+      state.set = { id: saved.id, name: saved.name, items };
       renderSetList();
       renderSongList();
       $('#savedSetsDialog').close();
@@ -1808,6 +1909,13 @@ function renderSetColumn() {
     }
     item.dataset.id = song.id;
     item.append(sys, num);
+    if (isLocked(song.id)) {
+      item.classList.add('is-locked');
+      const lock = document.createElement('span');
+      lock.className = 'setitem__lock';
+      lock.innerHTML = LOCK_ICON;
+      item.appendChild(lock);
+    }
     item.addEventListener('pointerdown', (event) => startSetColumnDrag(event, item));
     item.addEventListener('contextmenu', (event) => event.preventDefault());
     item.onclick = () => {
@@ -1880,7 +1988,8 @@ function startSetColumnDrag(event, item) {
       trash.style.top = `${Math.max(8, Math.min(window.innerHeight - trash.offsetHeight - 8, rect.top + (rect.height - trash.offsetHeight) / 2))}px`;
     }
   };
-  const inTrash = (x, y) => (horizontal ? y > colRect.bottom + 4 : x > colRect.right + 4);
+  const canRemove = !isLocked(item.dataset.id);
+  const inTrash = (x, y) => canRemove && (horizontal ? y > colRect.bottom + 4 : x > colRect.right + 4);
 
   const blockScroll = (touchEvent) => { if (dragging) touchEvent.preventDefault(); };
   const timer = setTimeout(() => {
@@ -1892,7 +2001,7 @@ function startSetColumnDrag(event, item) {
     trash.style.width = `${item.offsetWidth}px`;
     trash.style.height = `${item.offsetHeight}px`;
     trash.style.borderRadius = getComputedStyle(item).borderRadius;
-    trash.hidden = false;
+    trash.hidden = !canRemove;
     trash.classList.remove('is-over');
     placeTrash();
     if (navigator.vibrate) navigator.vibrate(15);
@@ -1982,6 +2091,7 @@ function reorderLiveSongs(order) {
  * jej miesto. Na TV zostáva doterajšia sloha (air sa nemení).
  */
 function removeLiveSong(songId) {
+  if (isLocked(songId)) { warnLocked(songId); renderSetColumn(); return; }
   const songs = state.live.songs;
   const index = songs.findIndex((song) => song.id === songId);
   if (index < 0) { renderSetColumn(); return; }
@@ -2733,8 +2843,12 @@ function bindEvents() {
     $('#savedSetsDialog').showModal();
   };
   $('#clearSet').onclick = async () => {
-    if (state.set.items.length && !await askConfirm('Vyprázdniť aktuálny set? Uložené sety zostanú zachované.', { ok: 'Vyprázdniť', danger: true })) return;
-    state.set = { id: null, name: 'Nový set', items: [] };
+    const keep = state.set.items.filter(isLocked);
+    const question = keep.length
+      ? 'Vyprázdniť aktuálny set? Zamknuté piesne v ňom ostanú, uložené sety zostanú zachované.'
+      : 'Vyprázdniť aktuálny set? Uložené sety zostanú zachované.';
+    if (state.set.items.length > keep.length && !await askConfirm(question, { ok: 'Vyprázdniť', danger: true })) return;
+    state.set = { id: null, name: 'Nový set', items: keep };
     renderSetList();
     renderSongList();
   };
@@ -3116,6 +3230,7 @@ async function remapSongIds(moved) {
     }
   }
   if (touches(state.set.items)) state.set.items = remap(state.set.items);
+  if (touches(lockedSongIds())) setLockedSongIds(remap(lockedSongIds()));
   renderSetList();
   renderSavedSets();
   if (live) {
