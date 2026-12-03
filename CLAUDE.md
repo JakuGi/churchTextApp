@@ -238,8 +238,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   Zelený riadok v záložke Set (`.setrow.is-active`) = pieseň vybraná v
   premietaní; `renderLive` volá `updateSetActive()` (od a0.2.11 – predtým sa
   obnovoval len pri zmene setu a ukazoval starú pieseň). Tá istá funkcia
-  ukazuje v riadku setu značku  ("Premieta sa · N. sloha") pre
-  , keď nie je ; volá ju aj .
+  ukazuje v riadku setu značku `.setrow__onair` („Premieta sa · N. sloha“) pre
+  `state.live.air`, keď nie je `screenBlank()`; volá ju aj
+  `updatePresentingIndicator`.
 - **Šípky ▲▼ v Sete** (`moveInSet`, od a0.2.6): krajné sú `disabled`;
   presun je animovaný (FLIP cez `element.animate` – polohy `.setrow` pred
   a po `renderSetList`, presunutá má `z-index` a žltý rámik ~480 ms – `inset` box-shadow, vonkajší `#setList` vpravo odrezal (a0.2.7)).
