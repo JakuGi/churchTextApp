@@ -2906,6 +2906,12 @@ function bindEvents() {
     try { input.setSelectionRange(end, end); } catch { /* type=search */ }
   };
   $('#searchAbc').onclick = typeInSearch;
+  // Ťuknutie kamkoľvek mimo klávesnice a poľa hľadania ju zavrie (a0.2.14).
+  document.addEventListener('pointerdown', (event) => {
+    if (!jump.search) return;
+    if (event.target.closest('#jumpPanel, #searchInput, #searchKbd, #searchAbc')) return;
+    toggleJumpPanel(false);
+  }, true);
   $('#jumpAbc').onclick = typeInSearch;
   // Ťuknutie do textového poľa otvorí systémovú klávesnicu – číselná
   // klávesnica sa vtedy zavrie, aby nezostala schovaná pod ňou (a0.2.13).

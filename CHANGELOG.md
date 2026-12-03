@@ -20,6 +20,8 @@ overená.
   klávesnice a v číselnej klávesnici tlačidlo „ABC“ – obe zavrú číselnú
   klávesnicu a otvoria systémovú, ktorá pokračuje v písaní do toho istého
   poľa. Tlačidlo „Číslo piesne“ v hlavičke funguje ako doteraz.
+- Číselnú klávesnicu v Knižnici zavrie aj ťuknutie kamkoľvek mimo nej a mimo
+  poľa hľadania.
 
 ## a0.2.13
 
