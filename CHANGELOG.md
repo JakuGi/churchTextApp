@@ -10,12 +10,24 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.5
+
+- **Úprava piesne sa hneď prejaví v premietaní:** keď upravíš pieseň z
+  Knižnice alebo Setu a tá je v premietaní, po uložení sa tam (aj na TV)
+  ukáže nový text.
+
 ## a0.2.4
 
 - **Oznámenie v editore piesní je hore:** „Uložené“ a ďalšie správy sa v
   editore ukážu hneď pod hlavičkou, nie dole pod slohami.
 - Políčko na odobratie v stĺpci SET má ikonu zoznamu s mínusom a nápis **„Odobrať zo setu“**, aby bolo
   jasné, že sa pieseň nezmaže z knižnice.
+
+### Známe chyby (opravené vo verzii a0.2.5)
+
+- Po úprave piesne z Knižnice alebo Setu sa nový text neukázal v
+  premietaní, keď pieseň bola v sete, ale práve sa nepremietala. Zmena sa
+  prejavila až po reštarte appky.
 
 ## a0.2.3
 
