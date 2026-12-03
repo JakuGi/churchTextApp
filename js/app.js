@@ -1876,13 +1876,17 @@ function startSetColumnDrag(event, item) {
   const colRect = box.getBoundingClientRect();
 
   // Kôš je na šírku vpravo od stĺpca, na výšku pod pásom; ide s prstom.
-  const placeTrash = (x, y) => {
+  // Poloha sa berie z políčka piesne (nie zo súradníc prsta) – na tablete
+  // sa súradnice dotyku s rozložením stránky nižšie rozchádzali a kôš bol
+  // tým nižšie, čím nižšie bola pieseň (a0.2.8).
+  const placeTrash = () => {
+    const rect = item.getBoundingClientRect();
     if (horizontal) {
-      trash.style.left = `${Math.max(8, Math.min(window.innerWidth - trash.offsetWidth - 8, x - trash.offsetWidth / 2))}px`;
+      trash.style.left = `${Math.max(8, Math.min(window.innerWidth - trash.offsetWidth - 8, rect.left + (rect.width - trash.offsetWidth) / 2))}px`;
       trash.style.top = `${colRect.bottom + 14}px`;
     } else {
       trash.style.left = `${colRect.right + 14}px`;
-      trash.style.top = `${Math.max(8, Math.min(window.innerHeight - trash.offsetHeight - 8, y - trash.offsetHeight / 2))}px`;
+      trash.style.top = `${Math.max(8, Math.min(window.innerHeight - trash.offsetHeight - 8, rect.top + (rect.height - trash.offsetHeight) / 2))}px`;
     }
   };
   const inTrash = (x, y) => (horizontal ? y > colRect.bottom + 4 : x > colRect.right + 4);
@@ -1899,7 +1903,7 @@ function startSetColumnDrag(event, item) {
     trash.style.borderRadius = getComputedStyle(item).borderRadius;
     trash.hidden = false;
     trash.classList.remove('is-over');
-    placeTrash(lastX, lastY);
+    placeTrash();
     if (navigator.vibrate) navigator.vibrate(15);
   }, 350);
   let lastPos = pos(event);
@@ -1917,7 +1921,6 @@ function startSetColumnDrag(event, item) {
       return;
     }
     moveEvent.preventDefault();
-    placeTrash(lastX, lastY);
     overTrash = inTrash(lastX, lastY);
     trash.classList.toggle('is-over', overTrash);
     item.classList.toggle('is-removing', overTrash);
@@ -1934,6 +1937,7 @@ function startSetColumnDrag(event, item) {
     }
     const shift = lastPos - start - offset;
     item.style.transform = horizontal ? `translateX(${shift}px)` : `translateY(${shift}px)`;
+    placeTrash();
   };
 
   const finish = (commit) => {

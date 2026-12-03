@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.7`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.8`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -259,7 +259,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `state.live.songs` podľa id, hraná pieseň ostane, potom `syncLiveToSet`.
   Od a0.2.3 sa pri podržaní ukáže kôš `#setTrash` (od a0.2.4 ikona zoznamu s mínusom, „Odobrať zo setu“) (`.settrash`, `position:
   fixed`, vytvára ho `setTrash()`): na šírku vpravo od stĺpca, na výšku pod
-  pásom, ide s prstom. Prst za okrajom stĺpca = `is-over`, poradie sa vtedy
+  pásom, ide s políčkom (od a0.2.8 poloha z `item.getBoundingClientRect()`, nie zo súradníc prsta). Prst za okrajom stĺpca = `is-over`, poradie sa vtedy
   nemení a pustenie zavolá `removeLiveSong` (mimo setu odoberie aj zo
   `state.set.items`; `air` sa nemení).
 - **Premietaná sloha je oddelená od výberu** (od a0.1.15): `state.live.air`

@@ -10,10 +10,20 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.8
+
+- Políčko „Odobrať zo setu“ v stĺpci SET v premietaní je vždy presne vedľa
+  podržanej piesne (aj pri piesňach nižšie v sete).
+
 ## a0.2.7
 
 - Žltý rámik presúvanej piesne v Sete je celý viditeľný (je vnútri riadku).
 - Animácia presunu piesne šípkami v Sete je o niečo rýchlejšia.
+
+### Známe chyby (opravené vo verzii a0.2.8)
+
+- Políčko „Odobrať zo setu“ v stĺpci SET v premietaní sa pri nižších
+  piesňach ukazovalo nižšie ako pieseň – čím nižšie bola pieseň, tým viac.
 
 ## a0.2.6
 
