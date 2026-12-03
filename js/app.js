@@ -1815,6 +1815,25 @@ function renderSetColumn() {
  */
 const setColumnDrag = { justDropped: false };
 
+const TRASH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+
+/**
+ * Kôš, ktorý sa pri podržaní piesne v stĺpci SET ukáže vedľa nej (na šírku
+ * vpravo, na výšku pod ňou) a ide s prstom. Pustenie nad ním pieseň odoberie.
+ */
+function setTrash() {
+  let trash = $('#setTrash');
+  if (!trash) {
+    trash = document.createElement('div');
+    trash.id = 'setTrash';
+    trash.className = 'settrash';
+    trash.innerHTML = `${TRASH_ICON}<span>Odobrať</span>`;
+    trash.hidden = true;
+    document.body.appendChild(trash);
+  }
+  return trash;
+}
+
 function startSetColumnDrag(event, item) {
   if (event.button > 0) return;
   const box = $('#setCol');
@@ -1826,6 +1845,21 @@ function startSetColumnDrag(event, item) {
   let dragging = false;
   let offset = 0;
   let start = 0;
+  let overTrash = false;
+  const trash = setTrash();
+  const colRect = box.getBoundingClientRect();
+
+  // Kôš je na šírku vpravo od stĺpca, na výšku pod pásom; ide s prstom.
+  const placeTrash = (x, y) => {
+    if (horizontal) {
+      trash.style.left = `${Math.max(8, Math.min(window.innerWidth - trash.offsetWidth - 8, x - trash.offsetWidth / 2))}px`;
+      trash.style.top = `${colRect.bottom + 14}px`;
+    } else {
+      trash.style.left = `${colRect.right + 14}px`;
+      trash.style.top = `${Math.max(8, Math.min(window.innerHeight - trash.offsetHeight - 8, y - trash.offsetHeight / 2))}px`;
+    }
+  };
+  const inTrash = (x, y) => (horizontal ? y > colRect.bottom + 4 : x > colRect.right + 4);
 
   const blockScroll = (touchEvent) => { if (dragging) touchEvent.preventDefault(); };
   const timer = setTimeout(() => {
@@ -1833,19 +1867,31 @@ function startSetColumnDrag(event, item) {
     start = lastPos;
     item.classList.add('is-dragging');
     box.classList.add('is-sorting');
+    trash.hidden = false;
+    trash.classList.remove('is-over');
+    placeTrash(lastX, lastY);
     if (navigator.vibrate) navigator.vibrate(15);
   }, 350);
   let lastPos = pos(event);
+  let lastX = event.clientX;
+  let lastY = event.clientY;
 
   const move = (moveEvent) => {
     if (moveEvent.pointerId !== pointerId) return;
     lastPos = pos(moveEvent);
+    lastX = moveEvent.clientX;
+    lastY = moveEvent.clientY;
     if (!dragging) {
       // Prst sa pohol skôr, než ťahanie začalo – je to posúvanie stĺpca.
       if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 10) finish(false);
       return;
     }
     moveEvent.preventDefault();
+    placeTrash(lastX, lastY);
+    overTrash = inTrash(lastX, lastY);
+    trash.classList.toggle('is-over', overTrash);
+    item.classList.toggle('is-removing', overTrash);
+    if (overTrash) return;
     const others = [...box.children].filter((other) => other !== item);
     const before = others.find((other) => {
       const rect = other.getBoundingClientRect();
@@ -1868,14 +1914,17 @@ function startSetColumnDrag(event, item) {
     item.removeEventListener('touchmove', blockScroll);
     if (!dragging) return;
     dragging = false;
-    item.classList.remove('is-dragging');
+    trash.hidden = true;
+    trash.classList.remove('is-over');
+    item.classList.remove('is-dragging', 'is-removing');
     box.classList.remove('is-sorting');
     item.style.transform = '';
     // Klik, ktorý príde hneď po pustení, nemá preskočiť na pieseň.
     setColumnDrag.justDropped = true;
     setTimeout(() => { setColumnDrag.justDropped = false; }, 50);
     const order = [...box.children].map((child) => child.dataset.id);
-    if (commit) reorderLiveSongs(order);
+    if (commit && overTrash) removeLiveSong(item.dataset.id);
+    else if (commit) reorderLiveSongs(order);
     else renderSetColumn();
   };
   const up = (upEvent) => { if (upEvent.pointerId === pointerId) finish(true); };
@@ -1900,6 +1949,34 @@ function reorderLiveSongs(order) {
   if (current) state.live.songIndex = Math.max(0, state.live.songs.indexOf(current));
   renderLive();
   syncLiveToSet();
+}
+
+/**
+ * Odobratie piesne zo setu v premietaní (pustenie na kôš). Hraná pieseň
+ * zostane vybraná; keď sa odoberá práve ona, vyberie sa tá, ktorá prišla na
+ * jej miesto. Na TV zostáva doterajšia sloha (air sa nemení).
+ */
+function removeLiveSong(songId) {
+  const songs = state.live.songs;
+  const index = songs.findIndex((song) => song.id === songId);
+  if (index < 0) { renderSetColumn(); return; }
+  const removed = songs[index];
+  const current = currentSong();
+  state.live.songs = songs.filter((song) => song.id !== songId);
+  if (current && current.id !== songId) {
+    state.live.songIndex = Math.max(0, state.live.songs.indexOf(current));
+  } else {
+    state.live.songIndex = Math.min(index, Math.max(0, state.live.songs.length - 1));
+    state.live.verseIndex = 0;
+  }
+  if (!state.live.fromSet) {
+    state.set.items = state.set.items.filter((id) => id !== songId);
+    renderSetList();
+    renderSongList();
+  }
+  renderLive();
+  syncLiveToSet();
+  toast(`Odobraté zo setu: ${removed.title}`, 'ok');
 }
 
 /** Prepínač rozloženia textu v premietaní: Pôvodný / Najväčší. */

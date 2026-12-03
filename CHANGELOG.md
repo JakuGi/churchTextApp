@@ -10,6 +10,14 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.3
+
+- **Odobratie piesne zo setu priamo v premietaní:** keď v stĺpci SET
+  chvíľu podržíš pieseň, vedľa nej sa objaví kôš (na šírku vpravo, na výšku
+  pod pásom). Keď pieseň potiahneš naň a pustíš, odoberie sa zo setu.
+  Ťahaním hore a dole sa ďalej mení poradie ako doteraz. Na televízore
+  zostáva doterajšia sloha.
+
 ## a0.2.2
 
 - Editor piesní: v hlavičke je ← Späť, nápis *Úprava piesne* alebo *Nová
