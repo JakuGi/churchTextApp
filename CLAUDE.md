@@ -237,13 +237,15 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   Opačný smer (rýchly výber čísla) robí ďalej `syncLiveToSet`.
   Zelený riadok v záložke Set (`.setrow.is-active`) = pieseň vybraná v
   premietaní; `renderLive` volá `updateSetActive()` (od a0.2.11 – predtým sa
-  obnovoval len pri zmene setu a ukazoval starú pieseň).
+  obnovoval len pri zmene setu a ukazoval starú pieseň). Tá istá funkcia
+  ukazuje v riadku setu značku  ("Premieta sa · N. sloha") pre
+  , keď nie je ; volá ju aj .
 - **Šípky ▲▼ v Sete** (`moveInSet`, od a0.2.6): krajné sú `disabled`;
   presun je animovaný (FLIP cez `element.animate` – polohy `.setrow` pred
   a po `renderSetList`, presunutá má `z-index` a žltý rámik ~480 ms – `inset` box-shadow, vonkajší `#setList` vpravo odrezal (a0.2.7)).
 - **Zamknuté piesne v sete** (od a0.2.9): `settings.lockedSongs` (pole id,
   `lockedSongIds`/`isLocked`/`setLockedSongIds`/`toggleLock`). Tlačidlo
-  `[data-lock]` (`.btn--lock.is-on`) v riadku setu, ✕ má `visibility:
+  `[data-lock]` (`.btn--lock.is-on`) v riadku setu (riadok od a0.2.11 bez žltého rámika), ✕ má `visibility:
   hidden`. Stráže: `removeFromSet`, `removeSongFromSet`, `startSetSwipe`
   (len upozornenie), `removeLiveSong`, kôš v `startSetColumnDrag`
   (`canRemove`); `#clearSet` nechá zamknuté, otvorenie uloženého setu ich

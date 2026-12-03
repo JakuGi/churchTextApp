@@ -127,6 +127,7 @@ function setView(view) {
 function updatePresentingIndicator() {
   const active = state.view !== 'live' && !screenBlank();
   $('#liveDot').hidden = !active;
+  updateSetActive();
 }
 
 async function enableWakeLock() {
@@ -1420,10 +1421,26 @@ function moveInSet(index, delta) {
 
 // Zelená v záložke Set = pieseň vybraná v premietaní; obnovuje sa pri
 // každom prekreslení premietania, nielen pri zmene setu.
+// Značka „Premieta sa“ (a0.2.11) = pieseň, ktorej sloha je práve na TV
+// (nie pri čiernej obrazovke).
 function updateSetActive() {
   const playing = state.live.fromSet ? currentSong() : null;
+  const onAir = screenBlank() ? null : state.live.air;
+  $$('#setList .setpos').forEach((pos) => {
+    const id = state.set.items[Number(pos.textContent) - 1];
+    pos.classList.toggle('is-active', !!(playing && playing.id === id));
+  });
   $$('#setList .setrow').forEach((row) => {
     row.classList.toggle('is-active', !!(playing && playing.id === row.dataset.id));
+    const live = !!(onAir && onAir.song.id === row.dataset.id);
+    row.classList.toggle('is-onair', live);
+    const badge = $('.setrow__onair', row);
+    if (!badge) return;
+    badge.hidden = !live;
+    if (!live) return;
+    const verse = (airSong() || onAir.song).verses[onAir.verseIndex];
+    const label = verse ? (verse.type === 'chorus' ? 'refrén' : `${verse.label}. sloha`) : '';
+    $('.setrow__onairtext', badge).textContent = label ? `Premieta sa · ${label}` : 'Premieta sa';
   });
 }
 
@@ -1460,6 +1477,7 @@ function renderSetList() {
       <div class="setrow__body">
         <div class="song__title"></div>
         <div class="song__sub"></div>
+        <div class="setrow__onair" hidden><span class="tab__live"></span><span class="setrow__onairtext">Premieta sa</span></div>
       </div>
       <div class="setrow__tools">
         <button class="btn btn--icon" data-up title="Hore"${index === 0 ? ' disabled' : ''}>▲</button>
@@ -1503,6 +1521,7 @@ function renderSetList() {
     box.appendChild(pos);
   });
   syncSetToLive();
+  updateSetActive();
 }
 
 /**

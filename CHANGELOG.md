@@ -17,6 +17,10 @@ overená.
 - **Krátka animácia pri skoku na stovku:** zoznam sa k stovke rýchlo
   posunie (vždy asi pätinu sekundy, aj cez stovky piesní), takže je vidieť,
   kam sa skočilo. Ťuknutie do zoznamu posun zastaví.
+- **Set ukazuje, čo je na TV:** pieseň, ktorej text sa práve premieta, má
+  v záložke Set červenú značku „Premieta sa · 1. sloha“ (pri čiernej
+  obrazovke sa neukazuje).
+- Zamknutá pieseň v sete už nemá žltý rámik, ostal len žltý zámok.
 - **Oprava:** zelená pieseň v záložke Set teraz vždy zodpovedá piesni
   vybranej v Premietaní.
 
