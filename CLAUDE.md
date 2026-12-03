@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.10`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.11`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -235,12 +235,18 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   obrazovkou. Premietanie mimo setu (žalm „Premietať teraz“, `fromSet:
   false`) sa neprepisuje – späť na set sa ide ťuknutím na pieseň v sete.
   Opačný smer (rýchly výber čísla) robí ďalej `syncLiveToSet`.
+  Žltý riadok v záložke Set (`.setrow.is-active`, do a0.2.11 zelený) = pieseň
+  vybraná v premietaní, zelený `inset` rámik `.setrow.is-onair` = na TV; `renderLive` volá `updateSetActive()` (od a0.2.11 – predtým sa
+  obnovoval len pri zmene setu a ukazoval starú pieseň). Tá istá funkcia
+  ukazuje v riadku setu značku `.setrow__onair` („N. sloha“ / „Refrén“, v `.setrow__subline` vedľa `.song__sub`) pre
+  `state.live.air`, keď nie je `screenBlank()`; volá ju aj
+  `updatePresentingIndicator`.
 - **Šípky ▲▼ v Sete** (`moveInSet`, od a0.2.6): krajné sú `disabled`;
   presun je animovaný (FLIP cez `element.animate` – polohy `.setrow` pred
   a po `renderSetList`, presunutá má `z-index` a žltý rámik ~480 ms – `inset` box-shadow, vonkajší `#setList` vpravo odrezal (a0.2.7)).
 - **Zamknuté piesne v sete** (od a0.2.9): `settings.lockedSongs` (pole id,
   `lockedSongIds`/`isLocked`/`setLockedSongIds`/`toggleLock`). Tlačidlo
-  `[data-lock]` (`.btn--lock.is-on`) v riadku setu, ✕ má `visibility:
+  `[data-lock]` (`.btn--lock.is-on`) v riadku setu (riadok od a0.2.11 bez žltého rámika), ✕ má `visibility:
   hidden`. Stráže: `removeFromSet`, `removeSongFromSet`, `startSetSwipe`
   (len upozornenie), `removeLiveSong`, kôš v `startSetColumnDrag`
   (`canRemove`); `#clearSet` nechá zamknuté, otvorenie uloženého setu ich
@@ -467,10 +473,13 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   paneli má `body` triedu `is-jumping` a toast ide nahor.
 - **Pás so stovkami v Knižnici** (od a0.2.10, `renderHundreds`,
   `jumpToHundred`, `updateHundredsActive`): `#songList` je v `.librow` vedľa
-  `nav#hundreds`. Ukáže sa pri `state.activeFolder`, prázdnom hľadaní, aspoň
+  `nav#hundreds`. Ukáže sa (od a0.2.11 aj vo Všetkých piesňach) pri prázdnom hľadaní, aspoň
   20 piesňach s číslom a čísle ≥ 100; vtedy `renderSongList` nereže zoznam na
-  400. Riadky `.song` majú `data-number`, skok je okamžitý `scrollTo`,
-  aktívna stovka sa obnovuje pri `scroll` (rAF).
+  400. Riadky `.song` majú `data-number`,
+  aktívna stovka sa obnovuje pri `scroll` (rAF). Od a0.2.11 skok animuje
+  `animateListScroll` – pevne 220 ms (ease-out) bez ohľadu na vzdialenosť,
+  `pointerdown`/`wheel` ho preruší (`scroll-behavior: smooth` by bol pri
+  dlhom skoku pomalý).
 - **Vyhľadávanie v knižnici sa vyprázdňuje** (`clearLibrarySearch()`) pri
   prepnutí zbierky a pri pridaní nájdenej piesne do setu – inak filtrovalo
   knižnicu podľa starého textu aj potom, čo už nebol dôvod.

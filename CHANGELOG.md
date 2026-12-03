@@ -10,6 +10,22 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.11
+
+- **Stovky aj vo Všetkých piesňach:** pás s tlačidlami 1, 100, 200 … v
+  Knižnici je aj pri zbierke *Všetky piesne*, nielen pri jednej zbierke.
+- **Krátka animácia pri skoku na stovku:** zoznam sa k stovke rýchlo
+  posunie (vždy asi pätinu sekundy, aj cez stovky piesní), takže je vidieť,
+  kam sa skočilo. Ťuknutie do zoznamu posun zastaví.
+- **Set ukazuje, čo je na TV:** pieseň, ktorej text sa práve premieta, má
+  v záložke Set zelený rámik a vedľa počtu slôh zelenú
+  značku so slohou, ktorá je na TV (napr. „1. sloha“, „Refrén“); pri čiernej
+  obrazovke sa neukazuje. Pieseň vybraná v Premietaní je v Sete žltá, rovnako
+  ako v stĺpci SET v premietaní (predtým zelená).
+- Zamknutá pieseň v sete už nemá žltý rámik, ostal len žltý zámok.
+- **Oprava:** zvýraznená (žltá) pieseň v záložke Set teraz vždy zodpovedá
+  piesni vybranej v Premietaní.
+
 ## a0.2.10
 
 - **Rýchly skok na stovky v Knižnici:** keď je vybraná zbierka s číslovaním
@@ -17,6 +33,11 @@ overená.
   Ťuknutím sa zoznam posunie na prvú pieseň s takým číslom; žltá je stovka,
   na ktorej zoznam práve stojí. V takejto zbierke sa ukážu všetky piesne
   (predtým najviac 400).
+
+### Známe chyby (opravené vo verzii a0.2.11)
+
+- Zelené zvýraznenie v záložke Set sa obnovovalo len pri zmene setu, takže
+  po prepnutí piesne v Premietaní ukazovalo inú pieseň, než bola vybraná.
 
 ## a0.2.9
 
