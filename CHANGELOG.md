@@ -12,6 +12,11 @@ overená.
 
 ## a0.2.11
 
+- **Stovky aj vo Všetkých piesňach:** pás s tlačidlami 1, 100, 200 … v
+  Knižnici je aj pri zbierke *Všetky piesne*, nielen pri jednej zbierke.
+- **Krátka animácia pri skoku na stovku:** zoznam sa k stovke rýchlo
+  posunie (vždy asi pätinu sekundy, aj cez stovky piesní), takže je vidieť,
+  kam sa skočilo. Ťuknutie do zoznamu posun zastaví.
 - **Oprava:** zelená pieseň v záložke Set teraz vždy zodpovedá piesni
   vybranej v Premietaní.
 

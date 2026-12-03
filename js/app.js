@@ -297,7 +297,7 @@ function renderSongList() {
     box.innerHTML = '<div class="empty"><h3>Nič sa nenašlo</h3><p>Skús iný názov alebo číslo.</p></div>';
     return;
   }
-  // Pri zbierke s číslovaním bez hľadania sa ukážu všetky piesne (pás so
+  // Pri zozname s číslovaním bez hľadania sa ukážu všetky piesne (pás so
   // stovkami musí vedieť skočiť aj na 500), inak stačí prvých 400.
   const jumpable = renderHundreds(songs);
   const fragment = document.createDocumentFragment();
@@ -315,7 +315,7 @@ function renderSongList() {
 }
 
 /**
- * Pás so stovkami vpravo od zoznamu (a0.2.10): pri zvolenej zbierke
+ * Pás so stovkami vpravo od zoznamu (a0.2.10, od a0.2.11 aj vo „Všetkých“): pri zozname
  * s číslovaním (napr. JKS) a prázdnom hľadaní tlačidlá 1, 100, 200 …
  * posunú zoznam na prvú pieseň s aspoň takým číslom. Zvýraznená je stovka,
  * na ktorej zoznam práve stojí.
@@ -323,7 +323,7 @@ function renderSongList() {
  */
 function renderHundreds(songs) {
   const nav = $('#hundreds');
-  const numbered = state.activeFolder && !state.query.trim()
+  const numbered = !state.query.trim()
     ? songs.filter((song) => song.number && Number.isFinite(parseInt(song.number, 10)))
     : [];
   const max = numbered.reduce((top, song) => Math.max(top, parseInt(song.number, 10)), 0);
@@ -355,8 +355,45 @@ function jumpToHundred(start) {
     return Number.isFinite(n) && n >= start;
   });
   if (!target) return;
-  const top = target.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
-  list.scrollTo({ top });
+  const max = list.scrollHeight - list.clientHeight;
+  const top = Math.min(max, target.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop);
+  animateListScroll(list, top);
+}
+
+/**
+ * Krátky posun zoznamu (a0.2.11): vždy ~220 ms bez ohľadu na vzdialenosť,
+ * takže skok cez 500 piesní trvá rovnako krátko ako cez 20. Prst na zozname
+ * animáciu preruší.
+ */
+let listScrollAnim = null;
+function animateListScroll(list, top) {
+  if (listScrollAnim) listScrollAnim.cancel();
+  const from = list.scrollTop;
+  const distance = top - from;
+  if (Math.abs(distance) < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    list.scrollTop = top;
+    return;
+  }
+  const duration = 220;
+  const started = performance.now();
+  let frame = 0;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    list.removeEventListener('pointerdown', stop);
+    list.removeEventListener('wheel', stop);
+    listScrollAnim = null;
+  };
+  const step = (now) => {
+    const t = Math.min(1, (now - started) / duration);
+    const eased = 1 - (1 - t) ** 3;
+    list.scrollTop = from + distance * eased;
+    if (t < 1) frame = requestAnimationFrame(step);
+    else stop();
+  };
+  list.addEventListener('pointerdown', stop);
+  list.addEventListener('wheel', stop, { passive: true });
+  listScrollAnim = { cancel: stop };
+  frame = requestAnimationFrame(step);
 }
 
 /** Zvýrazní stovku, ktorá je navrchu zoznamu. */

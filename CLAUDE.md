@@ -470,10 +470,13 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   paneli má `body` triedu `is-jumping` a toast ide nahor.
 - **Pás so stovkami v Knižnici** (od a0.2.10, `renderHundreds`,
   `jumpToHundred`, `updateHundredsActive`): `#songList` je v `.librow` vedľa
-  `nav#hundreds`. Ukáže sa pri `state.activeFolder`, prázdnom hľadaní, aspoň
+  `nav#hundreds`. Ukáže sa (od a0.2.11 aj vo Všetkých piesňach) pri prázdnom hľadaní, aspoň
   20 piesňach s číslom a čísle ≥ 100; vtedy `renderSongList` nereže zoznam na
-  400. Riadky `.song` majú `data-number`, skok je okamžitý `scrollTo`,
-  aktívna stovka sa obnovuje pri `scroll` (rAF).
+  400. Riadky `.song` majú `data-number`,
+  aktívna stovka sa obnovuje pri `scroll` (rAF). Od a0.2.11 skok animuje
+  `animateListScroll` – pevne 220 ms (ease-out) bez ohľadu na vzdialenosť,
+  `pointerdown`/`wheel` ho preruší (`scroll-behavior: smooth` by bol pri
+  dlhom skoku pomalý).
 - **Vyhľadávanie v knižnici sa vyprázdňuje** (`clearLibrarySearch()`) pri
   prepnutí zbierky a pri pridaní nájdenej piesne do setu – inak filtrovalo
   knižnicu podľa starého textu aj potom, čo už nebol dôvod.
