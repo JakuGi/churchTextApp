@@ -24,7 +24,6 @@ overená.
 
 - Žltý rámik presúvanej piesne v Sete bol vpravo odrezaný.
 
-
 ## a0.2.5
 
 - **Úprava piesne sa hneď prejaví v premietaní:** keď upravíš pieseň z
