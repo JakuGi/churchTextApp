@@ -14,6 +14,8 @@ overená.
 
 - **Oznámenie v editore piesní je hore:** „Uložené“ a ďalšie správy sa v
   editore ukážu hneď pod hlavičkou, nie dole pod slohami.
+- Kôš v stĺpci SET v premietaní má nápis **„Odobrať zo setu“**, aby bolo
+  jasné, že sa pieseň nezmaže z knižnice.
 
 ## a0.2.3
 

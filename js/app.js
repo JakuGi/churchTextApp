@@ -1827,7 +1827,7 @@ function setTrash() {
     trash = document.createElement('div');
     trash.id = 'setTrash';
     trash.className = 'settrash';
-    trash.innerHTML = `${TRASH_ICON}<span>Odobrať</span>`;
+    trash.innerHTML = `${TRASH_ICON}<span>Odobrať zo setu</span>`;
     trash.hidden = true;
     document.body.appendChild(trash);
   }
