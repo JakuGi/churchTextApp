@@ -13,6 +13,7 @@ overená.
 ## a0.2.7
 
 - Žltý rámik presúvanej piesne v Sete je celý viditeľný (je vnútri riadku).
+- Animácia presunu piesne šípkami v Sete je o niečo rýchlejšia.
 
 ## a0.2.6
 

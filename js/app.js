@@ -1246,7 +1246,7 @@ function moveInSet(index, delta) {
       { transform: `translateY(${dy}px)`, ...(moved ? { boxShadow: 'inset 0 0 0 3px var(--accent)' } : {}) },
       { transform: 'translateY(0)', ...(moved ? { boxShadow: 'inset 0 0 0 3px var(--accent)', offset: 0.7 } : {}) },
       ...(moved ? [{ transform: 'translateY(0)', boxShadow: 'inset 0 0 0 0 transparent' }] : []),
-    ], { duration: moved ? 650 : 260, easing: 'ease-out' });
+    ], { duration: moved ? 480 : 200, easing: 'ease-out' });
     if (moved) anim.onfinish = () => { row.style.zIndex = ''; };
   });
 }

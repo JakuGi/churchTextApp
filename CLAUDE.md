@@ -237,7 +237,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   Opačný smer (rýchly výber čísla) robí ďalej `syncLiveToSet`.
 - **Šípky ▲▼ v Sete** (`moveInSet`, od a0.2.6): krajné sú `disabled`;
   presun je animovaný (FLIP cez `element.animate` – polohy `.setrow` pred
-  a po `renderSetList`, presunutá má `z-index` a žltý rámik ~650 ms – `inset` box-shadow, vonkajší `#setList` vpravo odrezal (a0.2.7)).
+  a po `renderSetList`, presunutá má `z-index` a žltý rámik ~480 ms – `inset` box-shadow, vonkajší `#setList` vpravo odrezal (a0.2.7)).
 - **Presúvanie v sete prstom** (`startSetDrag`): úchyt `.draghandle`
   (`touch-action: none`), presúva sa priamo DOM uzol (prekreslenie by
   prerušilo ťahanie), listenery na `window`, poradie sa zapíše po pustení.
