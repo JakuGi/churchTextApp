@@ -91,7 +91,9 @@
         <input class="input input--search" id="searchInput" type="search"
                placeholder="Hľadaj podľa čísla alebo názvu (napr. 342, JKS 342, LS 12)" autocomplete="off">
         <button class="btn kbdtoggle" id="searchKbd" type="button"
-                title="Číselná klávesnica – pridať pieseň do setu podľa čísla">123</button>
+                title="Číselná klávesnica – písať čísla do hľadania">123</button>
+        <button class="btn kbdtoggle kbdtoggle--abc" id="searchAbc" type="button"
+                title="Bežná klávesnica – písať do hľadania"><svg class="kbdicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8"/></svg></button>
         <button class="btn" id="searchClear">Vymazať</button>
         <span class="hint" id="songCount"></span>
       </div>
@@ -398,6 +400,7 @@
       <button class="chip" data-system="LS">LS</button>
     </div>
     <div class="jumpvalue" id="jumpValue"></div>
+    <button class="btn kbdtoggle kbdtoggle--abc" id="jumpAbc" type="button" title="Prepnúť na bežnú klávesnicu"><svg class="kbdicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8"/></svg><span>ABC</span></button>
     <button class="btn btn--icon" id="jumpClose" title="Zavrieť">✕</button>
   </div>
   <div class="quickresults quickresults--live" id="jumpResults"></div>
