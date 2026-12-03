@@ -420,7 +420,7 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
   color: var(--danger, #e5484d); font-size: 13px; font-weight: 700; pointer-events: none;
   box-shadow: 0 10px 30px rgba(0,0,0,.5); transition: transform .12s, background .12s;
 }
-.settrash svg { width: 28px; height: 28px; }
+.settrash svg { width: 32px; height: 32px; }
 .settrash span { font-size: 12px; line-height: 1.15; text-align: center; padding: 0 4px; }
 .settrash.is-over {
   background: var(--danger, #e5484d); color: #fff; border-style: solid; transform: scale(1.08);

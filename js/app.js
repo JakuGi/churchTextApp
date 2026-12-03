@@ -1815,7 +1815,7 @@ function renderSetColumn() {
  */
 const setColumnDrag = { justDropped: false };
 
-const TRASH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+const TRASH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12M3 12h8M3 18h6"/><circle cx="17.5" cy="16.5" r="5"/><path d="M15 16.5h5"/></svg>';
 
 /**
  * Kôš, ktorý sa pri podržaní piesne v stĺpci SET ukáže vedľa nej (na šírku

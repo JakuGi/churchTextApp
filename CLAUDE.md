@@ -254,7 +254,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `setColumnDrag.justDropped` zahodí klik po pustení. Na výšku (`.setcol`
   má `flex-direction: row`) sa ťahá vodorovne. `reorderLiveSongs` prestaví
   `state.live.songs` podľa id, hraná pieseň ostane, potom `syncLiveToSet`.
-  Od a0.2.3 sa pri podržaní ukáže kôš `#setTrash` (`.settrash`, `position:
+  Od a0.2.3 sa pri podržaní ukáže kôš `#setTrash` (od a0.2.4 ikona zoznamu s mínusom, „Odobrať zo setu“) (`.settrash`, `position:
   fixed`, vytvára ho `setTrash()`): na šírku vpravo od stĺpca, na výšku pod
   pásom, ide s prstom. Prst za okrajom stĺpca = `is-over`, poradie sa vtedy
   nemení a pustenie zavolá `removeLiveSong` (mimo setu odoberie aj zo
