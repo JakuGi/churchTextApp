@@ -499,6 +499,12 @@ function playSong(song) {
   if (index >= 0) {
     state.live.songIndex = index;
     state.live.verseIndex = 0;
+    // Keď sa nič nepremieta (čierna obrazovka), pripraví sa na TV prvá sloha
+    // tejto piesne – „Zobraziť text“ potom ukáže ju, nie starú slohu (a0.2.13).
+    if (screenBlank()) {
+      state.live.blank = true;
+      putOnAir();
+    }
   }
   startViewAuto = false;
   setView('live');

@@ -534,7 +534,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   a0.1.25 zelené `btn--inset`), od a0.1.24 je vedľa `#dialogPlay` (▶ Premietať, od a0.1.25 tiež žlté)
   = `playSong`: pridá pieseň na koniec setu (ak tam nie je), premietanie
   mimo setu vráti na set, prepne na Premietanie a vyberie túto pieseň
-  (`air` nemení – na TV zostáva doterajšia sloha). Pieseň v sete má
+  (`air` nemení – na TV zostáva doterajšia sloha; od a0.2.13 pri
+  `screenBlank()` nastaví `blank = true` a `putOnAir()` – „Zobraziť text“
+  potom ukáže 1. slohu tejto piesne). Pieseň v sete má
   tlačidlo „− Odobrať zo setu“ (od a0.1.25 červené `btn--danger`). Vpravo hore je `.dialog__corner` s ✎ (`#dialogEdit`) a ✕ (`data-close-dialog`), a0.1.25; spodné „Zavrieť“ je preč. Ceruzka je všade SVG z `#liveEdit` (`EDIT_ICON` v `app.js`, trieda `.icon-edit`). Vedľa názvu je `#dialogInSet` („✓ V sete“). Od a0.1.31 je v rohu aj kôš `#dialogDelete` (`btn--danger`, `confirm`) → `deleteSong()` – spoločné s editorom (`onDelete`); pri dočasnej piesni je skrytý. Od a0.1.34 sa zavrie aj ťuknutím mimo okna (`pointerdown` aj `click` mimo obdĺžnika dialógu; od a0.1.36 rovnako `#psalmDialog` a `#calDialog`). Ťuknutie na riadok v záložke **Set** otvorí
   tiež tento detail (od a0.1.24; predtým hneď premietalo).
 - **Upraviť text naraz** v editore (`#edPasteAll`, od a0.1.31; predtým

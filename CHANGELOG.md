@@ -15,6 +15,10 @@ overená.
 - **Oprava:** keď je otvorená číselná klávesnica (napr. „123“ v Knižnici) a
   ťukneš do poľa na hľadanie, číselná klávesnica sa zavrie a ostane len
   systémová.
+- **▶ Premietať v detaile piesne:** keď sa práve nič nepremieta (čierna
+  obrazovka), pripraví sa na TV prvá sloha tejto piesne – „Zobraziť text“
+  potom ukáže ju, nie slohu piesne premietanej predtým. Keď sa premieta, na
+  TV ostáva doterajšia sloha.
 
 ## a0.2.12
 
