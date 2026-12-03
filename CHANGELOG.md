@@ -10,6 +10,13 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.4
+
+- **Oznámenie v editore piesní je hore:** „Uložené“ a ďalšie správy sa v
+  editore ukážu hneď pod hlavičkou, nie dole pod slohami.
+- Políčko na odobratie v stĺpci SET má ikonu zoznamu s mínusom a nápis **„Odobrať zo setu“**, aby bolo
+  jasné, že sa pieseň nezmaže z knižnice.
+
 ## a0.2.3
 
 - **Odobratie piesne zo setu priamo v premietaní:** keď v stĺpci SET
