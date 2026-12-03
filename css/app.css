@@ -297,7 +297,7 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .setitem__lock svg { width: 100%; height: 100%; display: block; }
 .setitem.is-current .setitem__lock { color: var(--accent-ink); }
 .setrow.is-active { border-color: var(--accent); background: rgba(255,176,32,.08); }
-.setrow.is-onair { border-color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
+.setrow.is-onair { border-color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); background: rgba(46,204,113,.08); }
 /* Set: poradové čísla v pevnom stĺpci vľavo, piesne v druhom stĺpci (a0.1.35) */
 .list--set {
   display: grid; grid-template-columns: 40px minmax(0, 1fr);

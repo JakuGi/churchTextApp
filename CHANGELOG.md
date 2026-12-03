@@ -14,6 +14,8 @@ overená.
 
 - **Oprava:** riadok premietanej piesne v Sete má zelený okraj presne na
   mieste rámika a je rovnako vysoký ako ostatné.
+- Premietaná pieseň má v Sete aj jemný zelený nádych pozadia (ako vybraná
+  pieseň žltý).
 
 ## a0.2.11
 
