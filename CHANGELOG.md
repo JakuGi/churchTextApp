@@ -10,6 +10,17 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.9
+
+- **Zamknutie piesne v sete:** v záložke Set má každá pieseň tlačidlo so
+  zámkom. Zamknutá pieseň (žltý zámok) ostane v sete, kým ju neodomkneš:
+  - nemá tlačidlo ✕ a nedá sa odobrať švihnutím,
+  - „Vyprázdniť“ ju v sete nechá,
+  - v premietaní sa pri podržaní neukáže „Odobrať zo setu“, dá sa len preradiť
+    (v stĺpci SET má malý zámok),
+  - pri otvorení uloženého setu sa pridá na jeho koniec.
+  Zámok si appka pamätá aj po reštarte.
+
 ## a0.2.8
 
 - Políčko „Odobrať zo setu“ v stĺpci SET v premietaní je vždy presne vedľa
