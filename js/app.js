@@ -1905,7 +1905,7 @@ function startSetColumnDrag(event, item) {
     trash.classList.remove('is-over');
     placeTrash();
     if (navigator.vibrate) navigator.vibrate(15);
-  }, 350);
+  }, 220);
   let lastPos = pos(event);
   let lastX = event.clientX;
   let lastY = event.clientY;

@@ -14,6 +14,7 @@ overená.
 
 - Políčko „Odobrať zo setu“ v stĺpci SET v premietaní je vždy presne vedľa
   podržanej piesne (aj pri piesňach nižšie v sete).
+- Presúvanie v stĺpci SET sa zapne kratším podržaním prsta (asi 0,2 s namiesto 0,35 s).
 
 ## a0.2.7
 

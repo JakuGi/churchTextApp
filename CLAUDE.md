@@ -252,7 +252,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   pri presúvaní aj švihaní čísla stoja. Drag/poradie berú len `.setrow`.
 - **Presúvanie v stĺpci SET v premietaní** (`startSetColumnDrag`, od a0.1.14):
   stĺpec nemá úchyt, aby sa dal posúvať a ťukať – ťahanie sa zapne až
-  **podržaním ~350 ms** (pohyb > 10 px predtým = posúvanie). Počas ťahania
+  **podržaním ~220 ms** (do a0.2.7 350 ms) (pohyb > 10 px predtým = posúvanie). Počas ťahania
   `touchmove` s `preventDefault` (nepasívny) zabráni posúvaniu stĺpca,
   `setColumnDrag.justDropped` zahodí klik po pustení. Na výšku (`.setcol`
   má `flex-direction: row`) sa ťahá vodorovne. `reorderLiveSongs` prestaví
