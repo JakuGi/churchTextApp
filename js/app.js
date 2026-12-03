@@ -256,10 +256,13 @@ function songRow(song, { action, actionLabel, subtitle }) {
 
   // Zelené tlačidlo „✓ V sete“ pieseň zo setu zase odoberie.
   const inSet = isInSet(song.id);
+  const locked = inSet && isLocked(song.id);
   const button = document.createElement('button');
-  button.className = `btn btn--add${inSet ? ' btn--inset' : ''}`;
-  button.textContent = inSet ? '✓ V sete' : actionLabel;
-  button.title = inSet ? 'Kliknutím pieseň odoberieš zo setu' : 'Pridať pieseň do setu';
+  button.className = `btn btn--add${inSet ? ' btn--inset' : ''}${locked ? ' is-locked' : ''}`;
+  if (locked) button.innerHTML = `${LOCK_ICON}<span>V sete</span>`;
+  else button.textContent = inSet ? '✓ V sete' : actionLabel;
+  button.title = locked ? 'Zamknutá v sete – odomkneš ju v Sete alebo v detaile piesne'
+    : inSet ? 'Kliknutím pieseň odoberieš zo setu' : 'Pridať pieseň do setu';
   button.onclick = (event) => {
     event.stopPropagation();
     if (isInSet(song.id)) removeSongFromSet(song.id);
@@ -327,9 +330,24 @@ function openSongPreview(song) {
   };
   const addButton = $('#dialogAdd');
   const alreadyIn = isInSet(song.id);
+  const locked = alreadyIn && isLocked(song.id);
   $('#dialogInSet').hidden = !alreadyIn;
+  $('#dialogInSet').innerHTML = locked ? `${LOCK_ICON} Zamknutá v sete` : '✓ V sete';
+  $('#dialogInSet').classList.toggle('is-locked', locked);
   addButton.textContent = alreadyIn ? '− Odobrať zo setu' : '+ Do setu';
-  addButton.title = alreadyIn ? 'Kliknutím pieseň odoberieš zo setu' : 'Pridať pieseň do setu';
+  addButton.title = locked ? 'Zamknutá pieseň sa nedá odobrať – najprv ju odomkni'
+    : alreadyIn ? 'Kliknutím pieseň odoberieš zo setu' : 'Pridať pieseň do setu';
+  addButton.disabled = locked;
+  // Zámok (a0.2.9) – len pre pieseň v sete; dialóg ostane otvorený.
+  const lockButton = $('#dialogLock');
+  lockButton.hidden = !alreadyIn;
+  lockButton.innerHTML = `${locked ? LOCK_ICON : UNLOCK_ICON}<span>${locked ? 'Odomknúť' : 'Zamknúť'}</span>`;
+  lockButton.classList.toggle('is-on', locked);
+  lockButton.title = locked ? 'Odomknúť – pieseň sa potom dá zo setu odobrať' : 'Zamknúť v sete – nedá sa odobrať, ani Vyprázdniť ju nezmaže';
+  lockButton.onclick = () => {
+    toggleLock(song.id);
+    openSongPreview(song);
+  };
   // „+ Do setu“ je zelené (rámik a písmo), „− Odobrať zo setu“ červené.
   addButton.classList.toggle('btn--inset', !alreadyIn);
   addButton.classList.toggle('btn--danger', alreadyIn);
@@ -343,7 +361,7 @@ function openSongPreview(song) {
     dialog.close();
     playSong(song);
   };
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
 }
 
 /**
@@ -1218,6 +1236,7 @@ function toggleLock(songId) {
   setLockedSongIds(locked ? lockedSongIds().filter((id) => id !== songId) : [...lockedSongIds(), songId]);
   renderSetList();
   renderSetColumn();
+  renderSongList();
   toast(locked
     ? `Odomknuté: ${song ? song.title : 'pieseň'}`
     : `Zamknuté v sete: ${song ? song.title : 'pieseň'} – ostane tam, kým ju neodomkneš.`, 'ok');

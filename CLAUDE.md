@@ -245,7 +245,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   (len upozornenie), `removeLiveSong`, kôš v `startSetColumnDrag`
   (`canRemove`); `#clearSet` nechá zamknuté, otvorenie uloženého setu ich
   pridá na koniec; `deleteSong` a `remapSongIds` zoznam upravia. V stĺpci SET
-  `.setitem.is-locked` s `.setitem__lock`.
+  `.setitem.is-locked` s `.setitem__lock`. Detail piesne: `#dialogLock` (`.btn--locktext`),
+  `#dialogAdd` je pri zamknutej `disabled`, `#dialogInSet.is-locked`; v Knižnici
+  `.btn--add.is-locked` (zámok + „V sete“). `openSongPreview` sa dá volať aj na otvorený dialóg.
 - **Presúvanie v sete prstom** (`startSetDrag`): úchyt `.draghandle`
   (`touch-action: none`), presúva sa priamo DOM uzol (prekreslenie by
   prerušilo ťahanie), listenery na `window`, poradie sa zapíše po pustení.

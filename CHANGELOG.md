@@ -19,6 +19,9 @@ overená.
   - v premietaní sa pri podržaní neukáže „Odobrať zo setu“, dá sa len preradiť
     (v stĺpci SET má malý zámok),
   - pri otvorení uloženého setu sa pridá na jeho koniec.
+  - v detaile piesne (Knižnica aj Set) je tlačidlo Zamknúť / Odomknúť,
+    pri zamknutej piesni je „Odobrať zo setu“ vypnuté a vedľa názvu je
+    „Zamknutá v sete“; v zozname Knižnice má namiesto „✓ V sete“ zámok.
   Zámok si appka pamätá aj po reštarte.
 
 ## a0.2.8
