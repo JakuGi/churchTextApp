@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.9`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.10`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -465,6 +465,12 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   záložky sa panel zavrie. `pickFromJump`: v premietaní `jumpToSong`,
   inde `addToSet` a panel ostane otvorený s prázdnym číslom. Pri otvorenom
   paneli má `body` triedu `is-jumping` a toast ide nahor.
+- **Pás so stovkami v Knižnici** (od a0.2.10, `renderHundreds`,
+  `jumpToHundred`, `updateHundredsActive`): `#songList` je v `.librow` vedľa
+  `nav#hundreds`. Ukáže sa pri `state.activeFolder`, prázdnom hľadaní, aspoň
+  20 piesňach s číslom a čísle ≥ 100; vtedy `renderSongList` nereže zoznam na
+  400. Riadky `.song` majú `data-number`, skok je okamžitý `scrollTo`,
+  aktívna stovka sa obnovuje pri `scroll` (rAF).
 - **Vyhľadávanie v knižnici sa vyprázdňuje** (`clearLibrarySearch()`) pri
   prepnutí zbierky a pri pridaní nájdenej piesne do setu – inak filtrovalo
   knižnicu podľa starého textu aj potom, čo už nebol dôvod.
