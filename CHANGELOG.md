@@ -10,6 +10,19 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.14
+
+- **Číselná klávesnica v Knižnici len píše do hľadania:** tlačidlo „123“
+  vedľa poľa hľadania otvorí dole (v strede, na 2/3 šírky) číselnú klávesnicu, ktorá
+  píše čísla priamo do poľa hľadania; nájdené piesne ukazuje zoznam
+  Knižnice (klávesnica už nemá vlastný zoznam).
+- **Prepínanie na bežnú klávesnicu:** vedľa „123“ je tlačidlo s ikonkou
+  klávesnice a v číselnej klávesnici tlačidlo „ABC“ – obe zavrú číselnú
+  klávesnicu a otvoria systémovú, ktorá pokračuje v písaní do toho istého
+  poľa. Tlačidlo „Číslo piesne“ v hlavičke funguje ako doteraz.
+- Číselnú klávesnicu v Knižnici zavrie aj ťuknutie kamkoľvek mimo nej a mimo
+  poľa hľadania.
+
 ## a0.2.13
 
 - **Oprava:** keď je otvorená číselná klávesnica (napr. „123“ v Knižnici) a

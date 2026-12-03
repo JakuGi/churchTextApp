@@ -1962,14 +1962,23 @@ function toggleBlank(force) {
   renderLive();
 }
 
-const jump = { system: '' };
+const jump = { system: '', search: false };
 
-function toggleJumpPanel(force) {
+/**
+ * @param {boolean} [force]
+ * @param {{ search?: boolean }} [options] search = klávesnica len píše do
+ *   poľa hľadania v Knižnici (a0.2.14), bez vlastného zoznamu piesní.
+ */
+function toggleJumpPanel(force, { search = false } = {}) {
   const panel = $('#jumpPanel');
   const open = force === undefined ? panel.hidden : force;
   panel.hidden = !open;
-  $('#jumpToggle').classList.toggle('is-open', open);
+  jump.search = open && search;
+  panel.classList.toggle('is-search', jump.search);
+  $('#jumpToggle').classList.toggle('is-open', open && !jump.search);
+  $('#searchKbd').classList.toggle('is-open', jump.search);
   document.body.classList.toggle('is-jumping', open);
+  document.body.classList.toggle('is-kbdsearch', jump.search);
   if (open) {
     $('#jumpValue').textContent = '';
     $('#jumpResults').innerHTML = '';
@@ -2879,10 +2888,31 @@ function bindEvents() {
   };
   // „123“ pri vyhľadávaní otvorí tú istú číselnú klávesnicu ako v premietaní
   // (pieseň pridá do setu); pole samo má plnú klávesnicu na hľadanie názvu.
+  // Od a0.2.14 „123“ len píše čísla do poľa hľadania (zoznam je Knižnica
+  // sama) a ikonka klávesnice vedľa prepne na systémovú klávesnicu.
   $('#searchKbd').onclick = () => {
+    if (jump.search) {
+      toggleJumpPanel(false);
+      return;
+    }
     $('#searchInput').blur();
-    toggleJumpPanel(true);
+    toggleJumpPanel(true, { search: true });
   };
+  const typeInSearch = () => {
+    const input = $('#searchInput');
+    toggleJumpPanel(false);
+    input.focus();
+    const end = input.value.length;
+    try { input.setSelectionRange(end, end); } catch { /* type=search */ }
+  };
+  $('#searchAbc').onclick = typeInSearch;
+  // Ťuknutie kamkoľvek mimo klávesnice a poľa hľadania ju zavrie (a0.2.14).
+  document.addEventListener('pointerdown', (event) => {
+    if (!jump.search) return;
+    if (event.target.closest('#jumpPanel, #searchInput, #searchKbd, #searchAbc')) return;
+    toggleJumpPanel(false);
+  }, true);
+  $('#jumpAbc').onclick = typeInSearch;
   // Ťuknutie do textového poľa otvorí systémovú klávesnicu – číselná
   // klávesnica sa vtedy zavrie, aby nezostala schovaná pod ňou (a0.2.13).
   document.addEventListener('focusin', (event) => {
@@ -3017,8 +3047,17 @@ function bindEvents() {
   $('#jumpClose').onclick = () => toggleJumpPanel(false);
   $$('#keypad [data-key]').forEach((key) => {
     key.onclick = () => {
-      const node = $('#jumpValue');
       const digit = key.dataset.key;
+      if (jump.search) {
+        const input = $('#searchInput');
+        if (digit === 'del') input.value = input.value.slice(0, -1);
+        else if (digit === 'clr') input.value = '';
+        else input.value += digit;
+        state.query = input.value;
+        renderSongList();
+        return;
+      }
+      const node = $('#jumpValue');
       if (digit === 'del') node.textContent = node.textContent.slice(0, -1);
       else if (digit === 'clr') node.textContent = '';
       else node.textContent = (node.textContent + digit).slice(0, 4);

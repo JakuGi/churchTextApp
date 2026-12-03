@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.13`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.14`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -472,7 +472,14 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   inde `addToSet` a panel ostane otvorený s prázdnym číslom. Pri otvorenom
   paneli má `body` triedu `is-jumping` a toast ide nahor. Od a0.2.13 ho zavrie
   `focusin` na ľubovoľnom `input`/`textarea` mimo panela (inak ostal pod
-  systémovou klávesnicou).
+  systémovou klávesnicou). Od a0.2.14 `#searchKbd` otvára panel v režime
+  hľadania (`toggleJumpPanel(true, { search: true })`, `jump.search`,
+  `.jumppanel.is-search` dole v strede na 2/3 šírky, `body.is-kbdsearch` dá `#songList`
+  rezervu dole): klávesy píšu do `#searchInput` (`state.query`,
+  `renderSongList`), chips/hodnota/výsledky sú skryté. `#searchAbc` (ikonka
+  klávesnice vedľa 123) a `#jumpAbc` (ABC v paneli) panel zavrú a dajú
+  fokus do poľa na koniec textu. `pointerdown` (capture) mimo panela, poľa a
+  tlačidiel 123/ABC panel v režime hľadania zavrie.
 - **Pás so stovkami v Knižnici** (od a0.2.10, `renderHundreds`,
   `jumpToHundred`, `updateHundredsActive`): `#songList` je v `.librow` vedľa
   `nav#hundreds`. Ukáže sa (od a0.2.11 aj vo Všetkých piesňach) pri prázdnom hľadaní, aspoň
