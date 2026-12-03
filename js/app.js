@@ -1969,6 +1969,16 @@ const jump = { system: '', search: false };
  * @param {{ search?: boolean }} [options] search = klávesnica len píše do
  *   poľa hľadania v Knižnici (a0.2.14), bez vlastného zoznamu piesní.
  */
+/** true = používateľ prepol hľadanie na bežnú klávesnicu (do odchodu z poľa). */
+let searchAbc = false;
+
+/** Hľadá sa skôr číslom? Všetky piesne a zbierka s číslovaním (JKS, LS). */
+function searchPrefersNumbers() {
+  if (!state.activeFolder) return true;
+  const folder = state.folders.find((item) => item.name === state.activeFolder);
+  return Boolean(folder && folder.system);
+}
+
 function toggleJumpPanel(force, { search = false } = {}) {
   const panel = $('#jumpPanel');
   const open = force === undefined ? panel.hidden : force;
@@ -2901,6 +2911,11 @@ function bindEvents() {
   const typeInSearch = () => {
     const input = $('#searchInput');
     toggleJumpPanel(false);
+    // Pole mohlo mať inputmode „none“ (číselná klávesnica appky) – systémová
+    // klávesnica sa ukáže až po novom zameraní s bežným režimom.
+    input.inputMode = 'search';
+    input.blur();
+    searchAbc = true;
     input.focus();
     const end = input.value.length;
     try { input.setSelectionRange(end, end); } catch { /* type=search */ }
@@ -2919,7 +2934,23 @@ function bindEvents() {
     const target = event.target;
     if (!target.matches || !target.matches('input, textarea')) return;
     if (target.closest('#jumpPanel') || $('#jumpPanel').hidden) return;
+    if (target.id === 'searchInput' && jump.search) return;
     toggleJumpPanel(false);
+  });
+  // Ťuknutie do hľadania (a0.2.15): vo Všetkých piesňach a v zbierke
+  // s číslovaním sa namiesto systémovej klávesnice otvorí číselná klávesnica
+  // appky (inputmode „none“), inak bežná. ABC prepne na bežnú až do odchodu z poľa.
+  $('#searchInput').addEventListener('pointerdown', () => {
+    const input = $('#searchInput');
+    if (searchAbc || !searchPrefersNumbers()) {
+      input.inputMode = 'search';
+      return;
+    }
+    input.inputMode = 'none';
+    if (!jump.search) toggleJumpPanel(true, { search: true });
+  });
+  $('#searchInput').addEventListener('blur', () => {
+    searchAbc = false;
   });
   $('#searchClear').onclick = () => {
     state.query = '';
