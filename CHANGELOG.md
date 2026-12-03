@@ -10,6 +10,15 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.15
+
+- **Ťuknutie do hľadania v Knižnici vyberie klávesnicu podľa zbierky:**
+  vo *Všetkých piesňach* a v zbierke s číslovaním (JKS, LS) sa otvorí
+  číselná klávesnica appky, v zbierke bez čísel bežná systémová. Tlačidlo
+  ABC prepne na bežnú klávesnicu a tá ostane, kým z poľa neodídeš.
+- **Väčšie číslo a názov piesne v Premietaní** (vpravo nad tlačidlami
+  slôh): 28/26 px, na tablete 24 px (predtým 20, resp. 17 px).
+
 ## a0.2.14
 
 - **Číselná klávesnica v Knižnici len píše do hľadania:** tlačidlo „123“
