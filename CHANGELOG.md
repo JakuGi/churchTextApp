@@ -16,6 +16,8 @@ overená.
   vo *Všetkých piesňach* a v zbierke s číslovaním (JKS, LS) sa otvorí
   číselná klávesnica appky, v zbierke bez čísel bežná systémová. Tlačidlo
   ABC prepne na bežnú klávesnicu a tá ostane, kým z poľa neodídeš.
+- **Väčšie číslo a názov piesne v Premietaní** (vpravo nad tlačidlami
+  slôh): 28/26 px, na tablete 24 px (predtým 20, resp. 17 px).
 
 ## a0.2.14
 

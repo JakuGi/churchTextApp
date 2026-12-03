@@ -414,8 +414,8 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 /* Názov hranej piesne + ceruzka (úprava) nad tlačidlami slôh */
 .songbar { display: flex; align-items: center; gap: 8px; min-height: 52px; }
 .songbar__title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; }
-.songbar__number { color: var(--accent); font-size: 20px; font-weight: 800; white-space: nowrap; }
-.songbar__name { font-size: 20px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.songbar__number { color: var(--accent); font-size: 28px; font-weight: 800; white-space: nowrap; }
+.songbar__name { font-size: 26px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .songbar .iconbtn { width: 52px; height: 52px; }
 /* Prepínač „Najväčší text“ v hlavičke: malé A vzadu, veľké A vpredu */
 .layoutbtn svg text { fill: currentColor; font-family: inherit; }
@@ -669,7 +669,7 @@ body.is-jumping .toast { bottom: auto; top: 88px; }
 @media (max-width: 1024px) and (orientation: landscape) {
   .live, .live__body, .live__right { gap: 8px; }
   .songbar { min-height: 46px; }
-  .songbar__number, .songbar__name { font-size: 17px; }
+  .songbar__number, .songbar__name { font-size: 24px; }
   .songbar .iconbtn { width: 46px; height: 46px; }
   .bigbtn { min-height: 88px; }
   .btn--nav { min-height: 64px; }
