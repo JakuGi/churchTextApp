@@ -1867,6 +1867,10 @@ function startSetColumnDrag(event, item) {
     start = lastPos;
     item.classList.add('is-dragging');
     box.classList.add('is-sorting');
+    // Kôš má rovnakú veľkosť ako políčko piesne.
+    trash.style.width = `${item.offsetWidth}px`;
+    trash.style.height = `${item.offsetHeight}px`;
+    trash.style.borderRadius = getComputedStyle(item).borderRadius;
     trash.hidden = false;
     trash.classList.remove('is-over');
     placeTrash(lastX, lastY);
