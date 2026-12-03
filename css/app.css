@@ -411,6 +411,20 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
   position: relative; z-index: 5; opacity: 1; border-color: var(--fg);
   box-shadow: 0 14px 34px rgba(0,0,0,.6); transform-origin: center;
 }
+.setitem.is-removing { opacity: .45; border-color: var(--danger, #e5484d); }
+/* Kôš pri podržaní piesne v stĺpci SET – pustením nad ním sa pieseň odoberie */
+.settrash {
+  position: fixed; z-index: 60; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 2px; width: 92px; height: 92px; border-radius: 18px;
+  background: rgba(20,20,24,.92); border: 2px dashed var(--danger, #e5484d);
+  color: var(--danger, #e5484d); font-size: 13px; font-weight: 700; pointer-events: none;
+  box-shadow: 0 10px 30px rgba(0,0,0,.5); transition: transform .12s, background .12s;
+}
+.settrash svg { width: 28px; height: 28px; }
+.settrash span { font-size: 12px; }
+.settrash.is-over {
+  background: var(--danger, #e5484d); color: #fff; border-style: solid; transform: scale(1.08);
+}
 .live__right .versegrid { flex: 1; min-height: 0; overflow-y: auto; }
 
 .preview { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
