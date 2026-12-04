@@ -1951,6 +1951,12 @@ function stepSong(delta) {
   if (next < 0 || next >= state.live.songs.length) return;
   state.live.songIndex = next;
   state.live.verseIndex = 0;
+  // Pri čiernej obrazovke sa kurzor premietania presunie na 1. slohu novej
+  // piesne – „Zobraziť text“ ju potom ukáže (a0.2.16, ako „▶ Premietať“).
+  if (screenBlank()) {
+    state.live.blank = true;
+    putOnAir();
+  }
   renderLive();
 }
 
