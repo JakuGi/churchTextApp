@@ -824,7 +824,8 @@ async function findUpdate() {
     badge.textContent = newer ? `Dostupná nová verzia ${latest.version}` : 'Verzia je aktuálna';
     badge.className = newer ? 'badge badge--ok' : 'badge';
   } catch {
-    update.latest = null;
+    // Už známa nová verzia ostane – „Aktualizovať“ ju stiahne aj bez spojenia
+    // s GitHubom (a0.2.18).
     badge.textContent = 'Novú verziu sa nepodarilo overiť';
     badge.className = 'badge badge--warn';
   } finally {
@@ -834,13 +835,19 @@ async function findUpdate() {
   return update.latest;
 }
 
-/** Tlačidlo: pri novej verzii ju stiahne a nainštaluje, inak skontroluje. */
-function onUpdateButton() {
-  const latest = update.latest;
-  if (!latest) {
+/**
+ * Tlačidlo: bez novej verzie len skontroluje. „Aktualizovať“ najprv znova
+ * overí vydania na GitHube – keď medzitým vyšla ešte novšia verzia, stiahne
+ * tú (a0.2.18).
+ */
+async function onUpdateButton() {
+  if (!update.latest) {
     findUpdate();
     return;
   }
+  await findUpdate();
+  const latest = update.latest;
+  if (!latest) return;
   const badge = $('#updateStatus');
   $('#checkUpdate').disabled = true;
   autoBackup();
@@ -2951,9 +2958,19 @@ function bindEvents() {
   $('#searchAbc').onclick = typeInSearch;
   // Ťuknutie kamkoľvek mimo klávesnice a poľa hľadania ju zavrie (a0.2.14).
   document.addEventListener('pointerdown', (event) => {
-    if (!jump.search) return;
-    if (event.target.closest('#jumpPanel, #searchInput, #searchKbd, #searchAbc')) return;
+    if ($('#jumpPanel').hidden) return;
+    if (jump.search) {
+      if (event.target.closest('#jumpPanel, #searchInput, #searchKbd, #searchAbc')) return;
+      toggleJumpPanel(false);
+      return;
+    }
+    // Panel Číslo piesne (a0.2.18): ťuknutie mimo neho ho zavrie a samo nič
+    // neurobí – napr. v Premietaní by inak prepisovalo slohu na TV.
+    if (event.target.closest('#jumpPanel, #jumpToggle')) return;
     toggleJumpPanel(false);
+    const swallow = (click) => { click.preventDefault(); click.stopPropagation(); };
+    document.addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener('click', swallow, { capture: true }), 700);
   }, true);
   $('#jumpAbc').onclick = typeInSearch;
   // Ťuknutie do textového poľa otvorí systémovú klávesnicu – číselná

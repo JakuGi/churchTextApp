@@ -10,6 +10,16 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.18
+
+- **„⬇ Aktualizovať“ najprv znova overí verziu:** keď od poslednej kontroly
+  vyšla ešte novšia verzia, stiahne a nainštaluje tú (nie tú staršiu, ktorú
+  appka našla pri spustení). Keď sa GitHub nedá overiť, stiahne už známu.
+- **Tlačidlá „+ Do setu“ a „▶ Premietať“ v paneli Číslo piesne** majú výšku
+  presne dvoch riadkov číselníka.
+- **Ťuknutie mimo panela Číslo piesne ho zavrie.** Samo ťuknutie potom nič
+  iné neurobí (napr. v Premietaní neprepne slohu na TV).
+
 ## a0.2.17
 
 - **Nový panel Číslo piesne:** je v strede na 3/5 šírky, siaha od hlavičky
