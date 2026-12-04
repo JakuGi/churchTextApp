@@ -489,11 +489,13 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   'search'`, blur + focus, platí do `blur` poľa. `focusin` na poli pri
   `jump.search` panel nezatvára.
   Od a0.2.17 (mimo hľadania) je panel v strede na 60vw (na výšku celá šírka),
-  `.jumppanel__pad` = klávesnica + `.jumpactions` (`#jumpAdd` „+ Do setu“,
-  `#jumpPlay` „▶ Premietať“). `renderJump` vyrába výsledky sám
-  (`renderQuickResults`/`pickFromJump`/`jumpToSong` sú preč): ťuknutie len
-  vyberie (`jump.picked`, `.quickhit.is-picked`, predvolene prvý výsledok),
-  `addFromJump` = `addToSet` (panel ostane), `playFromJump` = `playSong`.
+  od 76 px zhora po spodok, klávesnica zaberie zvyšok výšky (`grid-auto-rows:
+  1fr`), výsledky majú stálu výšku 25vh. `.jumppanel__pad` = klávesnica +
+  užší `.jumpactions` (`#jumpAdd` „+ Do setu“, `#jumpPlay` „▶ Premietať“).
+  `renderJump` vyrába výsledky sám ako `div` bez ťukania
+  (`renderQuickResults`/`pickFromJump`/`jumpToSong` sú preč); `jump.picked` =
+  vždy prvý výsledok (`.quickhit.is-picked`), `addFromJump` = `addToSet`
+  (panel ostane), `playFromJump` = `playSong`.
 - **Pás so stovkami v Knižnici** (od a0.2.10, `renderHundreds`,
   `jumpToHundred`, `updateHundredsActive`): `#songList` je v `.librow` vedľa
   `nav#hundreds`. Ukáže sa (od a0.2.11 aj vo Všetkých piesňach) pri prázdnom hľadaní, aspoň

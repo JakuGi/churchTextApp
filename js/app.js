@@ -1985,29 +1985,25 @@ function toggleJumpPanel(force, { search = false } = {}) {
 }
 
 /**
- * Nájdené piesne v paneli s číslom piesne. Ťuknutie pieseň len vyberie
- * (predvolená je prvá – presná zhoda), s vybranou pracujú tlačidlá vpravo
- * od klávesnice: „+ Do setu“ a „▶ Premietať“ (a0.2.17).
+ * Nájdené piesne v paneli s číslom piesne. Tlačidlá vpravo od klávesnice
+ * („+ Do setu“, „▶ Premietať“, a0.2.17) pracujú vždy s prvou – presnou
+ * zhodou; zoznam sa nedá ťukať.
  */
 function renderJump() {
   const box = $('#jumpResults');
   const value = $('#jumpValue').textContent;
   const query = `${jump.system} ${value}`.trim();
   const matches = value ? quickMatches(query).slice(0, 8) : [];
-  if (!matches.some((song) => song.id === jump.picked)) jump.picked = matches.length ? matches[0].id : null;
+  jump.picked = matches.length ? matches[0].id : null;
   box.innerHTML = '';
   if (value && !matches.length) box.innerHTML = '<p class="hint">Žiadna zhoda.</p>';
   for (const song of matches) {
-    const button = document.createElement('button');
+    const button = document.createElement('div');
     button.className = 'quickhit';
     button.classList.toggle('is-picked', song.id === jump.picked);
     const mark = isInSet(song.id) ? '<span class="quickhit__in">✓ v sete</span>' : '';
     button.innerHTML = `<span class="quickhit__num">${songLabel(song) || '—'}</span>
       <span class="quickhit__title">${song.title}</span>${mark}<span class="quickhit__folder">${song.folder}</span>`;
-    button.onclick = () => {
-      jump.picked = song.id;
-      renderJump();
-    };
     box.appendChild(button);
   }
   renderJumpActions();

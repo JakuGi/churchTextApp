@@ -12,12 +12,12 @@ overená.
 
 ## a0.2.17
 
-- **Nový panel Číslo piesne:** je v strede na 3/5 šírky a vpravo od
-  číselníka má dve veľké tlačidlá pod sebou – **+ Do setu** (pridá pieseň
-  na koniec setu, panel ostane otvorený) a **▶ Premietať** (ako v detaile
-  piesne: pridá do setu, prepne na Premietanie a ukáže 1. slohu).
-  Ťuknutie na nájdenú pieseň ju len vyberie (žltý rámik), predvolene je
-  vybraná prvá – presná zhoda.
+- **Nový panel Číslo piesne:** je v strede na 3/5 šírky, siaha od hlavičky
+  po spodok obrazovky (väčšia klávesnica) a vpravo od číselníka má pod sebou
+  tlačidlá **+ Do setu** (pridá pieseň na koniec setu, panel ostane
+  otvorený) a **▶ Premietať** (ako v detaile piesne: pridá do setu, prepne
+  na Premietanie a ukáže 1. slohu). Obe pracujú s prvou nájdenou piesňou
+  (žltý rámik, presná zhoda); názvy v zozname sú väčšie.
 
 ## a0.2.16
 
