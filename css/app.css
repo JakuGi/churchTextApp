@@ -591,6 +591,28 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
   border: 1px solid var(--line); background: var(--panel-2); color: var(--fg); cursor: pointer;
 }
 .key--alt { background: var(--panel); color: var(--muted); font-size: 24px; }
+/* Panel s číslom piesne (a0.2.17): v strede na 3/5 šírky, od hlavičky
+   po spodok; klávesnica zaberie zvyšnú výšku. Vpravo od nej užší stĺpec
+   „+ Do setu“ a „▶ Premietať“ pre prvú nájdenú pieseň. */
+.jumppanel:not(.is-search) {
+  inset: 76px auto 12px 50%; transform: translateX(-50%); width: 60vw; max-height: none;
+}
+.jumppanel:not(.is-search) .jumppanel__pad { flex: 1 1 auto; min-height: 0; }
+.jumppanel:not(.is-search) .keypad { grid-auto-rows: 1fr; }
+.jumppanel:not(.is-search) .key { min-height: 0; font-size: 34px; }
+.jumppanel:not(.is-search) .quickresults--live { height: 25vh; min-height: 0; flex: none; }
+.jumppanel__pad { display: flex; gap: 10px; }
+.jumppanel__pad .keypad { flex: 3 1 0; min-width: 0; }
+.jumpactions { flex: 1.15 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.jumppanel.is-search .jumpactions { display: none; }
+.jumpaction { flex: 0 0 auto; min-height: 96px; font-size: 20px; font-weight: 800; border-radius: 14px; padding: 0 8px; }
+.jumpaction:disabled { opacity: .35; }
+.jumpaction.is-in { color: var(--ok); }
+@media (orientation: portrait) { .jumppanel:not(.is-search) { width: calc(100vw - 24px); } }
+#jumpResults .quickhit { min-height: 58px; }
+#jumpResults .quickhit__title { font-size: 22px; font-weight: 600; }
+#jumpResults .quickhit__num { font-size: 20px; }
+.quickhit.is-picked { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); background: rgba(255,176,32,.08); }
 
 /* ----------------------------------------------------------------- dialóg */
 .dialog {

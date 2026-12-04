@@ -1820,26 +1820,6 @@ function quickMatches(value) {
   return searchSongs(state.songs, raw);
 }
 
-function renderQuickResults(boxId, value, onPick) {
-  const box = $(boxId);
-  const matches = quickMatches(value);
-  box.innerHTML = '';
-  if (!value.trim()) return;
-  if (!matches.length) {
-    box.innerHTML = '<p class="hint">Žiadna zhoda.</p>';
-    return;
-  }
-  for (const song of matches.slice(0, 8)) {
-    const button = document.createElement('button');
-    button.className = 'quickhit';
-    const mark = state.view !== 'live' && isInSet(song.id) ? '<span class="quickhit__in">✓ v sete</span>' : '';
-    button.innerHTML = `<span class="quickhit__num">${songLabel(song) || '—'}</span>
-      <span class="quickhit__title">${song.title}</span>${mark}<span class="quickhit__folder">${song.folder}</span>`;
-    button.onclick = () => onPick(song);
-    box.appendChild(button);
-  }
-}
-
 // -------------------------------------------------------------- živý režim
 
 function currentSong() {
@@ -1970,7 +1950,7 @@ function toggleBlank(force) {
   renderLive();
 }
 
-const jump = { system: '', search: false };
+const jump = { system: '', search: false, picked: null };
 
 /**
  * @param {boolean} [force]
@@ -1999,46 +1979,72 @@ function toggleJumpPanel(force, { search = false } = {}) {
   document.body.classList.toggle('is-kbdsearch', jump.search);
   if (open) {
     $('#jumpValue').textContent = '';
-    $('#jumpResults').innerHTML = '';
+    jump.picked = null;
+    renderJump();
   }
 }
 
 /**
- * Otvorí pieseň podľa zadaného čísla – ak nie je v sete, vloží ju hneď za
- * aktuálnu. Natrvalo: zostane v sete aj po odchode z premietania.
+ * Nájdené piesne v paneli s číslom piesne. Tlačidlá vpravo od klávesnice
+ * („+ Do setu“, „▶ Premietať“, a0.2.17) pracujú s vybranou piesňou –
+ * predvolene prvou (presnou zhodou); ťuknutím sa dá vybrať iná, zmena
+ * čísla vyberie znova prvú.
  */
-function jumpToSong(song) {
-  const index = state.live.songs.findIndex((item) => item.id === song.id);
-  if (index >= 0) {
-    state.live.songIndex = index;
-  } else {
-    state.live.songs.splice(state.live.songIndex + 1, 0, song);
-    state.live.songIndex += 1;
-    syncLiveToSet(song);
+function renderJump({ keepPick = false } = {}) {
+  const box = $('#jumpResults');
+  const value = $('#jumpValue').textContent;
+  const query = `${jump.system} ${value}`.trim();
+  const matches = value ? quickMatches(query).slice(0, 8) : [];
+  // Zmena čísla / číselníka vyberie znova prvú (presnú) zhodu.
+  if (!keepPick || !matches.some((song) => song.id === jump.picked)) jump.picked = matches.length ? matches[0].id : null;
+  box.innerHTML = '';
+  if (value && !matches.length) box.innerHTML = '<p class="hint">Žiadna zhoda.</p>';
+  for (const song of matches) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'quickhit';
+    button.classList.toggle('is-picked', song.id === jump.picked);
+    const mark = isInSet(song.id) ? '<span class="quickhit__in">✓ v sete</span>' : '';
+    button.innerHTML = `<span class="quickhit__num">${songLabel(song) || '—'}</span>
+      <span class="quickhit__title">${song.title}</span>${mark}<span class="quickhit__folder">${song.folder}</span>`;
+    button.onclick = () => {
+      jump.picked = song.id;
+      renderJump({ keepPick: true });
+    };
+    box.appendChild(button);
   }
-  state.live.verseIndex = 0;
-  toggleJumpPanel(false);
-  renderLive();
+  renderJumpActions();
 }
 
-function renderJump() {
-  const query = `${jump.system} ${$('#jumpValue').textContent}`.trim();
-  renderQuickResults('#jumpResults', query, pickFromJump);
+function jumpPickedSong() {
+  return jump.picked ? songById(jump.picked) : null;
 }
 
-/**
- * Výber z číselnej klávesnice: v premietaní skok na pieseň, v knižnici
- * a v sete pridanie do setu. Panel tam zostane otvorený a vyprázdni sa,
- * aby sa dalo hneď zadať ďalšie číslo.
- */
-function pickFromJump(song) {
-  if (state.view === 'live') {
-    jumpToSong(song);
-    return;
-  }
+function renderJumpActions() {
+  const song = jumpPickedSong();
+  const inSet = !!song && isInSet(song.id);
+  const add = $('#jumpAdd');
+  add.disabled = !song || inSet;
+  add.classList.toggle('is-in', inSet);
+  $('#jumpAddLabel').textContent = inSet ? '✓ V sete' : '+ Do setu';
+  $('#jumpPlay').disabled = !song;
+}
+
+/** „+ Do setu“: pridá vybranú pieseň na koniec setu, panel ostane otvorený. */
+function addFromJump() {
+  const song = jumpPickedSong();
+  if (!song) return;
   addToSet(song.id);
   $('#jumpValue').textContent = '';
-  $('#jumpResults').innerHTML = '';
+  renderJump();
+}
+
+/** „▶ Premietať“: rovnako ako v detaile piesne (playSong). */
+function playFromJump() {
+  const song = jumpPickedSong();
+  if (!song) return;
+  toggleJumpPanel(false);
+  playSong(song);
 }
 
 // --------------------------------- stĺpec so setom v premietaní (vľavo)
@@ -3098,6 +3104,8 @@ function bindEvents() {
   // rýchly skok na pieseň podľa čísla počas hrania
   $('#jumpToggle').onclick = () => toggleJumpPanel();
   $('#jumpClose').onclick = () => toggleJumpPanel(false);
+  $('#jumpAdd').onclick = addFromJump;
+  $('#jumpPlay').onclick = playFromJump;
   $$('#keypad [data-key]').forEach((key) => {
     key.onclick = () => {
       const digit = key.dataset.key;
