@@ -10,6 +10,15 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.17
+
+- **Nový panel Číslo piesne:** je v strede na 3/5 šírky a vpravo od
+  číselníka má dve veľké tlačidlá pod sebou – **+ Do setu** (pridá pieseň
+  na koniec setu, panel ostane otvorený) a **▶ Premietať** (ako v detaile
+  piesne: pridá do setu, prepne na Premietanie a ukáže 1. slohu).
+  Ťuknutie na nájdenú pieseň ju len vyberie (žltý rámik), predvolene je
+  vybraná prvá – presná zhoda.
+
 ## a0.2.16
 
 - **Dlhšie ťuknutie na pieseň v stĺpci SET (v Premietaní) ju vyberie.**

@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.16`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.17`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -488,6 +488,12 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `inputMode = 'none'` a otvorí panel; `searchAbc` (ABC) dá `inputMode =
   'search'`, blur + focus, platí do `blur` poľa. `focusin` na poli pri
   `jump.search` panel nezatvára.
+  Od a0.2.17 (mimo hľadania) je panel v strede na 60vw (na výšku celá šírka),
+  `.jumppanel__pad` = klávesnica + `.jumpactions` (`#jumpAdd` „+ Do setu“,
+  `#jumpPlay` „▶ Premietať“). `renderJump` vyrába výsledky sám
+  (`renderQuickResults`/`pickFromJump`/`jumpToSong` sú preč): ťuknutie len
+  vyberie (`jump.picked`, `.quickhit.is-picked`, predvolene prvý výsledok),
+  `addFromJump` = `addToSet` (panel ostane), `playFromJump` = `playSong`.
 - **Pás so stovkami v Knižnici** (od a0.2.10, `renderHundreds`,
   `jumpToHundred`, `updateHundredsActive`): `#songList` je v `.librow` vedľa
   `nav#hundreds`. Ukáže sa (od a0.2.11 aj vo Všetkých piesňach) pri prázdnom hľadaní, aspoň
