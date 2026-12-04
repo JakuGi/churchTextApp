@@ -10,6 +10,13 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.16
+
+- **Dlhšie ťuknutie na pieseň v stĺpci SET (v Premietaní) ju vyberie.**
+  Doteraz sa po podržaní prsta dlhšie ako ~0,2 s zaplo presúvanie a po
+  pustení sa ťuknutie zahodilo – pieseň sa vybrala až na ďalší pokus.
+  Presúvanie (podržať a potiahnuť) funguje ďalej rovnako.
+
 ## a0.2.15
 
 - **Ťuknutie do hľadania v Knižnici vyberie klávesnicu podľa zbierky:**
@@ -18,6 +25,11 @@ overená.
   ABC prepne na bežnú klávesnicu a tá ostane, kým z poľa neodídeš.
 - **Väčšie číslo a názov piesne v Premietaní** (vpravo nad tlačidlami
   slôh): 28/26 px, na tablete 24 px (predtým 20, resp. 17 px).
+
+### Známe chyby (opravené vo verzii a0.2.16)
+
+- Ťuknutie na pieseň v stĺpci SET, pri ktorom prst ostal na displeji
+  dlhšie ako ~0,2 s, nič neurobilo (zaplo sa presúvanie a klik sa zahodil).
 
 ## a0.2.14
 

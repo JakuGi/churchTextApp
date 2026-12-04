@@ -2077,10 +2077,7 @@ function renderSetColumn() {
     item.addEventListener('contextmenu', (event) => event.preventDefault());
     item.onclick = () => {
       if (setColumnDrag.justDropped) return;
-      if (index === state.live.songIndex) return;
-      state.live.songIndex = index;
-      state.live.verseIndex = 0;
-      renderLive();
+      selectLiveSongById(song.id);
     };
     box.appendChild(item);
   });
@@ -2095,6 +2092,15 @@ function renderSetColumn() {
  * zostane vybraná; keď premietanie ukazuje set, nové poradie sa zapíše aj
  * do setu (syncLiveToSet).
  */
+/** Ťuknutie na pieseň v stĺpci SET – vyberie ju (TV sa nemení). */
+function selectLiveSongById(id) {
+  const index = state.live.songs.findIndex((song) => song.id === id);
+  if (index < 0 || index === state.live.songIndex) return;
+  state.live.songIndex = index;
+  state.live.verseIndex = 0;
+  renderLive();
+}
+
 const setColumnDrag = { justDropped: false };
 let hundredsFrame = 0;
 
@@ -2215,6 +2221,14 @@ function startSetColumnDrag(event, item) {
     setColumnDrag.justDropped = true;
     setTimeout(() => { setColumnDrag.justDropped = false; }, 50);
     const order = [...box.children].map((child) => child.dataset.id);
+    // Prst sa nepohol – bolo to len dlhšie ťuknutie, nie presúvanie
+    // (a0.2.16; predtým sa také ťuknutie zahodilo).
+    const still = Math.hypot(lastX - startX, lastY - startY) <= 10;
+    if (commit && still && !overTrash) {
+      renderSetColumn();
+      selectLiveSongById(item.dataset.id);
+      return;
+    }
     if (commit && overTrash) removeLiveSong(item.dataset.id);
     else if (commit) reorderLiveSongs(order);
     else renderSetColumn();

@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.15`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.16`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -270,7 +270,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   stĺpec nemá úchyt, aby sa dal posúvať a ťukať – ťahanie sa zapne až
   **podržaním ~220 ms** (do a0.2.7 350 ms) (pohyb > 10 px predtým = posúvanie). Počas ťahania
   `touchmove` s `preventDefault` (nepasívny) zabráni posúvaniu stĺpca,
-  `setColumnDrag.justDropped` zahodí klik po pustení. Na výšku (`.setcol`
+  `setColumnDrag.justDropped` zahodí klik po pustení. Od a0.2.16 sa podržanie bez pohybu (≤ 10 px) a pustenie mimo koša
+  berie ako ťuknutie (`selectLiveSongById`) – predtým sa dlhšie ťuknutie zahodilo. Na výšku (`.setcol`
   má `flex-direction: row`) sa ťahá vodorovne. `reorderLiveSongs` prestaví
   `state.live.songs` podľa id, hraná pieseň ostane, potom `syncLiveToSet`.
   Od a0.2.3 sa pri podržaní ukáže kôš `#setTrash` (od a0.2.4 ikona zoznamu s mínusom, „Odobrať zo setu“) (`.settrash`, `position:
