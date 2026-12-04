@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.17`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.18`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -403,7 +403,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **Nastavenia** (od a0.1.27): navrchu **O aplikácii** v jednom riadku
   (`.about`): názov, verzia, `#updateStatus` a jedno tlačidlo `#checkUpdate`
   – bez novej verzie „↻ Skontrolovať“ (`findUpdate`), s novou „⬇ Aktualizovať“
-  (`btn--primary`, `onUpdateButton` → `installUpdate`, bez `confirm`;
+  (`btn--primary`, `onUpdateButton` → od a0.2.18 najprv `await findUpdate()`
+  a stiahne najnovšiu; pri chybe kontroly ostane známa `update.latest` → `installUpdate`, bez `confirm`;
   `renderUpdateButton`). `findUpdate()` beží aj 3 s po štarte (natívne).
   Druhá obrazovka má len krátke nadpisy (`.card__point`) bez vysvetliviek.
   Priečinok s piesňami: „Zmeniť priečinok“ + cesta (`#songsDirInfo`,
