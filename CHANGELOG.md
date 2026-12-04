@@ -16,8 +16,9 @@ overená.
   po spodok obrazovky (väčšia klávesnica) a vpravo od číselníka má pod sebou
   tlačidlá **+ Do setu** (pridá pieseň na koniec setu, panel ostane
   otvorený) a **▶ Premietať** (ako v detaile piesne: pridá do setu, prepne
-  na Premietanie a ukáže 1. slohu). Obe pracujú s prvou nájdenou piesňou
-  (žltý rámik, presná zhoda); názvy v zozname sú väčšie.
+  na Premietanie a ukáže 1. slohu). Obe pracujú s vybranou piesňou (žltý
+  rámik) – predvolene prvou (presná zhoda), ťuknutím sa dá vybrať iná a
+  zmena čísla vyberie znova prvú. Názvy v zozname sú väčšie.
 
 ## a0.2.16
 

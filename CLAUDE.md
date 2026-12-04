@@ -492,9 +492,10 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   od 76 px zhora po spodok, klávesnica zaberie zvyšok výšky (`grid-auto-rows:
   1fr`), výsledky majú stálu výšku 25vh. `.jumppanel__pad` = klávesnica +
   užší `.jumpactions` (`#jumpAdd` „+ Do setu“, `#jumpPlay` „▶ Premietať“).
-  `renderJump` vyrába výsledky sám ako `div` bez ťukania
-  (`renderQuickResults`/`pickFromJump`/`jumpToSong` sú preč); `jump.picked` =
-  vždy prvý výsledok (`.quickhit.is-picked`), `addFromJump` = `addToSet`
+  `renderJump` vyrába výsledky sám
+  (`renderQuickResults`/`pickFromJump`/`jumpToSong` sú preč); `jump.picked`
+  (`.quickhit.is-picked`) = prvý výsledok, ťuknutie vyberie iný
+  (`renderJump({ keepPick: true })`), klávesy a číselník znova prvý; `addFromJump` = `addToSet`
   (panel ostane), `playFromJump` = `playSong`.
 - **Pás so stovkami v Knižnici** (od a0.2.10, `renderHundreds`,
   `jumpToHundred`, `updateHundredsActive`): `#songList` je v `.librow` vedľa
