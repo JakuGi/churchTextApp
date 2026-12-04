@@ -499,12 +499,9 @@ function playSong(song) {
   if (index >= 0) {
     state.live.songIndex = index;
     state.live.verseIndex = 0;
-    // Keď sa nič nepremieta (čierna obrazovka), pripraví sa na TV prvá sloha
-    // tejto piesne – „Zobraziť text“ potom ukáže ju, nie starú slohu (a0.2.13).
-    if (screenBlank()) {
-      state.live.blank = true;
-      putOnAir();
-    }
+    // Na TV ide 1. sloha tejto piesne: pri čiernej obrazovke ako pripravená
+    // („Zobraziť text“ ju ukáže, a0.2.13), inak sa hneď premietne (a0.2.16).
+    putFirstVerseOnAir();
   }
   startViewAuto = false;
   setView('live');
@@ -1903,6 +1900,16 @@ function putOnAir() {
   state.live.air = song ? { song, verseIndex: state.live.verseIndex } : null;
 }
 
+/**
+ * Premietanie prejde na vybranú (1.) slohu: pri čiernej obrazovke ostane
+ * čierna a sloha je pripravená, inak sa hneď ukáže na TV (a0.2.16).
+ */
+function putFirstVerseOnAir() {
+  const blank = screenBlank();
+  putOnAir();
+  state.live.blank = blank;
+}
+
 /** Je vybraná sloha tá, ktorá je práve na televízore? */
 function isOnAir(songId, verseIndex) {
   const air = state.live.air;
@@ -1951,12 +1958,7 @@ function stepSong(delta) {
   if (next < 0 || next >= state.live.songs.length) return;
   state.live.songIndex = next;
   state.live.verseIndex = 0;
-  // Pri čiernej obrazovke sa kurzor premietania presunie na 1. slohu novej
-  // piesne – „Zobraziť text“ ju potom ukáže (a0.2.16, ako „▶ Premietať“).
-  if (screenBlank()) {
-    state.live.blank = true;
-    putOnAir();
-  }
+  putFirstVerseOnAir();
   renderLive();
 }
 

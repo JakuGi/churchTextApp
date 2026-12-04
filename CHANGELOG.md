@@ -16,10 +16,10 @@ overená.
   Doteraz sa po podržaní prsta dlhšie ako ~0,2 s zaplo presúvanie a po
   pustení sa ťuknutie zahodilo – pieseň sa vybrala až na ďalší pokus.
   Presúvanie (podržať a potiahnuť) funguje ďalej rovnako.
-- **Ďalšia / predchádzajúca pieseň v Premietaní vyberie 1. slohu:** keď je
-  obrazovka čierna, presun tlačidlom na inú pieseň nastaví kurzor
-  premietania na jej prvú slohu, takže „Zobraziť text“ ukáže práve ju.
-  Keď sa premieta text, TV ostane na doterajšej slohe.
+- **Ďalšia / predchádzajúca pieseň v Premietaní a „▶ Premietať“ v detaile
+  piesne prejdú na jej 1. slohu:** keď sa premieta text, na TV sa hneď
+  ukáže 1. sloha novej piesne; keď je obrazovka čierna, ostane čierna a
+  „Zobraziť text“ ukáže práve 1. slohu.
 
 ## a0.2.15
 
