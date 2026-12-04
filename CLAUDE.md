@@ -492,7 +492,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   Od a0.2.17 (mimo hľadania) je panel v strede na 60vw (na výšku celá šírka),
   od 76 px zhora po spodok, klávesnica zaberie zvyšok výšky (`grid-auto-rows:
   1fr`), výsledky majú stálu výšku 25vh. `.jumppanel__pad` = klávesnica +
-  užší `.jumpactions` (`#jumpAdd` „+ Do setu“, `#jumpPlay` „▶ Premietať“).
+  užší `.jumpactions` (`#jumpAdd` „+ Do setu“, `#jumpPlay` „▶ Premietať“; od
+  a0.2.18 `flex: 1 1 0` = výška dvoch riadkov číselníka, rovnaký `gap` 10 px).
   `renderJump` vyrába výsledky sám
   (`renderQuickResults`/`pickFromJump`/`jumpToSong` sú preč); `jump.picked`
   (`.quickhit.is-picked`) = prvý výsledok, ťuknutie vyberie iný

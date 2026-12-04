@@ -15,6 +15,8 @@ overená.
 - **„⬇ Aktualizovať“ najprv znova overí verziu:** keď od poslednej kontroly
   vyšla ešte novšia verzia, stiahne a nainštaluje tú (nie tú staršiu, ktorú
   appka našla pri spustení). Keď sa GitHub nedá overiť, stiahne už známu.
+- **Tlačidlá „+ Do setu“ a „▶ Premietať“ v paneli Číslo piesne** majú výšku
+  presne dvoch riadkov číselníka.
 
 ## a0.2.17
 
