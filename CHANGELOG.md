@@ -17,6 +17,8 @@ overená.
   appka našla pri spustení). Keď sa GitHub nedá overiť, stiahne už známu.
 - **Tlačidlá „+ Do setu“ a „▶ Premietať“ v paneli Číslo piesne** majú výšku
   presne dvoch riadkov číselníka.
+- **Ťuknutie mimo panela Číslo piesne ho zavrie.** Samo ťuknutie potom nič
+  iné neurobí (napr. v Premietaní neprepne slohu na TV).
 
 ## a0.2.17
 

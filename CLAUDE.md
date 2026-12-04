@@ -499,6 +499,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   (`.quickhit.is-picked`) = prvý výsledok, ťuknutie vyberie iný
   (`renderJump({ keepPick: true })`), klávesy a číselník znova prvý; `addFromJump` = `addToSet`
   (panel ostane), `playFromJump` = `playSong`.
+  Od a0.2.18 ho zavrie aj `pointerdown` (capture) mimo `#jumpPanel`/`#jumpToggle`;
+  nasledujúci `click` sa zahodí (jednorazový capture listener, max. 700 ms).
 - **Pás so stovkami v Knižnici** (od a0.2.10, `renderHundreds`,
   `jumpToHundred`, `updateHundredsActive`): `#songList` je v `.librow` vedľa
   `nav#hundreds`. Ukáže sa (od a0.2.11 aj vo Všetkých piesňach) pri prázdnom hľadaní, aspoň

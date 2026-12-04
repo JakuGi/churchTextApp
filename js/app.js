@@ -2958,9 +2958,19 @@ function bindEvents() {
   $('#searchAbc').onclick = typeInSearch;
   // Ťuknutie kamkoľvek mimo klávesnice a poľa hľadania ju zavrie (a0.2.14).
   document.addEventListener('pointerdown', (event) => {
-    if (!jump.search) return;
-    if (event.target.closest('#jumpPanel, #searchInput, #searchKbd, #searchAbc')) return;
+    if ($('#jumpPanel').hidden) return;
+    if (jump.search) {
+      if (event.target.closest('#jumpPanel, #searchInput, #searchKbd, #searchAbc')) return;
+      toggleJumpPanel(false);
+      return;
+    }
+    // Panel Číslo piesne (a0.2.18): ťuknutie mimo neho ho zavrie a samo nič
+    // neurobí – napr. v Premietaní by inak prepisovalo slohu na TV.
+    if (event.target.closest('#jumpPanel, #jumpToggle')) return;
     toggleJumpPanel(false);
+    const swallow = (click) => { click.preventDefault(); click.stopPropagation(); };
+    document.addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener('click', swallow, { capture: true }), 700);
   }, true);
   $('#jumpAbc').onclick = typeInSearch;
   // Ťuknutie do textového poľa otvorí systémovú klávesnicu – číselná
