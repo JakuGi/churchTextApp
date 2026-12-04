@@ -499,12 +499,9 @@ function playSong(song) {
   if (index >= 0) {
     state.live.songIndex = index;
     state.live.verseIndex = 0;
-    // Keď sa nič nepremieta (čierna obrazovka), pripraví sa na TV prvá sloha
-    // tejto piesne – „Zobraziť text“ potom ukáže ju, nie starú slohu (a0.2.13).
-    if (screenBlank()) {
-      state.live.blank = true;
-      putOnAir();
-    }
+    // Na TV ide 1. sloha tejto piesne: pri čiernej obrazovke ako pripravená
+    // („Zobraziť text“ ju ukáže, a0.2.13), inak sa hneď premietne (a0.2.16).
+    putFirstVerseOnAir();
   }
   startViewAuto = false;
   setView('live');
@@ -1903,6 +1900,16 @@ function putOnAir() {
   state.live.air = song ? { song, verseIndex: state.live.verseIndex } : null;
 }
 
+/**
+ * Premietanie prejde na vybranú (1.) slohu: pri čiernej obrazovke ostane
+ * čierna a sloha je pripravená, inak sa hneď ukáže na TV (a0.2.16).
+ */
+function putFirstVerseOnAir() {
+  const blank = screenBlank();
+  putOnAir();
+  state.live.blank = blank;
+}
+
 /** Je vybraná sloha tá, ktorá je práve na televízore? */
 function isOnAir(songId, verseIndex) {
   const air = state.live.air;
@@ -1951,6 +1958,7 @@ function stepSong(delta) {
   if (next < 0 || next >= state.live.songs.length) return;
   state.live.songIndex = next;
   state.live.verseIndex = 0;
+  putFirstVerseOnAir();
   renderLive();
 }
 
@@ -2077,10 +2085,7 @@ function renderSetColumn() {
     item.addEventListener('contextmenu', (event) => event.preventDefault());
     item.onclick = () => {
       if (setColumnDrag.justDropped) return;
-      if (index === state.live.songIndex) return;
-      state.live.songIndex = index;
-      state.live.verseIndex = 0;
-      renderLive();
+      selectLiveSongById(song.id);
     };
     box.appendChild(item);
   });
@@ -2095,6 +2100,15 @@ function renderSetColumn() {
  * zostane vybraná; keď premietanie ukazuje set, nové poradie sa zapíše aj
  * do setu (syncLiveToSet).
  */
+/** Ťuknutie na pieseň v stĺpci SET – vyberie ju (TV sa nemení). */
+function selectLiveSongById(id) {
+  const index = state.live.songs.findIndex((song) => song.id === id);
+  if (index < 0 || index === state.live.songIndex) return;
+  state.live.songIndex = index;
+  state.live.verseIndex = 0;
+  renderLive();
+}
+
 const setColumnDrag = { justDropped: false };
 let hundredsFrame = 0;
 
@@ -2215,6 +2229,14 @@ function startSetColumnDrag(event, item) {
     setColumnDrag.justDropped = true;
     setTimeout(() => { setColumnDrag.justDropped = false; }, 50);
     const order = [...box.children].map((child) => child.dataset.id);
+    // Prst sa nepohol – bolo to len dlhšie ťuknutie, nie presúvanie
+    // (a0.2.16; predtým sa také ťuknutie zahodilo).
+    const still = Math.hypot(lastX - startX, lastY - startY) <= 10;
+    if (commit && still && !overTrash) {
+      renderSetColumn();
+      selectLiveSongById(item.dataset.id);
+      return;
+    }
     if (commit && overTrash) removeLiveSong(item.dataset.id);
     else if (commit) reorderLiveSongs(order);
     else renderSetColumn();

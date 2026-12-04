@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.15`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.16`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -270,7 +270,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   stĺpec nemá úchyt, aby sa dal posúvať a ťukať – ťahanie sa zapne až
   **podržaním ~220 ms** (do a0.2.7 350 ms) (pohyb > 10 px predtým = posúvanie). Počas ťahania
   `touchmove` s `preventDefault` (nepasívny) zabráni posúvaniu stĺpca,
-  `setColumnDrag.justDropped` zahodí klik po pustení. Na výšku (`.setcol`
+  `setColumnDrag.justDropped` zahodí klik po pustení. Od a0.2.16 sa podržanie bez pohybu (≤ 10 px) a pustenie mimo koša
+  berie ako ťuknutie (`selectLiveSongById`) – predtým sa dlhšie ťuknutie zahodilo. Na výšku (`.setcol`
   má `flex-direction: row`) sa ťahá vodorovne. `reorderLiveSongs` prestaví
   `state.live.songs` podľa id, hraná pieseň ostane, potom `syncLiveToSet`.
   Od a0.2.3 sa pri podržaní ukáže kôš `#setTrash` (od a0.2.4 ikona zoznamu s mínusom, „Odobrať zo setu“) (`.settrash`, `position:
@@ -289,6 +290,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `publish()` posiela `airSong()`, `screenBlank()` = `blank || !air`.
   Zvýraznenie slohy (`is-active`, `is-selected`, `is-live`) = `isOnAir`.
   „Ďalšia sloha“ v piesni, ktorá nie je na TV, premietne vybranú (prvú).
+  `stepSong` a `playSong` (a0.2.16) volajú `putFirstVerseOnAir()` – `air`
+  ide na 1. slohu novej piesne, `blank` ostane, aké bolo (pri premietaní sa
+  1. sloha hneď ukáže na TV).
   Od a0.2.8 `stepVerse` neprechádza do inej piesne: `#prevVerse` je vypnuté
   na prvej slohe, `#nextVerse` na poslednej (len keď je pieseň na TV).
 - **Šírka stĺpca s náhľadmi bez JS:** `.live__body` je `container-type: size`
@@ -545,9 +549,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   a0.1.25 zelené `btn--inset`), od a0.1.24 je vedľa `#dialogPlay` (▶ Premietať, od a0.1.25 tiež žlté)
   = `playSong`: pridá pieseň na koniec setu (ak tam nie je), premietanie
   mimo setu vráti na set, prepne na Premietanie a vyberie túto pieseň
-  (`air` nemení – na TV zostáva doterajšia sloha; od a0.2.13 pri
-  `screenBlank()` nastaví `blank = true` a `putOnAir()` – „Zobraziť text“
-  potom ukáže 1. slohu tejto piesne). Pieseň v sete má
+  (od a0.2.16 `putFirstVerseOnAir()` – na TV ide 1. sloha, pri čiernej
+  obrazovke len pripravená). Pieseň v sete má
   tlačidlo „− Odobrať zo setu“ (od a0.1.25 červené `btn--danger`). Vpravo hore je `.dialog__corner` s ✎ (`#dialogEdit`) a ✕ (`data-close-dialog`), a0.1.25; spodné „Zavrieť“ je preč. Ceruzka je všade SVG z `#liveEdit` (`EDIT_ICON` v `app.js`, trieda `.icon-edit`). Vedľa názvu je `#dialogInSet` („✓ V sete“). Od a0.1.31 je v rohu aj kôš `#dialogDelete` (`btn--danger`, `confirm`) → `deleteSong()` – spoločné s editorom (`onDelete`); pri dočasnej piesni je skrytý. Od a0.1.34 sa zavrie aj ťuknutím mimo okna (`pointerdown` aj `click` mimo obdĺžnika dialógu; od a0.1.36 rovnako `#psalmDialog` a `#calDialog`). Ťuknutie na riadok v záložke **Set** otvorí
   tiež tento detail (od a0.1.24; predtým hneď premietalo).
 - **Upraviť text naraz** v editore (`#edPasteAll`, od a0.1.31; predtým
