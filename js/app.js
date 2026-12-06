@@ -2075,8 +2075,6 @@ function renderSetColumn() {
     item.className = 'setitem';
     item.classList.toggle('is-current', current);
     item.classList.toggle('is-onair', !screenBlank() && airSong().id === song.id);
-    // Čierna obrazovka: pieseň so slohou pripravenou na „Zobraziť text“ (a0.2.19).
-    item.classList.toggle('is-cued', screenBlank() && !!state.live.air && state.live.air.song.id === song.id);
     item.title = song.title;
     const sys = document.createElement('span');
     sys.className = 'setitem__sys';
@@ -2329,6 +2327,13 @@ function renderLayoutToggle() {
 function renderLive() {
   const song = currentSong();
   const verse = currentVerse();
+  // Čierna obrazovka: pripravená sloha („kurzor“) je vždy v zobrazenej
+  // piesni – po prepnutí piesne jej vybraná (1.) sloha (a0.2.21). Pri
+  // premietaní sa prepnutím piesne TV nemení.
+  if (song && screenBlank() && (!state.live.air || state.live.air.song.id !== song.id)) {
+    state.live.blank = true;
+    putOnAir();
+  }
   updateSetActive();
 
   $('#liveTitle').textContent = song ? song.title
