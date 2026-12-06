@@ -10,6 +10,11 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.20
+
+- **Prepínanie slôh má znova plynulé posúvanie náhľadov** (v a0.2.19 sa
+  zoznam posunul skokom).
+
 ## a0.2.19
 
 - **Ťuknutie na číslo vybranej slohy posunie náhľady späť na ňu** – aj keď
@@ -19,6 +24,10 @@ overená.
   na ňu posunú (predtým sa vybrala 1. sloha a zoznam ostal navrchu).
 - **Stĺpec SET pri čiernej obrazovke** označí pieseň so slohou pripravenou na
   „Zobraziť text“ oranžovým prerušovaným rámikom (premietaná má plný zelený).
+
+### Známe chyby (opravené vo verzii a0.2.20)
+
+- Pri prepínaní slôh sa náhľady posúvali skokom namiesto plynulej animácie.
 
 ## a0.2.18
 

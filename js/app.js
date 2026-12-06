@@ -1922,7 +1922,7 @@ function selectVerse(index) {
   putOnAir();
   // Aj ťuknutie na už vybranú slohu posunie náhľady späť na ňu – organista
   // si ich mohol medzitým odscrollovať (a0.2.19).
-  verseScreens.scrolledTo = '';
+  verseScreens.force = true;
   renderLive();
 }
 
@@ -2381,7 +2381,7 @@ function renderLive() {
 
 // ------------------------------------------- obrazovky slôh v živom režime
 
-const verseScreens = { key: '', items: [], scrolledTo: '' };
+const verseScreens = { key: '', items: [], scrolledTo: '', force: false };
 
 /** Podľa čoho sa pozná, že sa obrazovky slôh musia prekresliť. */
 function verseScreensKey(song) {
@@ -2460,7 +2460,10 @@ function updateVerseScreens() {
   const song = currentSong();
   const box = $('#verseScreens');
   const target = `${verseScreens.key}#${state.live.verseIndex}`;
-  const scroll = target !== verseScreens.scrolledTo && state.view === 'live';
+  // force (a0.2.19): ťuknutie na slohu posunie aj na už vybranú; plynulo,
+  // keď je to tá istá pieseň (a0.2.20 – predtým vynulovanie skákalo bez animácie).
+  const scroll = (target !== verseScreens.scrolledTo || verseScreens.force) && state.view === 'live';
+  verseScreens.force = false;
   const sameSong = verseScreens.scrolledTo && verseScreens.scrolledTo.startsWith(`${verseScreens.key}#`);
   verseScreens.items.forEach((item, index) => {
     const selected = index === state.live.verseIndex;
