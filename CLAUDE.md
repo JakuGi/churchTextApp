@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.18`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.19`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -223,7 +223,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `#exitLive`, `#startSet`, `#quickAdd`.
 - **Stĺpec SET v premietaní** (`renderSetColumn`, `.setwrap/.setcol/.setitem`):
   zbierka + číslo (bez čísla zbierka + skrátený názov), hraná `is-current`
-  (oranžová), `is-onair` zelený okraj **vnútri** políčka (`inset` box-shadow
+  (oranžová), `is-cued` (a0.2.19, čierna obrazovka a `air` v tejto piesni) oranžový
+  prerušovaný `outline`, `is-onair` zelený okraj **vnútri** políčka (`inset` box-shadow
   – vonkajší obrys `.setcol` s `overflow` po stranách orezával, a0.1.17).
   Odohraté piesne sa **nestlmujú** (`is-done` zrušené v a0.1.17 na
   želanie používateľa – všetky piesne vyzerajú rovnako). Na výšku je to
@@ -345,7 +346,10 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **Výber slohy posunie náhľady tak, že vybraná je navrchu**
   (`updateVerseScreens`, `box.scrollTo`) a pod ňou vidno nasledujúcu.
   Posúva sa len pri zmene výberu (`verseScreens.scrolledTo`), takže napr.
-  čierna obrazovka nevráti zoznam, ktorý si organista sám posunul. Na výšku
+  čierna obrazovka nevráti zoznam, ktorý si organista sám posunul.
+  Od a0.2.19 `selectVerse` vynuluje `scrolledTo` (ťuknutie na už vybranú slohu
+  posunie späť) a `selectLiveSongById` pri piesni s `air` vyberie `air.verseIndex`
+  (aj pri čiernej obrazovke), inak 1. slohu – vybraná je vždy len jedna sloha. Na výšku
   majú náhľady pevnú výšku (`.live__left { flex: 1 }`, `.live__right` max.
   34vh) – predtým `flex: none` nechal stĺpec rásť a vytlačil tlačidlá von.
 - **Klik do textového poľa ho posunie navrch** jeho scrollovaného kontajnera

@@ -1920,6 +1920,9 @@ function selectVerse(index) {
   if (!song) return;
   state.live.verseIndex = Math.max(0, Math.min(index, song.verses.length - 1));
   putOnAir();
+  // Aj ťuknutie na už vybranú slohu posunie náhľady späť na ňu – organista
+  // si ich mohol medzitým odscrollovať (a0.2.19).
+  verseScreens.scrolledTo = '';
   renderLive();
 }
 
@@ -2072,6 +2075,8 @@ function renderSetColumn() {
     item.className = 'setitem';
     item.classList.toggle('is-current', current);
     item.classList.toggle('is-onair', !screenBlank() && airSong().id === song.id);
+    // Čierna obrazovka: pieseň so slohou pripravenou na „Zobraziť text“ (a0.2.19).
+    item.classList.toggle('is-cued', screenBlank() && !!state.live.air && state.live.air.song.id === song.id);
     item.title = song.title;
     const sys = document.createElement('span');
     sys.className = 'setitem__sys';
@@ -2118,7 +2123,11 @@ function selectLiveSongById(id) {
   const index = state.live.songs.findIndex((song) => song.id === id);
   if (index < 0 || index === state.live.songIndex) return;
   state.live.songIndex = index;
-  state.live.verseIndex = 0;
+  // Návrat na pieseň s vybranou (premietanou alebo pripravenou) slohou:
+  // vyberie sa tá a náhľady sa na ňu posunú (a0.2.19). Iné piesne začínajú
+  // 1. slohou – vybraná je vždy len jedna sloha jednej piesne.
+  const air = state.live.air;
+  state.live.verseIndex = air && air.song.id === id ? air.verseIndex : 0;
   renderLive();
 }
 
