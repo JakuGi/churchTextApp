@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.21`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.22`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -118,7 +118,7 @@ repozitára. **Tajomstvá sú nastavené od 30. 11. 2026**, prvá podpísaná
 verzia je a0.1.22 (kľúč `organista.jks`, alias `organista`, SHA-256
 odtlačok certifikátu začína `DC:30:C4:28`; záloha kľúča je u používateľa).
 
-Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 61
+Testy: `npm test` (Node `--test`, súbory `tests/*.test.js`, momentálne 62
 testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 
 ## 5. Dôležité rozhodnutia a prečo
@@ -157,7 +157,7 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   keď je súbor s rovnakým názvom v inom podpriečinku (`matchMovedSongs` v
   `songindex.js`), sirota sa zmaže a `remapSongIds` prepne set, uložené sety
   aj premietanie na nové id; inak sa jej súbor dopíše. To isté prepnutie
-  platí pre súbor presunutý medzi podpriečinkami. `INDEX_VERSION` = 2.
+  platí pre súbor presunutý medzi podpriečinkami.
   `writeSongFile`/`removeSongFile` pri piesni s `#` zapíšu celý súbor so
   zvyšnými piesňami (`fileSiblings`, `songsXml`).
   Editor (a0.2.1): pri zmene zbierky `currentSong()` nepodá pôvodné id, takže
@@ -176,6 +176,10 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `↻ Znovu načítať priečinok` = `loadSongsFolder({ full: true })`.
   Pri zmene parsovania piesní zvýš `INDEX_VERSION` – prvý štart potom
   načíta všetko.
+  Číslo z názvu súboru (`numberFromFileName`) berie `buildSong` len pri
+  `context.folderSystem` (od a0.2.22, `INDEX_VERSION` = 3); `importFiles`
+  berie číselník zbierky najprv z uložených zbierok (`store.folders()`),
+  až potom `systemForFolder`, a uložený číselník neprepisuje.
 - **Priečinok `Stiahnuté/Organista/piesne` je úložisko piesní.** Číta sa pri
   každom spustení (`loadSongsFolderAtStart`), nové a upravené piesne sa doň
   zapisujú (`writeSongFile`) a zmazané sa z neho mažú (`removeSongFile`) –

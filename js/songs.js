@@ -194,14 +194,16 @@ function buildSong(root, context) {
   const data = parser(root);
 
   const fromXml = parseNumber(data.numberText, data.systemHint || context.folderSystem);
-  const fromFile = numberFromFileName(context.fileName, context.folderSystem);
+  // Číslo z názvu súboru („342-Nazov.xml“) len v zbierke s číslovaním (a0.2.22) –
+  // inde je číslo na začiatku názvu súčasť názvu, nie číslo piesne.
+  const fromFile = context.folderSystem ? numberFromFileName(context.fileName, context.folderSystem) : null;
   const numberInfo = fromXml || fromFile;
 
   let title = data.title;
   if (!title) {
     title = String(context.fileName || '')
       .replace(/\.[a-z0-9]+$/i, '')
-      .replace(/^\s*(JKS|LS)?[\s._-]*\d{1,4}[\s._-]*/i, '')
+      .replace(fromFile ? /^\s*(JKS|LS)?[\s._-]*\d{1,4}[\s._-]*/i : /^(?!)/, '')
       .replace(/[_]+/g, ' ')
       .trim() || 'Bez názvu';
   }
