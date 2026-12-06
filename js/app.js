@@ -2123,12 +2123,11 @@ function selectLiveSongById(id) {
   const index = state.live.songs.findIndex((song) => song.id === id);
   if (index < 0 || index === state.live.songIndex) return;
   state.live.songIndex = index;
-  // Návrat na pieseň: vyberie sa premietaná sloha, inak naposledy vybraná
-  // sloha tejto piesne, a náhľady sa na ňu posunú (a0.2.19).
+  // Návrat na pieseň s vybranou (premietanou alebo pripravenou) slohou:
+  // vyberie sa tá a náhľady sa na ňu posunú (a0.2.19). Iné piesne začínajú
+  // 1. slohou – vybraná je vždy len jedna sloha jednej piesne.
   const air = state.live.air;
-  state.live.verseIndex = air && air.song.id === id ? air.verseIndex : (verseMemory.get(id) || 0);
-  const song = currentSong();
-  if (song) state.live.verseIndex = Math.min(state.live.verseIndex, song.verses.length - 1);
+  state.live.verseIndex = air && air.song.id === id ? air.verseIndex : 0;
   renderLive();
 }
 
@@ -2327,13 +2326,9 @@ function renderLayoutToggle() {
     : 'Najväčší text – vypnutý (ťuknutím zapneš)';
 }
 
-/** Naposledy vybraná sloha každej piesne v premietaní (id → index), a0.2.19. */
-const verseMemory = new Map();
-
 function renderLive() {
   const song = currentSong();
   const verse = currentVerse();
-  if (song) verseMemory.set(song.id, state.live.verseIndex);
   updateSetActive();
 
   $('#liveTitle').textContent = song ? song.title

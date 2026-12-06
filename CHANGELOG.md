@@ -14,11 +14,11 @@ overená.
 
 - **Ťuknutie na číslo vybranej slohy posunie náhľady späť na ňu** – aj keď
   je to tá istá sloha, ktorá už je vybraná (napr. po odscrollovaní).
-- **Návrat na pieseň** (ťuknutím v stĺpci SET) vyberie jej premietanú,
-  inak naposledy vybranú slohu a náhľady sa na ňu posunú (predtým sa vždy
-  vybrala 1. sloha a zoznam ostal navrchu).
+- **Návrat na pieseň s vybranou slohou** (premietanou alebo pripravenou pri
+  čiernej obrazovke, ťuknutím v stĺpci SET) vyberie túto slohu a náhľady sa
+  na ňu posunú (predtým sa vybrala 1. sloha a zoznam ostal navrchu).
 - **Stĺpec SET pri čiernej obrazovke** označí pieseň so slohou pripravenou na
-  „Zobraziť text“ zeleným prerušovaným rámikom (premietaná má plný zelený).
+  „Zobraziť text“ oranžovým prerušovaným rámikom (premietaná má plný zelený).
 
 ## a0.2.18
 

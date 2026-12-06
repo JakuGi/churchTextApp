@@ -449,8 +449,9 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 /* Premietaná pieseň: zelený okraj vnútri políčka – obrys zvonka stĺpec
    po stranách orezával a prekrýval sa so susednými políčkami. */
 .setitem.is-onair { border-color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
-/* Pripravená sloha pri čiernej obrazovke – zelený prerušovaný rámik. */
-.setitem.is-cued { outline: 2px dashed var(--ok); outline-offset: -5px; }
+/* Pripravená sloha pri čiernej obrazovke – oranžový prerušovaný rámik. */
+.setitem.is-cued { outline: 3px dashed var(--accent); outline-offset: -6px; }
+.setitem.is-cued.is-current { outline-color: var(--accent-ink); }
 /* Presúvanie podržaním prsta: bez výberu textu a systémového menu */
 .setitem { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .setcol.is-sorting { overflow: hidden; }
