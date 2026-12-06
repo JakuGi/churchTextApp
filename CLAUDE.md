@@ -223,7 +223,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   `#exitLive`, `#startSet`, `#quickAdd`.
 - **Stĺpec SET v premietaní** (`renderSetColumn`, `.setwrap/.setcol/.setitem`):
   zbierka + číslo (bez čísla zbierka + skrátený názov), hraná `is-current`
-  (oranžová), `is-onair` zelený okraj **vnútri** políčka (`inset` box-shadow
+  (oranžová), `is-cued` (a0.2.19, čierna obrazovka a `air` v tejto piesni) zelený
+  prerušovaný `outline`, `is-onair` zelený okraj **vnútri** políčka (`inset` box-shadow
   – vonkajší obrys `.setcol` s `overflow` po stranách orezával, a0.1.17).
   Odohraté piesne sa **nestlmujú** (`is-done` zrušené v a0.1.17 na
   želanie používateľa – všetky piesne vyzerajú rovnako). Na výšku je to
@@ -347,7 +348,8 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   Posúva sa len pri zmene výberu (`verseScreens.scrolledTo`), takže napr.
   čierna obrazovka nevráti zoznam, ktorý si organista sám posunul.
   Od a0.2.19 `selectVerse` vynuluje `scrolledTo` (ťuknutie na už vybranú slohu
-  posunie späť) a `selectLiveSongById` pri piesni na TV vyberie `air.verseIndex`. Na výšku
+  posunie späť) a `selectLiveSongById` vyberie `air.verseIndex` (pieseň na TV),
+  inak `verseMemory` (id → posledná sloha, zapisuje `renderLive`). Na výšku
   majú náhľady pevnú výšku (`.live__left { flex: 1 }`, `.live__right` max.
   34vh) – predtým `flex: none` nechal stĺpec rásť a vytlačil tlačidlá von.
 - **Klik do textového poľa ho posunie navrch** jeho scrollovaného kontajnera
