@@ -10,6 +10,15 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.21
+
+- **Pri čiernej obrazovke je vybraná sloha vždy v zobrazenej piesni:**
+  po prepnutí piesne (stĺpec SET, šípky, číslo piesne) sa vyberie jej
+  1. sloha a „Zobraziť text“ ukáže práve ju. Počas premietania sa
+  prepnutím piesne nič nemení – TV ostane na premietanej slohe.
+- Oranžový prerušovaný rámik v stĺpci SET (z a0.2.19) je preč – už nie je
+  potrebný.
+
 ## a0.2.20
 
 - **Prepínanie slôh má znova plynulé posúvanie náhľadov** (v a0.2.19 sa
