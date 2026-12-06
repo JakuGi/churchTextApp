@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.18`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.19`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -345,7 +345,9 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
 - **Výber slohy posunie náhľady tak, že vybraná je navrchu**
   (`updateVerseScreens`, `box.scrollTo`) a pod ňou vidno nasledujúcu.
   Posúva sa len pri zmene výberu (`verseScreens.scrolledTo`), takže napr.
-  čierna obrazovka nevráti zoznam, ktorý si organista sám posunul. Na výšku
+  čierna obrazovka nevráti zoznam, ktorý si organista sám posunul.
+  Od a0.2.19 `selectVerse` vynuluje `scrolledTo` (ťuknutie na už vybranú slohu
+  posunie späť) a `selectLiveSongById` pri piesni na TV vyberie `air.verseIndex`. Na výšku
   majú náhľady pevnú výšku (`.live__left { flex: 1 }`, `.live__right` max.
   34vh) – predtým `flex: none` nechal stĺpec rásť a vytlačil tlačidlá von.
 - **Klik do textového poľa ho posunie navrch** jeho scrollovaného kontajnera

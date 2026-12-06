@@ -10,6 +10,14 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.19
+
+- **Ťuknutie na číslo vybranej slohy posunie náhľady späť na ňu** – aj keď
+  je to tá istá sloha, ktorá už je vybraná (napr. po odscrollovaní).
+- **Návrat na pieseň, ktorá je na TV** (ťuknutím v stĺpci SET) vyberie
+  premietanú slohu a náhľady sa na ňu posunú (predtým sa vybrala 1. sloha
+  a zoznam ostal navrchu).
+
 ## a0.2.18
 
 - **„⬇ Aktualizovať“ najprv znova overí verziu:** keď od poslednej kontroly
@@ -19,6 +27,11 @@ overená.
   presne dvoch riadkov číselníka.
 - **Ťuknutie mimo panela Číslo piesne ho zavrie.** Samo ťuknutie potom nič
   iné neurobí (napr. v Premietaní neprepne slohu na TV).
+
+### Známe chyby (opravené vo verzii a0.2.19)
+
+- Po odscrollovaní náhľadov slôh ťuknutie na číslo už vybranej slohy
+  náhľady na ňu neposunulo (posúvalo sa len pri zmene výberu).
 
 ## a0.2.17
 

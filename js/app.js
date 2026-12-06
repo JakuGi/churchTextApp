@@ -1920,6 +1920,9 @@ function selectVerse(index) {
   if (!song) return;
   state.live.verseIndex = Math.max(0, Math.min(index, song.verses.length - 1));
   putOnAir();
+  // Aj ťuknutie na už vybranú slohu posunie náhľady späť na ňu – organista
+  // si ich mohol medzitým odscrollovať (a0.2.19).
+  verseScreens.scrolledTo = '';
   renderLive();
 }
 
@@ -2118,7 +2121,10 @@ function selectLiveSongById(id) {
   const index = state.live.songs.findIndex((song) => song.id === id);
   if (index < 0 || index === state.live.songIndex) return;
   state.live.songIndex = index;
-  state.live.verseIndex = 0;
+  // Návrat na pieseň, ktorá je na TV: vyberie sa premietaná sloha a náhľady
+  // sa na ňu posunú (a0.2.19).
+  const air = state.live.air;
+  state.live.verseIndex = air && air.song.id === id ? air.verseIndex : 0;
   renderLive();
 }
 
