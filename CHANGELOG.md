@@ -10,6 +10,15 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.22
+
+- **Číslo na začiatku názvu súboru sa berie ako číslo piesne len v zbierke
+  s číslovaním** (JKS, LS alebo zbierka, ktorej je v Nastaveniach nastavený
+  číselník). V ostatných zbierkach ostane číslo súčasťou názvu piesne.
+- Číselník zbierky nastavený v Nastaveniach sa pri znovunačítaní priečinka
+  už neprepisuje odhadom z piesní.
+- Prvé spustenie po aktualizácii načíta priečinok s piesňami celý znova.
+
 ## a0.2.21
 
 - **Pri čiernej obrazovke je vybraná sloha vždy v zobrazenej piesni:**
@@ -18,6 +27,11 @@ overená.
   prepnutím piesne nič nemení – TV ostane na premietanej slohe.
 - Oranžový prerušovaný rámik v stĺpci SET (z a0.2.19) je preč – už nie je
   potrebný.
+
+### Známe chyby (opravené vo verzii a0.2.22)
+
+- Pri načítaní priečinka sa číslo na začiatku názvu súboru prenieslo do čísla
+  piesne aj v zbierkach bez číslovania.
 
 ## a0.2.20
 

@@ -143,3 +143,13 @@ test('zbierku určuje podpriečinok, nie značka <zbierka> v súbore', () => {
   const [plain] = parseSongFile(`<piesne>${xml.replace(/<\?xml[^>]*\?>\s*/, '')}</piesne>`, { folder: 'JKS', fileName: 'z.xml' });
   assert.equal(plain.folder, 'JKS');
 });
+
+test('číslo z názvu súboru len v zbierke s číslovaním', () => {
+  const xml = '<pesen><nazov></nazov><slohy><sloha>text</sloha></slohy></pesen>';
+  const [plain] = parseSongFile(xml, { folder: 'Vianočné', fileName: '12 Tichá noc.xml' });
+  assert.equal(plain.number, '');
+  assert.equal(plain.title, '12 Tichá noc');
+  const [jks] = parseSongFile(xml, { folder: 'JKS', fileName: '12 Tichá noc.xml', folderSystem: 'JKS' });
+  assert.equal(jks.number, '12');
+  assert.equal(jks.title, 'Tichá noc');
+});

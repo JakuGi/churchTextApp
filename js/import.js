@@ -33,11 +33,18 @@ export async function importFiles(fileList, options = {}) {
 
   const songs = [];
   const importedAt = Date.now();
+  // Číselník zbierky nastavený v Nastaveniach má prednosť pred odhadom z názvu.
+  let known = new Map();
+  try {
+    known = new Map(((await store.folders()) || []).map((item) => [item.name, item.system || '']));
+  } catch (error) { /* bez uložených zbierok */ }
+  const folderSystem = (folder) => (options.system
+    || (known.has(folder) ? known.get(folder) : systemForFolder(folder)) || '').toUpperCase();
 
   for (let i = 0; i < files.length; i += 1) {
     const file = files[i];
     const folder = options.folderName || folderOf(file, options.folderName);
-    const system = (options.system || systemForFolder(folder)).toUpperCase();
+    const system = folderSystem(folder);
     try {
       const text = await file.text();
       const parsed = parseSongFile(text, {
@@ -65,7 +72,8 @@ export async function importFiles(fileList, options = {}) {
     const inFolder = songs.filter((song) => song.folder === folder);
     await store.putFolder({
       name: folder,
-      system: (systemForFolder(folder) || (inFolder.find((s) => s.system) || {}).system || options.system || '').toUpperCase(),
+      system: known.has(folder) ? known.get(folder)
+        : (options.restore ? (systemForFolder(folder) || (inFolder.find((s) => s.system) || {}).system || '') : folderSystem(folder)).toUpperCase(),
       count: inFolder.length,
       updatedAt: importedAt,
     });

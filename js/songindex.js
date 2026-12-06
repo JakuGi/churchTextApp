@@ -11,7 +11,7 @@
 
 /** Zvýš pri zmene spôsobu čítania piesní – prvý štart potom načíta všetko. */
 // 2 = a0.2.0: zbierka len podľa podpriečinka (predtým mala prednosť značka <zbierka>).
-export const INDEX_VERSION = 2;
+export const INDEX_VERSION = 3;
 
 function sameFile(entry, file) {
   return entry
