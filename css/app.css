@@ -418,10 +418,6 @@ main { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .songbar__name { font-size: 26px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .songbar .iconbtn { width: 52px; height: 52px; }
 /* Prepínač „Najväčší text“ v hlavičke: malé A vzadu, veľké A vpredu */
-.layoutbtn svg text { fill: currentColor; font-family: inherit; }
-.layoutbtn__back { opacity: .45; }
-.layoutbtn.is-max { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.layoutbtn.is-max .layoutbtn__back { opacity: .6; }
 
 /* Stĺpec so setom vľavo – zbierka a číslo, hraná pieseň zvýraznená */
 .setwrap { flex: 0 0 116px; min-height: 0; display: flex; flex-direction: column; gap: 6px; }

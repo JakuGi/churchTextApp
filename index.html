@@ -42,13 +42,6 @@
     <button class="btn edbtn btn--primary" id="editorSave" title="Uložiť pieseň"><svg class="tab__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>Uložiť</button>
   </div>
   <div class="topbar__right">
-    <button class="iconbtn layoutbtn" id="layoutToggle" type="button" aria-pressed="false"
-            title="Najväčší text na obrazovke (zapnuté / vypnuté)" aria-label="Najväčší text">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <text class="layoutbtn__back" x="1.5" y="11" font-size="10" font-weight="700">A</text>
-        <text class="layoutbtn__front" x="7" y="21.5" font-size="19" font-weight="900">A</text>
-      </svg>
-    </button>
     <span class="badge only-web" id="netStatus" hidden>Obrazovka cez sieť</span>
     <button class="btn only-web" id="openDisplay" title="Otvorí okno s textom, ktoré prenesieš na TV"><svg class="tab__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Okno na TV</button>
     <button class="iconbtn dispstat only-native" id="displayStatus" title="Druhá obrazovka">
@@ -235,6 +228,7 @@
           <input type="range" id="fontMax" min="10" max="70" step="1">
         </label>
         <label class="check"><input type="checkbox" id="uppercase"> Veľké písmená</label>
+        <label class="check"><input type="checkbox" id="layoutMax"> Najväčší text</label>
       </div>
       <div class="card grid2">
         <h3 class="card__group">Farby a prepínanie</h3>
