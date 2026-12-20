@@ -2314,16 +2314,6 @@ function removeLiveSong(songId) {
   toast(`Odobraté zo setu: ${removed.title}`, 'ok');
 }
 
-/** Prepínač rozloženia textu v premietaní: Pôvodný / Najväčší. */
-function renderLayoutToggle() {
-  const max = state.settings.layout === 'max';
-  $('#layoutToggle').classList.toggle('is-max', max);
-  $('#layoutToggle').setAttribute('aria-pressed', String(max));
-  $('#layoutToggle').title = max
-    ? 'Najväčší text – zapnutý (ťuknutím späť na pôvodné rozloženie)'
-    : 'Najväčší text – vypnutý (ťuknutím zapneš)';
-}
-
 function renderLive() {
   const song = currentSong();
   const verse = currentVerse();
@@ -2340,7 +2330,6 @@ function renderLive() {
     : 'Set je prázdny – pridaj piesne v Knižnici';
   $('#liveNumber').textContent = song ? songLabel(song) : '';
   $('#liveEdit').disabled = !song;
-  renderLayoutToggle();
   $('#blankBtn').disabled = !song && !state.live.air;
   renderSetColumn();
   $('#prevSong').disabled = state.live.songIndex === 0;
@@ -2728,6 +2717,7 @@ function renderSettings() {
   $('#fadeSelect').value = String(state.settings.fade);
   $('#blankOnStart').checked = state.settings.blankOnStart;
   $('#uppercase').checked = state.settings.uppercase;
+  $('#layoutMax').checked = state.settings.layout === 'max';
   $('#keepAwake').checked = state.settings.keepAwake;
   $('#defaultSystem').value = state.settings.defaultSystem;
   renderFolderAdmin();
@@ -3125,10 +3115,6 @@ function bindEvents() {
   };
 
   // živý režim
-  $('#layoutToggle').onclick = () => {
-    updateSettings({ layout: state.settings.layout === 'max' ? 'classic' : 'max' });
-    renderLive();
-  };
   $('#prevVerse').onclick = () => stepVerse(-1);
   $('#nextVerse').onclick = () => stepVerse(1);
   $('#blankBtn').onclick = () => toggleBlank();
@@ -3211,6 +3197,7 @@ function bindEvents() {
   $('#verseNumberInline').onchange = (event) => updateSettings({ verseNumberInline: event.target.checked });
   $('#blankOnStart').onchange = (event) => updateSettings({ blankOnStart: event.target.checked });
   $('#uppercase').onchange = (event) => updateSettings({ uppercase: event.target.checked });
+  $('#layoutMax').onchange = (event) => updateSettings({ layout: event.target.checked ? 'max' : 'classic' });
   $('#keepAwake').onchange = (event) => {
     updateSettings({ keepAwake: event.target.checked });
     if (event.target.checked && state.view === 'live') enableWakeLock();
