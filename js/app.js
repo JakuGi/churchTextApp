@@ -1,7 +1,7 @@
 // Ovládacia aplikácia pre organistu (tablet).
 
 import { store, loadSettings, saveSettings, storageKind } from './store.js';
-import { searchSongs, compareSongs, normalize, parseNumber, VERSE_TYPES, songToXml } from './songs.js';
+import { searchSongs, compareSongs, normalize, parseNumber, VERSE_TYPES, songToXml, verseHead, verseTag } from './songs.js';
 import { createEditor } from './editor.js';
 import { dateKey, todayKey, humanDate, lcUrl, parsePsalmPage, psalmSong } from './psalms.js';
 import { importFiles, systemForFolder } from './import.js';
@@ -112,6 +112,7 @@ function setView(view) {
   $$('[data-goto]').forEach((node) => node.classList.toggle('is-active', node.dataset.goto === view));
   document.body.classList.toggle('is-live', view === 'live');
   document.body.classList.toggle('is-editor', view === 'editor');
+  fitEditorToKeyboard();
   // Rýchly výber čísla: v premietaní skočí na pieseň, v knižnici a v sete ju
   // pridá do setu. V nastaveniach a v editore je tlačidlo neaktívne.
   $('#jumpToggle').disabled = !JUMP_VIEWS.includes(view);
@@ -245,7 +246,7 @@ function songRow(song, { action, actionLabel, subtitle }) {
     <div class="song__num">${number || '—'}</div>
     <div class="song__body">
       <div class="song__title">${song.title}</div>
-      <div class="song__sub">${subtitle || `${song.folder} · ${pluralVerses(song.verses.length)}`}</div>
+      <div class="song__sub">${subtitle || `${song.folder} · ${pluralVerses(song.verses.filter((verse) => !verse.continued).length)}`}</div>
     </div>`;
   const edit = document.createElement('button');
   edit.className = 'btn btn--icon';
@@ -417,7 +418,7 @@ function openSongPreview(song) {
   $('#dialogMeta').textContent = [songLabel(song), song.folder, song.author].filter(Boolean).join(' · ');
   $('#dialogBody').innerHTML = song.verses.map((verse) => `
     <div class="verse-preview">
-      <div class="verse-preview__label">${verse.type === 'chorus' ? 'Refrén' : `${verse.label}.`}</div>
+      <div class="verse-preview__label">${verse.continued ? '' : verse.type === 'chorus' ? 'Refrén' : `${verse.label}.`}</div>
       <div class="verse-preview__text">${verse.lines.map((line) => line || '&nbsp;').join('<br>')}</div>
     </div>`).join('');
   $('#dialogEdit').onclick = () => {
@@ -1449,7 +1450,13 @@ function updateSetActive() {
     badge.hidden = !live;
     if (!live) return;
     const verse = (airSong() || onAir.song).verses[onAir.verseIndex];
-    const label = verse ? (verse.type === 'chorus' ? 'Refrén' : `${verse.label}. sloha`) : '';
+    let label = '';
+    if (verse) {
+      const { verses } = airSong() || onAir.song;
+      const head = verseHead(verses, onAir.verseIndex);
+      label = verse.type === 'chorus' ? 'Refrén' : `${verses[head].label}. sloha`;
+      if (verse.continued) label += `, ${onAir.verseIndex - head + 1}. časť`;
+    }
     $('.setrow__onairtext', badge).textContent = label || 'Na TV';
   });
 }
@@ -1478,7 +1485,7 @@ function renderSetList() {
     row.classList.toggle('is-active', !!(playing && playing.id === id));
     const missingTitle = songsLoading ? 'Načítavam pieseň…' : 'Pieseň sa nenašla';
     const sub = song
-      ? [song.folder, pluralVerses(song.verses.length), song.temporary ? 'neuložený (len v sete)' : '']
+      ? [song.folder, pluralVerses(song.verses.filter((verse) => !verse.continued).length), song.temporary ? 'neuložený (len v sete)' : '']
         .filter(Boolean).join(' · ')
       : id;
     row.innerHTML = `
@@ -2353,10 +2360,11 @@ function renderLive() {
       button.className = `versebtn versebtn--${item.type}`;
       // Zvýraznená je sloha, ktorá je na TV – v inej piesni nie je zvýraznené nič.
       button.classList.toggle('is-active', isOnAir(song.id, index));
-      const short = item.type === 'chorus' ? 'R' : item.label;
+      const short = verseTag(song.verses, index);
+      button.classList.toggle('is-continued', !!item.continued);
       button.innerHTML = `<span class="versebtn__num">${short}</span>
         <span class="versebtn__hint">${(item.lines[0] || '').slice(0, 28)}</span>`;
-      button.setAttribute('aria-label', `${VERSE_TYPES[item.type] ? VERSE_TYPES[item.type].label : 'Sloha'} ${item.label}`);
+      button.setAttribute('aria-label', `${VERSE_TYPES[item.type] ? VERSE_TYPES[item.type].label : 'Sloha'} ${item.continued ? short : item.label}`);
       button.onclick = () => selectVerse(index);
       grid.appendChild(button);
     });
@@ -2386,7 +2394,7 @@ function verseScreensKey(song) {
     state.settings.uppercase, state.settings.lineSpacing, state.settings.layout,
     (state.settings.folderLook || {})[song.folder] || null,
   ];
-  return JSON.stringify([song.id, song.verses.map((verse) => verse.lines.join('|')), look]);
+  return JSON.stringify([song.id, song.verses.map((verse) => [verse.type, verse.label, !!verse.continued, verse.lines.join('|')]), look]);
 }
 
 /** 12.3 → „12,3“, 12 → „12“ (slovenská desatinná čiarka). */
@@ -2414,11 +2422,11 @@ function renderVerseScreens() {
 
   song.verses.forEach((verse, index) => {
     const item = document.createElement('button');
-    item.className = `vscreen vscreen--${verse.type}`;
+    item.className = `vscreen vscreen--${verse.type}${verse.continued ? ' is-continued' : ''}`;
     item.type = 'button';
-    const label = verse.type === 'chorus' ? 'R' : verse.label;
+    const label = verseTag(song.verses, index);
     const name = VERSE_TYPES[verse.type] ? VERSE_TYPES[verse.type].label : 'Sloha';
-    item.setAttribute('aria-label', `${name} ${verse.label}`);
+    item.setAttribute('aria-label', `${name} ${verse.continued ? label : verse.label}`);
     item.innerHTML = `<div class="vscreen__label">${label}<span class="vscreen__size"></span><span class="vscreen__size vscreen__px"></span></div>
       <div class="vscreen__frame"><div class="vscreen__screen"></div></div>`;
     // Pod číslom slohy veľkosť použitého písma – v % výšky plochy s textom,
@@ -2875,6 +2883,9 @@ function updateSettings(patch) {
 
 // ------------------------------------------------------------------- vstupy
 
+/** Prispôsobí editor klávesnici; nastaví ju bindEvents (a0.2.24). */
+let fitEditorToKeyboard = () => {};
+
 function bindEvents() {
   // Odložený zápis knižnice (po uložení piesne) sa dokončí hneď, keď appka
   // ide na pozadie – Android ju potom môže kedykoľvek ukončiť.
@@ -2895,6 +2906,29 @@ function bindEvents() {
   // otvorení klávesnice posunie k vrchu viditeľnej plochy a skráti, aby bol
   // celý – aj to, čo sa práve vyhľadáva – vidno nad klávesnicou.
   if (window.visualViewport) {
+    // Editor pri otvorenej klávesnici (a0.2.24): klávesnica zmenší len viditeľnú
+    // plochu a stránka sa pod ňou posunie, takže hlavička odišla hore. Appka sa
+    // preto zmenší presne na viditeľnú časť a posúva sa len zoznam slôh.
+    const fitEditor = () => {
+      const view = window.visualViewport;
+      const { style } = document.body;
+      const shrunk = state.view === 'editor' && Math.abs(view.scale - 1) < 0.01
+        && window.innerHeight - view.height > 80;
+      style.height = shrunk ? `${Math.floor(view.height)}px` : '';
+      style.transform = shrunk && view.offsetTop > 0 ? `translateY(${Math.round(view.offsetTop)}px)` : '';
+    };
+    const keepVerseVisible = () => {
+      const area = document.activeElement;
+      const form = $('.editor__form');
+      if (state.view !== 'editor' || !area || !form.contains(area)) return;
+      const box = form.getBoundingClientRect();
+      const rect = area.getBoundingClientRect();
+      if (rect.top > box.bottom - 60 || rect.bottom < box.top + 30) form.scrollTop += rect.top - box.top - 8;
+    };
+    window.visualViewport.addEventListener('resize', () => { fitEditor(); keepVerseVisible(); });
+    window.visualViewport.addEventListener('scroll', fitEditor);
+    fitEditorToKeyboard = fitEditor;
+
     const repositionOpenDialog = () => {
       const dialog = $('dialog[open]');
       if (!dialog) return;
@@ -3266,7 +3300,9 @@ function bindEvents() {
       default:
         if (/^[1-9]$/.test(event.key) && song) {
           const index = song.verses.findIndex((verse) => verse.label === event.key);
-          selectVerse(index >= 0 ? index : Number(event.key) - 1);
+          // Pri rozdelených slohách poradie obrazovky nie je číslo slohy.
+          if (index >= 0) selectVerse(index);
+          else if (!song.verses.some((verse) => verse.continued)) selectVerse(Number(event.key) - 1);
           event.preventDefault();
         } else if (event.key === '0' && song) {
           const index = song.verses.findIndex((verse) => verse.type === 'chorus');

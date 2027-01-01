@@ -750,6 +750,12 @@ body.is-jumping .toast { bottom: auto; top: 88px; }
 /* --------------------------------------------------------- editor piesní */
 
 .view--editor { background: var(--bg); }
+/* Hlavička aj riadok s názvom stoja (a0.2.24): na nízkej ploche (otvorená
+   klávesnica) sa predtým posúval celý <main>. „clip“ nedovolí ani posun cez
+   scrollIntoView – posúva sa len zoznam slôh a údaje pod náhľadom. */
+body.is-editor { overflow: hidden; overflow: clip; }
+body.is-editor .topbar { flex: none; }
+body.is-editor main { overflow: hidden; overflow: clip; }
 .editor { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 14px; gap: 12px; }
 
 /* Editor piesne (a0.2.2): v hlavičke ← Späť, nápis Úprava / Nová pieseň +
@@ -786,7 +792,7 @@ body.is-editor .topbar__right > :not(.statusbar) { display: none; }
 .editor__top .field--system { flex: 0 0 150px; }
 .editor__top .field--number { flex: 0 0 100px; }
 .editor__top .editor__title { font-size: 20px; font-weight: 700; padding: 4px 12px; }
-.editor__meta { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; }
+.editor__meta { display: flex; flex-direction: column; gap: 10px; flex: none; }
 .editor__meta .input { min-height: 48px; }
 /* „Upraviť text naraz“ pod náhľadom (a0.2.2) – nad slohami ostane viac miesta. */
 .editor__pasteall { min-height: 48px; width: 100%; }
@@ -803,7 +809,7 @@ body.is-editor .topbar__right > :not(.statusbar) { display: none; }
 .editor__form { flex: 1.5; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
 .editor__preview {
   flex: 1; min-width: 280px; max-width: 460px; min-height: 0;
-  display: flex; flex-direction: column; gap: 8px; position: sticky; top: 0;
+  display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
 }
 .editor__preview .preview__screen { flex: 0 0 auto; aspect-ratio: 16 / 9; }
 
@@ -836,12 +842,19 @@ body.is-editor .topbar__right > :not(.statusbar) { display: none; }
 }
 .versecard.is-focused { border-color: var(--accent); }
 .versecard--chorus { border-style: dashed; }
-.versecard__head { display: flex; align-items: center; gap: 10px; }
+.versecard__head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .versecard__badge {
   min-width: 52px; height: 52px; border-radius: 10px; background: var(--panel-2);
   color: var(--accent); font-size: 24px; font-weight: 800;
   display: flex; align-items: center; justify-content: center;
 }
+/* Popis sa na užšej ploche zalomí, aby šípky ostali v tom istom riadku. */
+.versecard__join { display: flex; flex: 1 1 0; min-width: 130px; gap: 10px !important; font-size: 15px; line-height: 1.25; min-height: 44px; }
+.versecard__join input { flex: none; margin: 0; }
+/* Pokračovanie slohy bez čísla (a0.2.24): odsadené, označenie „7b“ stlmené. */
+.versecard.is-continued { margin-left: 28px; }
+.is-continued .versecard__badge, .vscreen.is-continued .vscreen__label,
+.versebtn.is-continued:not(.is-active) .versebtn__num { color: var(--muted); }
 .versecard__tools { margin-left: auto; display: flex; gap: 6px; }
 
 /* Tablet na šírku (~1000 × 600 CSS px): stĺpce zostanú vedľa seba, náhľad je užší. */

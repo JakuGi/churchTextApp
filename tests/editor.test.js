@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { composeSong, splitPastedText, songToXml, slugify, parseSongFile } from '../js/songs.js';
+import { composeSong, splitPastedText, songToXml, slugify, parseSongFile, verseTag } from '../js/songs.js';
 
 test('composeSong poskladá pieseň z údajov editora', () => {
   const song = composeSong({
@@ -112,4 +112,33 @@ test('slugify', () => {
   assert.equal(slugify('Ó, Bože náš!'), 'o-boze-nas');
   assert.equal(slugify('   '), 'piesen');
   assert.equal(slugify('Ďakujeme Ti, Pane'), 'dakujeme-ti-pane');
+});
+
+test('pokračovanie slohy nemá číslo a číslovanie ide ďalej (a0.2.24)', () => {
+  const song = composeSong({ title: 'Dlhá', verses: [
+    { type: 'verse', text: 'a' }, { type: 'verse', text: 'b', continued: true },
+    { type: 'verse', text: 'c', continued: true }, { type: 'verse', text: 'd' },
+    { type: 'chorus', text: 'r' }, { type: 'verse', text: 'r2', continued: true },
+  ] });
+  assert.deepEqual(song.verses.map((v) => v.label), ['1', '', '', '2', 'R', '']);
+  assert.equal(song.verses[5].type, 'chorus');
+  assert.deepEqual(song.verses.map((v, i) => verseTag(song.verses, i)), ['1', '1b', '1c', '2', 'R', 'Rb']);
+
+  const [back] = parseSongFile(songToXml(song), { fileName: 'x.xml' });
+  const shape = (s) => s.verses.map((v) => [v.type, v.label, !!v.continued, v.lines]);
+  assert.deepEqual(shape(back), shape(song));
+});
+
+test('pokračovanie bez predchádzajúcej slohy dostane číslo', () => {
+  const song = composeSong({ title: 'X', verses: [
+    { type: 'verse', text: 'a', continued: true },
+    { type: 'verse', text: ' ' }, { type: 'verse', text: 'b', continued: true },
+  ] });
+  assert.deepEqual(song.verses.map((v) => v.label), ['1', '2']);
+});
+
+test('splitPastedText rozpozná pokračovanie slohy podľa „+“', () => {
+  const verses = splitPastedText('1. Prvá\n\n+ druhá časť\nriadok\n\n2. Ďalšia');
+  assert.deepEqual(verses.map((v) => !!v.continued), [false, true, false]);
+  assert.deepEqual(verses[1].lines, ['druhá časť', 'riadok']);
 });

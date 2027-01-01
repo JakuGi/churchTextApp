@@ -214,6 +214,9 @@ náhľad toho, ako to bude vyzerať na televízore.
 - **Vložiť celý text naraz**: vlož skopírovaný text piesne a aplikácia ho sama
   rozdelí – slohy oddelené **prázdnym riadkom**, refrén označený `R:` alebo
   `Refrén:`, čísla slôh (`1.`, `2)`) sa použijú ako popisky.
+- **Dlhá sloha na viac obrazoviek**: ďalšiu časť pridaj ako novú slohu a zaškrtni
+  *Bez čísla – patrí k predchádzajúcej*. Na televízore bude bez čísla, ďalšia
+  sloha pokračuje v číslovaní. V okne s celým textom sa takáto časť začína `+`.
 - Slohy vieš presúvať (▲▼), duplikovať (⧉) a mazať (✕).
 - Existujúcu pieseň upravíš tlačidlom **✎** pri piesni v knižnici.
 - Rozpísaná pieseň sa nestratí – pri ďalšom otvorení editora ju appka ponúkne obnoviť.

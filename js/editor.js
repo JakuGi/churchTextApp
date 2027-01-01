@@ -1,6 +1,6 @@
 // Editor piesní – organista píše text do formulára, nie do XML.
 
-import { composeSong, splitPastedText, songToXml, VERSE_TYPES, parseNumber } from './songs.js';
+import { composeSong, splitPastedText, songToXml, VERSE_TYPES, parseNumber, verseHead, verseTag } from './songs.js';
 import { createDisplay } from './display-core.js';
 import { displayState } from './bus.js';
 import { askConfirm } from './ask.js';
@@ -23,20 +23,29 @@ function emptyForm() {
   };
 }
 
-/** Popisok slohy tak, ako ho neskôr vyrobí composeSong. */
+/** Popisok slohy tak, ako ho neskôr vyrobí composeSong; pokračovania „7b“, „7c“. */
 function labelFor(verses, index) {
-  const verse = verses[index];
+  const head = verseHead(verses, index);
+  const { type } = verses[head];
   let counter = 0;
-  for (let i = 0; i <= index; i += 1) {
-    if (verses[i].type === verse.type) counter += 1;
+  for (let i = 0; i <= head; i += 1) {
+    if (verses[i].type === type && !isContinued(verses, i)) counter += 1;
   }
-  if (verse.type === 'verse') {
-    let number = 0;
-    for (let i = 0; i <= index; i += 1) if (verses[i].type === 'verse') number += 1;
-    return String(number);
-  }
-  const short = VERSE_TYPES[verse.type] ? VERSE_TYPES[verse.type].short : '*';
-  return counter > 1 ? `${short}${counter}` : short;
+  const short = VERSE_TYPES[type] ? VERSE_TYPES[type].short : '*';
+  const tag = type === 'verse' ? String(counter) : (counter > 1 ? `${short}${counter}` : short);
+  return verseTag(verses, index, tag);
+}
+
+/** Patrí k predchádzajúcej slohe? Prvá sloha nemá k čomu patriť. */
+function isContinued(verses, index) {
+  return index > 0 && !!verses[index].continued;
+}
+
+/** Koniec slohy aj s pokračovaniami (index za jej poslednou časťou). */
+function groupEnd(verses, head) {
+  let end = head + 1;
+  while (end < verses.length && verses[end].continued) end += 1;
+  return end;
 }
 
 /**
@@ -163,7 +172,7 @@ export function createEditor(deps) {
     const hasText = lines.join('').trim() !== '';
     preview.render(displayState({
       song: { title: form.title || 'Bez názvu', number: form.number, system: form.system, folder: form.folder },
-      verse: hasText ? { label: labelFor(form.verses, focusIndex), type: verse.type, lines } : null,
+      verse: hasText ? { label: isContinued(form.verses, focusIndex) ? '' : labelFor(form.verses, focusIndex), type: verse.type, lines } : null,
       blank: !hasText,
       settings: deps.getSettings(),
     }));
@@ -174,9 +183,13 @@ export function createEditor(deps) {
     box.innerHTML = '';
 
     form.verses.forEach((verse, index) => {
+      const continued = isContinued(form.verses, index);
+      // Pokračovanie je vždy toho istého druhu ako sloha, ku ktorej patrí.
+      if (continued) verse.type = form.verses[index - 1].type;
       const card = document.createElement('div');
       card.className = `versecard versecard--${verse.type}`;
       card.classList.toggle('is-focused', index === focusIndex);
+      card.classList.toggle('is-continued', continued);
 
       const head = document.createElement('div');
       head.className = 'versecard__head';
@@ -198,7 +211,25 @@ export function createEditor(deps) {
         verse.type = type.value;
         touched();
         renderVerses();
+        renderPreview();
       };
+      type.hidden = continued;
+
+      // Dlhá sloha na viac obrazoviek: ďalšia časť nemá číslo (a0.2.24).
+      const join = document.createElement('label');
+      join.className = 'check versecard__join';
+      join.hidden = index === 0;
+      const joinBox = document.createElement('input');
+      joinBox.type = 'checkbox';
+      joinBox.checked = continued;
+      joinBox.onchange = () => {
+        verse.continued = joinBox.checked;
+        focusIndex = index;
+        touched();
+        renderVerses();
+        renderPreview();
+      };
+      join.append(joinBox, 'Bez čísla – patrí k predchádzajúcej');
 
       const tools = document.createElement('div');
       tools.className = 'versecard__tools';
@@ -217,7 +248,7 @@ export function createEditor(deps) {
         tool('✕', 'Zmazať slohu', () => removeVerse(index), 'btn--danger'),
       );
 
-      head.append(badge, type, tools);
+      head.append(badge, type, join, tools);
 
       const area = document.createElement('textarea');
       area.className = 'input textarea';
@@ -275,10 +306,27 @@ export function createEditor(deps) {
   // -------------------------------------------------------------- operácie
 
   function moveVerse(index, delta) {
-    const target = index + delta;
-    if (target < 0 || target >= form.verses.length) return;
-    const [item] = form.verses.splice(index, 1);
-    form.verses.splice(target, 0, item);
+    const { verses } = form;
+    let target = index + delta;
+    if (target < 0 || target >= verses.length) return;
+    if (isContinued(verses, index)) {
+      // Časť slohy: vymení sa so susednou. Keď predbehne začiatok slohy,
+      // číslo prevezme ona.
+      const other = verses[target];
+      if (delta < 0 && !isContinued(verses, target)) {
+        verses[index].continued = false;
+        other.continued = true;
+      }
+      [verses[index], verses[target]] = [other, verses[index]];
+    } else {
+      // Sloha sa presúva celá, aj so svojimi pokračovaniami.
+      const end = groupEnd(verses, index);
+      if (delta > 0 && end >= verses.length) return;
+      const block = verses.splice(index, end - index);
+      target = delta < 0 ? verseHead(verses, index - 1) : groupEnd(verses, index);
+      block[0].continued = false;
+      verses.splice(target, 0, ...block);
+    }
     focusIndex = target;
     touched();
     renderVerses();
@@ -286,14 +334,19 @@ export function createEditor(deps) {
   }
 
   function duplicateVerse(index) {
-    form.verses.splice(index + 1, 0, { ...form.verses[index] });
-    focusIndex = index + 1;
+    // Kópia celej slohy ide až za jej pokračovania, aby sa od nej neodtrhli.
+    const target = isContinued(form.verses, index) ? index + 1 : groupEnd(form.verses, index);
+    form.verses.splice(target, 0, { ...form.verses[index] });
+    focusIndex = target;
     touched();
     renderVerses();
   }
 
   async function removeVerse(index) {
     if (form.verses[index].text.trim() && !await askConfirm('Zmazať túto slohu?', { ok: 'Zmazať', danger: true })) return;
+    // Zmazaný začiatok slohy: číslo prevezme jej ďalšia časť.
+    const next = form.verses[index + 1];
+    if (next && next.continued && !isContinued(form.verses, index)) next.continued = false;
     form.verses.splice(index, 1);
     if (!form.verses.length) form.verses.push({ type: 'verse', text: '' });
     focusIndex = Math.max(0, Math.min(focusIndex, form.verses.length - 1));
@@ -460,8 +513,9 @@ export function createEditor(deps) {
       let number = 0;
       $('#pasteText').value = form.verses
         .filter((verse) => verse.text.trim() !== '')
-        .map((verse) => {
+        .map((verse, index) => {
           const text = verse.text.replace(/\n\s*\n+/g, '\n');
+          if (verse.continued && index > 0) return `+ ${text}`;
           if (verse.type === 'chorus') return `R: ${text}`;
           number += 1;
           return `${number}. ${text}`;
@@ -475,7 +529,7 @@ export function createEditor(deps) {
         deps.toast('Nenašiel sa žiadny text.', 'warn');
         return;
       }
-      const incoming = parsed.map((verse) => ({ type: verse.type, text: verse.lines.join('\n') }));
+      const incoming = parsed.map((verse) => ({ type: verse.type, text: verse.lines.join('\n'), continued: !!verse.continued }));
       const existing = form.verses.filter((verse) => verse.text.trim() !== '');
       form.verses = replace ? incoming : existing.concat(incoming);
       focusIndex = 0;
@@ -507,7 +561,7 @@ export function createEditor(deps) {
           number: song.number || '',
           author: song.author || '',
           melody: song.melody || '',
-          verses: song.verses.map((verse) => ({ type: verse.type, text: verse.lines.join('\n') })),
+          verses: song.verses.map((verse) => ({ type: verse.type, text: verse.lines.join('\n'), continued: !!verse.continued })),
         });
         if (!form.verses.length) form.verses = [{ type: 'verse', text: '' }];
       } else {
