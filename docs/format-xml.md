@@ -32,6 +32,7 @@ zostávaš s nami, Pane, tu sám.</sloha>
 | `<autor>`, `<melodia>` | doplnkové údaje | nie |
 | `<slohy>` (`<verses>`) | obal pre slohy | nie (môžu byť aj priamo v koreni) |
 | `<sloha cislo="1">` (`<verse>`) | sloha; `cislo` je popisok tlačidla | áno |
+| `<sloha pokracovanie="ano">` | pokračovanie predchádzajúcej slohy na ďalšej obrazovke, bez čísla | nie |
 | `<refren>` (`<chorus>`) | refrén – na tlačidle sa zobrazí `R` | nie |
 | `<medzihra>`, `<zaver>` | ďalšie časti | nie |
 

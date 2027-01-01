@@ -10,11 +10,27 @@ spoľahlivo). Pôvodné čísla `1.0.0` – `1.1.1` sa premenovali takto:
 Číslo `1.0.0` dostane až prvá verzia, ktorá bude na bežné používanie v kostole
 overená.
 
+## a0.2.24
+
+- **Dlhá sloha na viac obrazoviek:** v editore má každá sloha (okrem prvej)
+  prepínač *Bez čísla – patrí k predchádzajúcej*. Na televízore je taká časť bez
+  čísla a ďalšia sloha pokračuje v číslovaní (7., bez čísla, bez čísla, 8.).
+  Rovnako sa dá rozdeliť aj dlhý refrén.
+- V premietaní sú tieto časti označené `7b`, `7c`, aby sa dali rozoznať – toto
+  označenie vidí len organista, na televízor nejde.
+- Šípky ▲▼ v editore presúvajú slohu aj s jej pokračovaniami.
+- V okne *Upraviť text naraz* sa pokračovanie označuje znakom `+` na začiatku.
+
 ## a0.2.23
 
 - **Prepínač „Najväčší text“ je presunutý z hlavičky do Nastavení**
   (Vzhľad premietania → Písmo, zaškrtávatko *Najväčší text*). V hlavičke
   premietania už nie je ikonka s dvoma „A“.
+
+### Známe chyby (opravené vo verzii a0.2.24)
+
+- V editore piesní sa pri otvorenej klávesnici hlavička (Späť, Zmazať, Uložiť)
+  aj riadok s názvom mohli odsunúť mimo obrazovky.
 
 ## a0.2.22
 

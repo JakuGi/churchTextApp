@@ -34,7 +34,7 @@ v kostole. Ovládanie je na tablete, text ide na druhú obrazovku.
 > `claude/cool-feynman-88sk88`. Prepnúť na `main` vie iba vlastník repozitára
 > (*Settings → General → Default branch*); Claude na to nemá nástroj.
 
-**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.23`.
+**Číslovanie verzií:** všetko je zatiaľ **alfa** – `a0.x.y`, teraz `a0.2.24`.
 Pôvodné čísla sa premenovali: `1.0.0 → a0.0.0`, `1.0.1 → a0.0.1`,
 `1.1.0 → a0.1.0`, `1.1.1 → a0.1.1`. Číslo `1.0.0` je vyhradené pre prvú
 odskúšanú verziu.
@@ -593,6 +593,18 @@ testov). Testy žalmu používajú uložené stránky v `tests/fixtures/`.
   naraz, `.editor__pasteall`; riadok `.verses-head` so „Slohy“ je od a0.2.2
   preč) a autor s melódiou; na výšku je náhľad a údaje vedľa seba nad slohami
   (`column-reverse`, grid). Pri ukladaní sa obsah `#editorSave` dočasne nahradí „…“.
+- **Pokračovanie slohy bez čísla** (od a0.2.24): `verse.continued = true`,
+  `label: ''` (na TV preto žiadne číslo ani „Refrén“), druh preberá od
+  predchádzajúcej; v XML `<sloha pokracovanie="ano">`. Nepočíta sa do číslovania
+  ani do `pluralVerses`. Organista vidí `verseTag()` = „7b“, „7c“ (`songs.js`),
+  `verseHead()` vráti začiatok slohy. V editore `.versecard__join`; presun,
+  kópia a zmazanie držia skupinu pokope (`groupEnd`), v „Upraviť text naraz“
+  je značka `+`. Prvá sloha pokračovaním byť nemôže.
+- **Hlavička editora stojí** (od a0.2.24): `body.is-editor` a jeho `main` majú
+  `overflow: clip` (predtým sa na nízkej ploche posúval `<main>`), a keď
+  klávesnica zmenší len `visualViewport`, `fitEditor()` v `bindEvents()` zmenší
+  `body` na viditeľnú výšku a posunie ho o `offsetTop`. Overené len v prehliadači
+  s napodobnenou klávesnicou, nie na tablete.
 - **Otvorený dialóg sa pri otvorenej klávesnici posunie nad ňu**
   (`visualViewport.resize`/`scroll` v `bindEvents()`).
 

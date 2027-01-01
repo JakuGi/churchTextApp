@@ -69,6 +69,25 @@ function cleanLines(block) {
     .filter((line, index, all) => !(line.trim() === '' && (index === 0 || index === all.length - 1)));
 }
 
+/** Začiatok slohy, ku ktorej patrí časť `index` (pokračovania sa preskočia). */
+export function verseHead(verses, index) {
+  let head = index;
+  while (head > 0 && verses[head].continued) head -= 1;
+  return head;
+}
+
+/**
+ * Označenie pre organistu: „7“, pokračovania tej istej slohy „7b“, „7c“ (a0.2.24).
+ * Na obrazovku toto označenie nejde – pokračovanie je tam bez čísla.
+ * @param {string} [headTag] označenie začiatku slohy, predvolene jej `label`
+ */
+export function verseTag(verses, index, headTag) {
+  const head = verseHead(verses, index);
+  const base = headTag === undefined
+    ? (verses[head].type === 'chorus' ? 'R' : verses[head].label) : headTag;
+  return index === head ? base : `${base}${String.fromCharCode(97 + Math.min(index - head, 25))}`;
+}
+
 function makeVerse(type, label, block) {
   const lines = cleanLines(block).filter((line) => line.trim() !== '' || true);
   while (lines.length && lines[0].trim() === '') lines.shift();
@@ -103,12 +122,20 @@ function parseOwnFormat(root) {
     if (['refren', 'refrén', 'chorus'].includes(name)) type = 'chorus';
     if (['bridge', 'medzihra'].includes(name)) type = 'bridge';
     if (['zaver', 'záver', 'ending'].includes(name)) type = 'ending';
-    if (type === 'verse') counter += 1;
+    // Pokračovanie predchádzajúcej slohy na ďalšej obrazovke – bez čísla (a0.2.24).
+    const previous = verses[verses.length - 1];
+    const continued = !!previous && ['ano', 'yes', 'true', '1'].includes(normalize(attr(node, 'pokracovanie')));
+    if (continued) type = previous.type;
+    else if (type === 'verse') counter += 1;
 
     const lineNodes = elements(node).filter((child) => ['riadok', 'line', 'l'].includes(child.localName));
     const block = lineNodes.length
       ? lineNodes.map((line) => textOf(line)).join('\n')
       : textOf(node);
+    if (continued) {
+      verses.push({ ...makeVerse(type, '', block), continued: true });
+      continue;
+    }
     const label = labelFor(type, attr(node, 'cislo', 'číslo', 'label', 'n', 'number'), counter);
     verses.push(makeVerse(type, label, block));
   }
@@ -357,12 +384,23 @@ export function composeSong(input, options = {}) {
   const counters = {};
   let verseCounter = 0;
   const verses = [];
+  let headless = true; // pokračovanie nemá k čomu patriť – dostane číslo samo
   for (const item of input.verses || []) {
     const lines = (Array.isArray(item.lines) ? item.lines : String(item.text || '').split('\n'))
       .map((line) => line.replace(/\s+$/, ''));
     while (lines.length && lines[0].trim() === '') lines.shift();
     while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
-    if (!lines.length) continue;
+    if (!lines.length) {
+      if (!item.continued) headless = true;
+      continue;
+    }
+    if (item.continued && !headless) {
+      verses.push({
+        type: verses[verses.length - 1].type, label: '', lines, index: verses.length, continued: true,
+      });
+      continue;
+    }
+    headless = false;
 
     const type = VERSE_TYPES[item.type] ? item.type : 'verse';
     counters[type] = (counters[type] || 0) + 1;
@@ -395,12 +433,13 @@ export function composeSong(input, options = {}) {
 }
 
 const CHORUS_MARKER = /^\s*(ref(?:rén|ren)?|r)\s*[:.)-]\s*/i;
+const CONTINUED_MARKER = /^\s*\+\s*/;
 const VERSE_MARKER = /^\s*(\d{1,2})\s*[.):-]\s+/;
 
 /**
  * Rozdelí naraz vložený text piesne na slohy.
  * Oddeľovač je prázdny riadok; „R:“ na začiatku bloku označí refrén,
- * „1.“ alebo „2)“ číslo slohy.
+ * „1.“ alebo „2)“ číslo slohy, „+“ pokračovanie predchádzajúcej slohy bez čísla.
  */
 export function splitPastedText(text) {
   const blocks = String(text || '')
@@ -411,6 +450,10 @@ export function splitPastedText(text) {
 
   return blocks.map((lines) => {
     const first = lines[0] || '';
+    if (CONTINUED_MARKER.test(first)) {
+      const rest = first.replace(CONTINUED_MARKER, '');
+      return { type: 'verse', label: '', continued: true, lines: (rest.trim() ? [rest] : []).concat(lines.slice(1)) };
+    }
     if (CHORUS_MARKER.test(first)) {
       const rest = first.replace(CHORUS_MARKER, '');
       return { type: 'chorus', label: '', lines: (rest.trim() ? [rest] : []).concat(lines.slice(1)) };
@@ -449,7 +492,7 @@ export function songToXml(song) {
   lines.push('  <slohy>');
   for (const verse of song.verses) {
     const tag = XML_TAGS[verse.type] || 'sloha';
-    const attr = tag === 'sloha' && verse.label ? ` cislo="${escapeXml(verse.label)}"` : '';
+    const attr = verse.continued ? ' pokracovanie="ano"' : tag === 'sloha' && verse.label ? ` cislo="${escapeXml(verse.label)}"` : '';
     lines.push(`    <${tag}${attr}>${escapeXml(verse.lines.join('\n'))}</${tag}>`);
   }
   lines.push('  </slohy>', '</piesen>', '');
